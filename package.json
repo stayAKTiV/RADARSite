@@ -6,6 +6,9 @@
     "dev": "next dev",
     "build": "RADAR_SKIP_DATABASE=1 next build",
     "start": "next start",
+    "cap:sync": "cap sync android",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleMobileDebug assembleTvDebug",
+    "android:release": "cap sync android && cd android && ./gradlew assembleMobileRelease assembleTvRelease",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "npm run lint && npm run typecheck",
@@ -67,6 +70,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
     "@base-ui/react": "^1.9.0",
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
     "@neondatabase/serverless": "^1.2.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
@@ -92,6 +97,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@capacitor/cli": "8.6.2",
     "@cloudflare/vite-plugin": "2.0.0-rc.3",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",

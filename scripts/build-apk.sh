@@ -28,18 +28,23 @@ JAVA_MAJOR="$(java -version 2>&1 | head -1 | sed -E 's/.*version "([0-9]+).*/\1/
 [ -n "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] || die \
   "ANDROID_HOME / ANDROID_SDK_ROOT not set. Install the Android SDK command-line tools."
 
+log "Synchronizing Capacitor Android assets and plugins"
+mkdir -p "$ROOT/android/app/src/main/assets/public"
+( cd "$ROOT" && npx cap sync android ) || die "Capacitor sync failed."
+
 log "Syncing the TV navigation bundle into the shell assets"
-if command -v npx >/dev/null && [ -d "$ROOT/tv-nav" ]; then
-  ( cd "$ROOT" && [ -f node_modules/.bin/esbuild ] && \
-    node_modules/.bin/esbuild tv-nav/src/tv-nav.ts --bundle --format=iife \
+if [ -f "$ROOT/node_modules/.bin/esbuild" ] && [ -d "$ROOT/tv-nav" ]; then
+  ( cd "$ROOT" && node_modules/.bin/esbuild tv-nav/src/tv-nav.ts --bundle --format=iife \
       --global-name=TvNav --target=es2019 \
-      --outfile=android/app/src/main/assets/public/tv-nav.bundle.js ) || \
-    echo "   (esbuild not installed; using committed bundle)"
+      --outfile=android/app/src/main/assets/public/tv-nav.bundle.js )
+else
+  die "esbuild is required to produce the TV navigation bundle."
 fi
 
 log "Injecting the shell entry point (offline fallback handled natively by MainActivity)"
-cp "$ROOT/android/app/src/main/assets/public/offline.html" \
-   "$ROOT/android/app/src/main/assets/public/offline.html" 2>/dev/null || true
+cat > "$ROOT/android/app/src/main/assets/public/offline.html" <<'HTML'
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RADARCharts unavailable</title><style>html,body{height:100%;margin:0;background:#050505;color:#f7f7f2;font:16px system-ui,sans-serif;display:grid;place-items:center;text-align:center}main{max-width:32rem;padding:2rem}h1{font-size:1.4rem}p{color:#a7a7a0;line-height:1.6}</style></head><body><main><h1>RADARCharts is temporarily unavailable</h1><p>Check the TV connection and try again.</p></main></body></html>
+HTML
 
 # --------------------------------------------------------------- signing
 if [ "$DEBUG_ONLY" != "--debug-only" ]; then

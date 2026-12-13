@@ -114,6 +114,25 @@ html {
   scroll-padding-top: 5rem;
 }
 
+/* Android TV shell: keep remote targets away from overscan and make the
+   active target obvious from across a room. The attribute is only installed
+   by TVNavigation inside the TV WebView. */
+html[data-tv-mode="true"] {
+  scroll-padding: 8vh 5vw;
+}
+
+html[data-tv-mode="true"] body {
+  padding-inline: max(5vw, env(safe-area-inset-left)) max(5vw, env(safe-area-inset-right));
+  padding-block: max(3vh, env(safe-area-inset-top)) max(3vh, env(safe-area-inset-bottom));
+}
+
+html[data-tv-mode="true"] [data-tv-focused="true"] {
+  outline: 4px solid var(--flare);
+  outline-offset: 6px;
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--flare) 24%, transparent);
+  scroll-margin: 8vh 5vw;
+}
+
 :root.theme-light {
   --paper: #f7f7f2;
   --ink: #050505;

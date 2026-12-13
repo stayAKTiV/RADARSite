@@ -79,6 +79,9 @@ class MainActivity : BridgeActivity() {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             }
+            if (BuildConfig.TV_FLAVOUR && !userAgentString.contains("RADAR-TV")) {
+                userAgentString = "$userAgentString RADAR-TV/1.0"
+            }
             // TV remotes have no touch; media should not autoplay with sound.
             mediaPlaybackRequiresUserGesture = true
         }

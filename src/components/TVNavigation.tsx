@@ -2,6 +2,14 @@
 
 import { useEffect } from "react";
 
+type TvDirection = "left" | "right" | "up" | "down";
+
+declare global {
+  interface Window {
+    __radarDpad?: (direction: TvDirection) => boolean;
+  }
+}
+
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -11,7 +19,7 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex=\"-1\"])",
 ].join(",");
 
-const DIRECTION_KEYS = new Map<string, "left" | "right" | "up" | "down">([
+const DIRECTION_KEYS = new Map<string, TvDirection>([
   ["ArrowLeft", "left"],
   ["ArrowRight", "right"],
   ["ArrowUp", "up"],
@@ -34,14 +42,22 @@ function visibleFocusableElements() {
   });
 }
 
-function moveFocus(direction: "left" | "right" | "up" | "down") {
+function focusElement(element: HTMLElement) {
+  document.querySelectorAll<HTMLElement>("[data-tv-focused='true']").forEach((node) => {
+    node.removeAttribute("data-tv-focused");
+  });
+  element.setAttribute("data-tv-focused", "true");
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function moveFocus(direction: TvDirection) {
   const elements = visibleFocusableElements();
   if (!elements.length) return false;
 
   const current = document.activeElement as HTMLElement | null;
   if (!current || !elements.includes(current)) {
-    elements[0]?.focus({ preventScroll: true });
-    elements[0]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (elements[0]) focusElement(elements[0]);
     return true;
   }
 
@@ -75,13 +91,18 @@ function moveFocus(direction: "left" | "right" | "up" | "down") {
   }
 
   if (!best) return false;
-  best.focus({ preventScroll: true });
-  best.scrollIntoView({ block: "nearest", inline: "nearest" });
+  focusElement(best);
   return true;
 }
 
 export function TVNavigation() {
   useEffect(() => {
+    const isTvRuntime = /RADAR-TV/i.test(navigator.userAgent);
+    if (!isTvRuntime) return;
+
+    document.documentElement.dataset.tvMode = "true";
+    window.__radarDpad = (direction) => moveFocus(direction);
+
     const handleKeyDown = (event: KeyboardEvent) => {
       const direction = DIRECTION_KEYS.get(event.key);
       if (direction) {
@@ -98,8 +119,17 @@ export function TVNavigation() {
       }
     };
 
+    const initial = visibleFocusableElements()[0];
+    if (initial) focusElement(initial);
     document.addEventListener("keydown", handleKeyDown, true);
-    return () => document.removeEventListener("keydown", handleKeyDown, true);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown, true);
+      delete window.__radarDpad;
+      delete document.documentElement.dataset.tvMode;
+      document.querySelectorAll<HTMLElement>("[data-tv-focused='true']").forEach((node) => {
+        node.removeAttribute("data-tv-focused");
+      });
+    };
   }, []);
 
   return null;
