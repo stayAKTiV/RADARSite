@@ -38,9 +38,7 @@ export default {
     }
     if (!Number.isFinite(hour) || Number.isNaN(hour)) hour = 12;
     const phase = phaseForHour(hour);
-    return Response.redirect(
-      `https://radarcharts.net/email-signatures/assets/sky-${phase}.jpg`,
-      302,
-    );
+    const target = "https://radarcharts.net/email-signatures/assets/sky-" + phase + ".jpg";
+    return Response.redirect(target, 302);
   },
 };

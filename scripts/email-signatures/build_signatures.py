@@ -22,6 +22,14 @@ OUT = os.path.join(ROOT, "public", "email-signatures")
 
 ASSET_BASE = "https://radarcharts.net/email-signatures/assets"
 
+# Live Living Sky router: a Cloudflare Worker that reads the viewer's timezone
+# (request.cf.timezone) and redirects to the matching phase banner, so the sky
+# re-syncs to the reader's local time on every direct image load (Apple Mail,
+# Outlook, ...). Gmail's image proxy caches per region, freezing the phase at
+# first render. Set SIGNATURE_STATIC_SKY=1 to bake static banners instead.
+LIVE_SKY_URL = "https://email-sky-worker.radarcharts-cache.workers.dev/sky.jpg"
+STATIC_SKY = os.environ.get("SIGNATURE_STATIC_SKY") == "1"
+
 PAPER = "#050505"
 INK = "#f7f7f2"
 MUTED = "#a2a29e"
@@ -97,6 +105,7 @@ def render(kind: str, phase: str) -> str:
     year = datetime.date.today().year
     media_src, media_alt, media_w, media_h = spec["media"]
     name = spec["name"].format(accent=accent)
+    sky_src = f"{ASSET_BASE}/sky-{phase}.jpg" if STATIC_SKY else LIVE_SKY_URL
 
     social_links = " &nbsp;·&nbsp; ".join(
         f'<a href="{href}" style="{LINK.format(color=MUTED)}">{label}</a>' for label, href in SOCIALS
@@ -119,7 +128,7 @@ def render(kind: str, phase: str) -> str:
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:{PAPER};border:2px solid {HARD};">
   <tr>
     <td style="background:{PAPER};">
-      <img src="{ASSET_BASE}/sky-{phase}.jpg" width="600" height="210" alt="Living Sky over RADARCharts — {phase}" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
+      <img src="{sky_src}" width="600" height="210" alt="Living Sky over RADARCharts — {phase}" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
     </td>
   </tr>
   <tr>
