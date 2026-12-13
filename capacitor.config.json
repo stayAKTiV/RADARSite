@@ -1,6 +1,6 @@
 {
   "appId": "net.radarcharts.app",
-  "appName": "RADARCharts",
+  "appName": "remRADAR",
   "webDir": "www",
   "server": {
     "url": "https://radarcharts.net",

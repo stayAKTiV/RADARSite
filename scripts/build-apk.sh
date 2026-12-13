@@ -41,10 +41,8 @@ else
   die "esbuild is required to produce the TV navigation bundle."
 fi
 
-log "Injecting the shell entry point (offline fallback handled natively by MainActivity)"
-cat > "$ROOT/android/app/src/main/assets/public/offline.html" <<'HTML'
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RADARCharts unavailable</title><style>html,body{height:100%;margin:0;background:#050505;color:#f7f7f2;font:16px system-ui,sans-serif;display:grid;place-items:center;text-align:center}main{max-width:32rem;padding:2rem}h1{font-size:1.4rem}p{color:#a7a7a0;line-height:1.6}</style></head><body><main><h1>RADARCharts is temporarily unavailable</h1><p>Check the TV connection and try again.</p></main></body></html>
-HTML
+log "Injecting the shell entry point (the branded offline fallback from public/)"
+cp "$ROOT/public/offline.html" "$ROOT/android/app/src/main/assets/public/offline.html"
 
 # --------------------------------------------------------------- signing
 if [ "$DEBUG_ONLY" != "--debug-only" ]; then
@@ -81,8 +79,17 @@ log "Collecting artifacts"
 shopt -s nullglob
 found=0
 for f in "$ROOT"/android/app/build/outputs/apk/*/*/*.apk; do
+  # Deliver the APKs under their product names instead of Gradle's
+  # app-<flavour>-<buildtype>.apk scheme. The TV build is the primary
+  # installation package and keeps the bare product name; the build-manifest
+  # still records the exact flavour and build type each file came from.
   base="$(basename "$f")"
-  cp "$f" "$OUT/$base"
+  case "$base" in
+    app-tv-*.apk) dest="remradar.apk" ;;
+    app-mobile-*.apk) dest="remradar-mobile.apk" ;;
+    *) dest="$base" ;;
+  esac
+  cp "$f" "$OUT/$dest"
   found=$((found + 1))
 done
 [ "$found" -gt 0 ] || die "no APK produced — check the Gradle output above."

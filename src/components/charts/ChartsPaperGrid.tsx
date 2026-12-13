@@ -206,6 +206,9 @@ export function ChartsPaperGrid({ charts }: ChartsPaperGridProps) {
             </div>
 
             <div className={styles.modalArtworkFrame}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- The modal
+                  preview must render the exact chart artwork bytes at a
+                  stylesheet-driven size; draggable previews are not optimized. */}
               <img
                 className={styles.modalArtwork}
                 src={activeChart.image}

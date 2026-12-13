@@ -12,7 +12,11 @@ gsap.config({ force3D: true });
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    // The TV shell has no wheel or touch scroll; Lenis would only add its own
+    // rAF-stepped loop on top of native scrolling there, which is measurable
+    // frame cost on low-power TV GPUs for zero interaction benefit.
+    const isTv = /RADAR-TV/i.test(navigator.userAgent);
+    if (reduce || isTv) return;
 
     const lenis = new Lenis({
       // autoRaf:false is critical — we drive Lenis from GSAP's single ticker

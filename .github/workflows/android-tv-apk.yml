@@ -51,9 +51,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p android/app/src/main/assets/public
-          cat > android/app/src/main/assets/public/offline.html <<'HTML'
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RADARCharts unavailable</title><style>html,body{height:100%;margin:0;background:#050505;color:#f7f7f2;font:16px system-ui,sans-serif;display:grid;place-items:center;text-align:center}main{max-width:32rem;padding:2rem}h1{font-size:1.4rem}p{color:#a7a7a0;line-height:1.6}</style></head><body><main><h1>RADARCharts is temporarily unavailable</h1><p>Check the TV connection and try again.</p></main></body></html>
-          HTML
+          cp public/offline.html android/app/src/main/assets/public/offline.html
 
       - name: Verify Android and TV contracts
         run: bash scripts/verify.sh
@@ -80,20 +78,21 @@ jobs:
       - name: Confirm Android TV APK exists
         shell: bash
         run: |
-          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name '*-tv-debug.apk' | wc -l)
+          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name 'remradar.apk' | wc -l)
           if [ "$tv_apk_count" -ne 1 ]; then
-            echo "::error::Expected exactly one TV debug APK, found $tv_apk_count"
+            echo "::error::Expected exactly one TV APK (remradar.apk), found $tv_apk_count"
             find evidence/build-output -maxdepth 1 -type f -print
             exit 1
           fi
 
-      - name: Upload Android TV APK and build evidence
+      - name: Upload Android APKs and build evidence
         uses: actions/upload-artifact@v4
         with:
-          name: radarcharts-android-tv-debug-${{ github.sha }}
+          name: radarcharts-android-debug-${{ github.sha }}
           if-no-files-found: error
           retention-days: 14
           path: |
-            evidence/build-output/*-tv-debug.apk
+            evidence/build-output/remradar.apk
+            evidence/build-output/remradar-mobile.apk
             evidence/build-output/SHA256SUMS
             evidence/build-output/build-manifest.json

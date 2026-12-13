@@ -1,4 +1,7 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Fixed-size local artworks sized by
+   the stylesheet, not by an intrinsic-ratio box; the Next optimizer's rewritten
+   markup would change layout behavior for no bandwidth gain on these assets. */
 
 import Link from "next/link";
 import {
