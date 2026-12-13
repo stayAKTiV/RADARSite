@@ -28,6 +28,13 @@ const eslintConfig = defineConfig(
     },
   },
   {
+    files: ["src/components/charts/framer/framer-shim.ts"],
+    // Editor-only Framer shim: the property-control registration signature is
+    // fixed by Framer's API, so its arguments are intentionally ignored. An
+    // underscore prefix marks that intent for every future shim function.
+    rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }] },
+  },
+  {
     // Vendored third-party build, not our source: the Framer CrumpledPaperReveal
     // module is shipped minified by Framer and is consumed as-is (its only edit is
     // rewriting two imports to local shims). It fails several rules that are
@@ -45,6 +52,10 @@ const eslintConfig = defineConfig(
     "next-env.d.ts",
     "test-results/**",
     "playwright-report/**",
+    // Generated build artifact: CI verifies it byte-for-byte against the
+    // esbuild output of tv-nav/src/tv-nav.ts, so it must never be edited —
+    // including to chase lint output.
+    "tv-nav/tv-nav.bundle.js",
   ]),
 );
 
