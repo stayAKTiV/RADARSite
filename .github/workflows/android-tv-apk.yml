@@ -51,9 +51,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p android/app/src/main/assets/public
-          cat > android/app/src/main/assets/public/offline.html <<'HTML'
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RADARCharts unavailable</title><style>html,body{height:100%;margin:0;background:#050505;color:#f7f7f2;font:16px system-ui,sans-serif;display:grid;place-items:center;text-align:center}main{max-width:32rem;padding:2rem}h1{font-size:1.4rem}p{color:#a7a7a0;line-height:1.6}</style></head><body><main><h1>RADARCharts is temporarily unavailable</h1><p>Check the TV connection and try again.</p></main></body></html>
-          HTML
+          cp public/offline.html android/app/src/main/assets/public/offline.html
 
       - name: Verify Android and TV contracts
         run: bash scripts/verify.sh

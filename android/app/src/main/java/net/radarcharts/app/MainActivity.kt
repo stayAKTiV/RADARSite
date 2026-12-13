@@ -112,21 +112,25 @@ class MainActivity : BridgeActivity() {
         unsupportedShown = true
         val html = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width">
+            <meta name="theme-color" content="#050505">
+            <meta name="description" content="remRADAR — RADARCharts by REM.">
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
             <style>
-              html,body{margin:0;height:100%;background:#07090f;color:#eef2ff;
+              html,body{margin:0;height:100%;background:#050505;color:#f5f5f5;
                 font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
                 display:grid;place-items:center;padding:24px;text-align:center}
               .m{width:52px;height:52px;border-radius:14px;margin:0 auto 20px;
-                background:linear-gradient(135deg,#4ade80,#22d3ee);display:grid;
-                place-items:center;color:#04120a;font-weight:900;font-size:24px}
+                background:#ff3b00;display:grid;
+                place-items:center;color:#050505;font-weight:900;font-size:24px}
               h1{font-size:21px;margin:0 0 12px}
-              p{color:#8b97b4;line-height:1.6;max-width:400px;margin:0 auto 22px;font-size:14px}
-              a{display:inline-block;padding:12px 24px;border-radius:11px;background:#4ade80;
-                color:#04120a;font-weight:700;text-decoration:none;font-size:14px}
+              p{color:#b8b8b8;line-height:1.6;max-width:400px;margin:0 auto 22px;font-size:14px}
+              a{display:inline-block;padding:12px 24px;border-radius:999px;background:#ff3b00;
+                color:#050505;font-weight:700;text-decoration:none;font-size:14px}
             </style></head><body><div>
               <div class="m">R</div>
               <h1>Update Android System WebView</h1>
-              <p>RADARCharts needs a newer Android System WebView to render charts on this
+              <p>remRADAR needs a newer Android System WebView to render on this
                  device. Your current version is $major; version $floor or newer is required.</p>
               <a href="https://play.google.com/store/apps/details?id=com.google.android.webview">
                  Update WebView</a>

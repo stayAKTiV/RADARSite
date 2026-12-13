@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  A11 fix. Capacitor's generated styles.xml references @color/colorPrimary,
-  @color/colorPrimaryDark and @color/colorAccent but ships NO colors.xml, so
-  aapt fails with "resource color/colorPrimary not found" on a clean build.
-  This file is the missing resource, populated with the RADARCharts palette.
+  Android shell brand tokens, mirroring the site's own tokens (src/app/layout.tsx
+  viewport.themeColor and public/site.webmanifest background_color) plus the
+  remRADAR signal accent used by public/offline.html. Capacitor's generated
+  styles.xml references @color/colorPrimary, @color/colorPrimaryDark and
+  @color/colorAccent but ships NO colors.xml, so a clean build fails without it.
 -->
 <resources>
-    <color name="colorPrimary">#4ADE80</color>
-    <color name="colorPrimaryDark">#07090F</color>
-    <color name="colorAccent">#22D3EE</color>
+    <color name="colorPrimary">#050505</color>
+    <color name="colorPrimaryDark">#050505</color>
+    <color name="colorAccent">#FF3B00</color>
 
-    <color name="radar_background">#07090F</color>
-    <color name="radar_surface">#141B2D</color>
-    <color name="radar_text">#EEF2FF</color>
-    <color name="radar_focus">#FFFFFF</color>
+    <color name="radar_background">#050505</color>
+    <color name="radar_surface">#141414</color>
+    <color name="radar_text">#F5F5F5</color>
+    <color name="radar_focus">#FF3B00</color>
 </resources>
