@@ -27,7 +27,7 @@ ASSET_BASE = "https://radarcharts.net/email-signatures/assets"
 # re-syncs to the reader's local time on every direct image load (Apple Mail,
 # Outlook, ...). Gmail's image proxy caches per region, freezing the phase at
 # first render. Set SIGNATURE_STATIC_SKY=1 to bake static banners instead.
-LIVE_SKY_URL = "https://email-sky-worker.radarcharts-cache.workers.dev/sky.jpg"
+LIVE_SKY_URL = "https://radarcharts.net/email-sky/sky.jpg"
 STATIC_SKY = os.environ.get("SIGNATURE_STATIC_SKY") == "1"
 
 PAPER = "#050505"
