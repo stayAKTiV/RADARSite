@@ -1,0 +1,93 @@
+name: Android TV APK
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: android-tv-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-tv:
+    name: Build Android TV APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Verify Android and TV contracts
+        run: bash scripts/verify.sh
+
+      - name: Verify TV bundle reproducibility
+        shell: bash
+        run: |
+          generated_bundle="$(mktemp --suffix=.js)"
+          trap 'rm -f "$generated_bundle"' EXIT
+          node_modules/.bin/esbuild tv-nav/src/tv-nav.ts \
+            --bundle --format=iife --global-name=TvNav --target=es2019 \
+            --outfile="$generated_bundle"
+          cmp --silent tv-nav/tv-nav.bundle.js "$generated_bundle"
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build debug APKs
+        run: ./scripts/build-apk.sh --debug-only
+
+      - name: Confirm Android TV APK exists
+        shell: bash
+        run: |
+          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name '*-tv-debug.apk' | wc -l)
+          if [ "$tv_apk_count" -ne 1 ]; then
+            echo "::error::Expected exactly one TV debug APK, found $tv_apk_count"
+            find evidence/build-output -maxdepth 1 -type f -print
+            exit 1
+          fi
+
+      - name: Upload Android TV APK and build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: radarcharts-android-tv-debug-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            evidence/build-output/*-tv-debug.apk
+            evidence/build-output/SHA256SUMS
+            evidence/build-output/build-manifest.json
