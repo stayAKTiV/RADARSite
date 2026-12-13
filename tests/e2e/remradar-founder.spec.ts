@@ -96,6 +96,18 @@ test("supports keyboard movement and a reduced-motion preference", async ({ page
   await expect(pass).toHaveAttribute("data-lanyard-state", /ready|fail/);
 });
 
+test("uses the focused animated emblem treatment on remRADAR", async ({ page }) => {
+  await page.goto("/remradar");
+  await expect(page.getByText("The media signal for the music.", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".remradar-orbit")).toHaveCount(0);
+  await expect(page.locator(".remradar-orbit-link")).toHaveCount(0);
+  await expect(page.locator(".remradar-emblem-current")).toHaveCount(2);
+  await expect(page.locator(".remradar-emblem-stage img")).toHaveAttribute(
+    "src",
+    /rem-gold-emblem\.png/,
+  );
+});
+
 test("keeps the founder profile within an iPhone viewport and accepts touch input", async ({ browser }) => {
   const context = await browser.newContext({
     ...devices["iPhone 13"],

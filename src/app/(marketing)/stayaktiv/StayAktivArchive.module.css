@@ -124,3 +124,87 @@
 @media (max-width: 699px) {
   .releaseLinks { display: grid; align-items: start; }
 }
+
+.gallery {
+  padding: 2rem 0 7rem;
+  border-top: 1px solid rgba(5, 5, 5, .28);
+}
+.galleryHeader {
+  display: grid;
+  gap: 1rem;
+  max-width: 76rem;
+  margin: 0 auto 2.5rem;
+  padding: 0 1rem;
+}
+.galleryHeader h2 {
+  max-width: 13ch;
+  color: #050505;
+  font: 900 clamp(2.75rem, 8vw, 7rem)/.82 var(--font-grotesk), sans-serif;
+  letter-spacing: -.1em;
+  text-transform: uppercase;
+}
+.galleryHeader h2 span { color: #a8e51f; }
+.galleryHeader > p:last-child {
+  max-width: 28rem;
+  font: 700 .72rem/1.55 var(--font-mono), monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.galleryViewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 1rem 1.25rem;
+  scrollbar-color: #050505 transparent;
+  scrollbar-width: thin;
+}
+.galleryRail {
+  display: flex;
+  gap: .75rem;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+.galleryItem {
+  flex: 0 0 clamp(16rem, 34vw, 24rem);
+  scroll-snap-align: start;
+}
+.galleryFrame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  margin: 0;
+  border: 2px solid #050505;
+  background: #050505;
+}
+.galleryImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.02) contrast(1.02);
+  transition: transform .55s var(--ease-slam), filter .35s ease;
+}
+.galleryFrame:hover .galleryImage,
+.galleryFrame:focus-within .galleryImage { transform: scale(1.035); filter: saturate(1.08) contrast(1.04); }
+.galleryFrame figcaption {
+  position: absolute;
+  right: .7rem;
+  bottom: .65rem;
+  padding: .3rem .4rem;
+  background: rgba(5, 5, 5, .78);
+  color: #a8e51f;
+  font: 700 .6rem/1 var(--font-mono), monospace;
+  letter-spacing: .12em;
+}
+@media (min-width: 768px) {
+  .gallery { padding-bottom: 10rem; }
+  .galleryHeader { margin-bottom: 3.5rem; padding: 0 2rem; }
+  .galleryViewport { padding-right: 2rem; padding-left: 2rem; }
+  .galleryRail { gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galleryRail { scroll-behavior: auto; }
+  .galleryImage { transition: none; }
+}

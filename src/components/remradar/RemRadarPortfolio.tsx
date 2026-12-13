@@ -167,7 +167,6 @@ export function RemRadarPortfolio() {
             <p className="remradar-kicker">(00 / remRADAR)</p>
             <h1>
               <span className="remradar-wordmark">remRADAR</span>
-              <span className="remradar-hero-title">The media signal for the music.</span>
             </h1>
             <p className="remradar-hero-intro">
               Official releases, official videos, and the living catalog behind RADARCharts by REM.
@@ -196,13 +195,9 @@ export function RemRadarPortfolio() {
           </div>
 
           <div className="remradar-hero-art" aria-label="Royal Empire Management gold lion emblem">
-            <div className="remradar-orbit orbit-one" aria-hidden="true" />
-            <div className="remradar-orbit orbit-two" aria-hidden="true" />
             <div className="remradar-emblem-stage">
-              <span className="remradar-lightning lightning-one" aria-hidden="true" />
-              <span className="remradar-lightning lightning-two" aria-hidden="true" />
-              <span className="remradar-lightning lightning-three" aria-hidden="true" />
-              <span className="remradar-lightning lightning-four" aria-hidden="true" />
+              <span className="remradar-emblem-current remradar-emblem-current-under" aria-hidden="true" />
+              <span className="remradar-emblem-current" aria-hidden="true" />
               <img
                 src="/media/remradar/rem-gold-emblem.png"
                 alt="Royal Empire Management gold lion emblem"
@@ -211,18 +206,6 @@ export function RemRadarPortfolio() {
                 decoding="async"
               />
             </div>
-            <a className="remradar-orbit-link orbit-link-left" href="#catalog">
-              <span className="remradar-orbit-point" />
-              <span>Releases</span>
-            </a>
-            <a className="remradar-orbit-link orbit-link-right" href="#visuals">
-              <span className="remradar-orbit-point" />
-              <span>Videos</span>
-            </a>
-            <a className="remradar-orbit-link orbit-link-bottom" href="#rem">
-              <span className="remradar-orbit-point" />
-              <span>REM / origin</span>
-            </a>
           </div>
         </section>
 

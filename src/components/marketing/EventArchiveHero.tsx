@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import styles from "./EventArchiveHero.module.css";
 
@@ -6,19 +9,54 @@ const desktopVideo = "/media/stayaktiv/minz-xcape-fest-hero-desktop.mp4";
 const poster = "/media/stayaktiv/minz-xcape-fest-hero-poster.webp";
 
 export function EventArchiveHero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // The attributes cover the normal autoplay path. Setting the properties
+    // before calling play() also covers Safari/WebKit, which can inspect the
+    // element before React's markup attributes have been reflected.
+    const attemptPlayback = () => {
+      video.muted = true;
+      video.defaultMuted = true;
+      if (!video.paused || video.ended) return;
+      void video.play().catch(() => {
+        // A browser may defer autoplay while the document is backgrounded.
+        // The visibility and media readiness listeners below retry without
+        // showing a broken control or interrupting the poster fallback.
+      });
+    };
+
+    attemptPlayback();
+    video.addEventListener("canplay", attemptPlayback);
+    video.addEventListener("loadeddata", attemptPlayback);
+    document.addEventListener("visibilitychange", attemptPlayback);
+
+    return () => {
+      video.removeEventListener("canplay", attemptPlayback);
+      video.removeEventListener("loadeddata", attemptPlayback);
+      document.removeEventListener("visibilitychange", attemptPlayback);
+    };
+  }, []);
+
   return (
     <section className={styles.hero} aria-labelledby="stayaktiv-archive-title">
       <div className={styles.media}>
         <video
+          ref={videoRef}
           className={styles.video}
+          data-testid="stayaktiv-hero-video"
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           poster={poster}
           aria-hidden="true"
           disablePictureInPicture
+          disableRemotePlayback
           controlsList="nodownload noplaybackrate"
         >
           <source src={mobileVideo} type="video/mp4" media="(max-width: 767px)" />

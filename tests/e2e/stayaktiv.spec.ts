@@ -34,6 +34,37 @@ test.describe("stayAKTiV events", () => {
     );
   });
 
+  test("starts the muted hero animation without browser controls", async ({ page }) => {
+    await page.goto("/stayaktiv");
+    const video = page.getByTestId("stayaktiv-hero-video");
+    await expect(video).toHaveAttribute("autoplay", "");
+    await expect(video).toHaveAttribute("muted", "");
+    await expect(video).toHaveAttribute("playsinline", "");
+    await expect(video).toHaveAttribute("preload", "auto");
+    await expect(video).toHaveJSProperty("controls", false);
+    await expect.poll(async () => video.evaluate((element) => {
+      const media = element as HTMLVideoElement;
+      return { paused: media.paused, readyState: media.readyState };
+    })).toMatchObject({ paused: false });
+  });
+
+  test("renders the event gallery as a horizontal 4:5 rail before the footer", async ({ page }) => {
+    await page.goto("/stayaktiv");
+    const gallery = page.getByRole("region", { name: /past nights, still in motion/i });
+    await expect(gallery).toBeVisible();
+    await expect(gallery.getByTestId("stayaktiv-gallery-item")).toHaveCount(30);
+    await expect(gallery.locator("figure").first()).toHaveCSS("aspect-ratio", "4 / 5");
+    await expect(gallery.getByTestId("stayaktiv-gallery-viewport")).toHaveCSS("overflow-x", "auto");
+    await expect.poll(async () => gallery.getByTestId("stayaktiv-gallery-viewport").evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    await expect(gallery.locator("img").first()).toHaveAttribute("alt", /stayAKTiV event archive photo 01/);
+    await expect(page.locator("main#main-content").locator("xpath=following-sibling::footer[1]")).toBeVisible();
+    await expect.poll(async () => page.evaluate(() => {
+      const gallery = document.querySelector("[aria-labelledby='event-gallery-heading']");
+      const footer = document.querySelector("main#main-content + footer");
+      return Boolean(gallery && footer && gallery.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(true);
+  });
+
   test("opens the promoted event brief", async ({ page }) => {
     await page.goto("/stayaktiv/events/omaji-verse-2");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("OMAJIVERSE event");
