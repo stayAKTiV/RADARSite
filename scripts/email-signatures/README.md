@@ -11,7 +11,7 @@ and JavaScript, so the live footer components cannot run inside an email:
 
 | Footer component | Signature equivalent |
 | --- | --- |
-| `LivingSky` time-of-day phases | four static phase banners (`sky-{phase}.jpg`), one variant per phase |
+| `LivingSky` time-of-day phases | sky banners routed through `cloudflare/email-sky-worker`: the worker reads the viewer's timezone and redirects to the matching phase banner (re-syncs on every direct image load; Gmail's proxy freezes it per region). Set `SIGNATURE_STATIC_SKY=1` when building to bake static per-phase banners instead |
 | `FounderLanyard` (Kern pass card) | `founder-pass.png`, a static pass-card rendition |
 | `stayaktiv-mark.webp` + current-flow CSS | `stayaktiv-current.gif`, pre-rendered current animation |
 | `Marquee` / `BrandTicker` | `ticker-strip.png` band |
