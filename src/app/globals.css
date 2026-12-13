@@ -133,6 +133,20 @@ html[data-tv-mode="true"] [data-tv-focused="true"] {
   scroll-margin: 8vh 5vw;
 }
 
+/* TV GPUs cannot keep up with the hero's permanently running drift transforms
+   and its full-bleed 28px blur. Both are decorative: on the TV shell the hero
+   renders as crisp static frames instead of a per-frame repaint source. */
+html[data-tv-mode="true"] .hero-kenburns,
+html[data-tv-mode="true"] .hero-kenburns-alt {
+  animation: none;
+  will-change: auto;
+}
+
+html[data-tv-mode="true"] .hero-film-layer .hero-film-backdrop {
+  filter: none;
+  transform: none;
+}
+
 :root.theme-light {
   --paper: #f7f7f2;
   --ink: #050505;

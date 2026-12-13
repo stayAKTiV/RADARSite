@@ -82,8 +82,11 @@ class MainActivity : BridgeActivity() {
             if (BuildConfig.TV_FLAVOUR && !userAgentString.contains("RADAR-TV")) {
                 userAgentString = "$userAgentString RADAR-TV/1.0"
             }
-            // TV remotes have no touch; media should not autoplay with sound.
-            mediaPlaybackRequiresUserGesture = true
+            // Muted autoplay must be allowed: the stayAKTiV hero (and every other
+            // site autoplay video) is silent, and the WebView blocks even muted
+            // programmatic play() while this flag is true. Gestured, unmuted
+            // playback still goes through the page's own controls.
+            mediaPlaybackRequiresUserGesture = false
         }
         wv.clearCache(true)
         Log.i(TAG, "shell settings applied (no-cache, no form data, no mixed content)")

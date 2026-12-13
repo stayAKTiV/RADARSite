@@ -87,13 +87,14 @@ jobs:
             exit 1
           fi
 
-      - name: Upload Android TV APK and build evidence
+      - name: Upload Android APKs and build evidence
         uses: actions/upload-artifact@v4
         with:
-          name: radarcharts-android-tv-debug-${{ github.sha }}
+          name: radarcharts-android-debug-${{ github.sha }}
           if-no-files-found: error
           retention-days: 14
           path: |
+            evidence/build-output/*-mobile-debug.apk
             evidence/build-output/*-tv-debug.apk
             evidence/build-output/SHA256SUMS
             evidence/build-output/build-manifest.json

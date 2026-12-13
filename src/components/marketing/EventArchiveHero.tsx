@@ -18,16 +18,38 @@ export function EventArchiveHero() {
     // The attributes cover the normal autoplay path. Setting the properties
     // before calling play() also covers Safari/WebKit, which can inspect the
     // element before React's markup attributes have been reflected.
+    const removeGestureRetry = () => {
+      document.removeEventListener("pointerdown", onFirstGesture);
+      document.removeEventListener("touchstart", onFirstGesture);
+      document.removeEventListener("keydown", onFirstGesture);
+    };
+
+    // iOS Low Power Mode and Android Data Saver defer even muted autoplay until
+    // a user gesture; without this retry the video would sit on its poster
+    // forever. One successful start retires the listeners.
+    const onFirstGesture = () => {
+      attemptPlayback();
+      if (!video.paused || video.ended) removeGestureRetry();
+    };
+
     const attemptPlayback = () => {
       video.muted = true;
       video.defaultMuted = true;
-      if (!video.paused || video.ended) return;
-      void video.play().catch(() => {
-        // A browser may defer autoplay while the document is backgrounded.
-        // The visibility and media readiness listeners below retry without
-        // showing a broken control or interrupting the poster fallback.
+      if (!video.paused || video.ended) {
+        removeGestureRetry();
+        return;
+      }
+      void video.play().then(removeGestureRetry).catch(() => {
+        // A browser may defer autoplay while the document is backgrounded or
+        // until the first gesture. The readiness, visibility, and gesture
+        // listeners below retry without showing a broken control or
+        // interrupting the poster fallback.
       });
     };
+
+    document.addEventListener("pointerdown", onFirstGesture);
+    document.addEventListener("touchstart", onFirstGesture);
+    document.addEventListener("keydown", onFirstGesture);
 
     attemptPlayback();
     video.addEventListener("canplay", attemptPlayback);
@@ -35,6 +57,7 @@ export function EventArchiveHero() {
     document.addEventListener("visibilitychange", attemptPlayback);
 
     return () => {
+      removeGestureRetry();
       video.removeEventListener("canplay", attemptPlayback);
       video.removeEventListener("loadeddata", attemptPlayback);
       document.removeEventListener("visibilitychange", attemptPlayback);
