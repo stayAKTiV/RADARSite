@@ -12,9 +12,9 @@ export function MarketingLayoutShell({ children }: { children: React.ReactNode }
 
   return (
     <div className={isPodcastPage ? "podcastUniverse" : undefined}>
-      {isPodcastPage ? <DimbCosmicBackground /> : null}
       <MarketingChrome />
       <main id="main-content" className="flex-1">
+        {isPodcastPage ? <DimbCosmicBackground /> : null}
         {children}
       </main>
       <SiteFooter />
