@@ -81,8 +81,17 @@ log "Collecting artifacts"
 shopt -s nullglob
 found=0
 for f in "$ROOT"/android/app/build/outputs/apk/*/*/*.apk; do
+  # Deliver the APKs under their product names instead of Gradle's
+  # app-<flavour>-<buildtype>.apk scheme. The TV build is the primary
+  # installation package and keeps the bare product name; the build-manifest
+  # still records the exact flavour and build type each file came from.
   base="$(basename "$f")"
-  cp "$f" "$OUT/$base"
+  case "$base" in
+    app-tv-*.apk) dest="remradar.apk" ;;
+    app-mobile-*.apk) dest="remradar-mobile.apk" ;;
+    *) dest="$base" ;;
+  esac
+  cp "$f" "$OUT/$dest"
   found=$((found + 1))
 done
 [ "$found" -gt 0 ] || die "no APK produced — check the Gradle output above."

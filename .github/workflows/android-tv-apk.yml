@@ -80,9 +80,9 @@ jobs:
       - name: Confirm Android TV APK exists
         shell: bash
         run: |
-          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name '*-tv-debug.apk' | wc -l)
+          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name 'remradar.apk' | wc -l)
           if [ "$tv_apk_count" -ne 1 ]; then
-            echo "::error::Expected exactly one TV debug APK, found $tv_apk_count"
+            echo "::error::Expected exactly one TV APK (remradar.apk), found $tv_apk_count"
             find evidence/build-output -maxdepth 1 -type f -print
             exit 1
           fi
@@ -94,7 +94,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: |
-            evidence/build-output/*-mobile-debug.apk
-            evidence/build-output/*-tv-debug.apk
+            evidence/build-output/remradar.apk
+            evidence/build-output/remradar-mobile.apk
             evidence/build-output/SHA256SUMS
             evidence/build-output/build-manifest.json
