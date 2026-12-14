@@ -7,6 +7,7 @@ import styles from "./EventArchiveHero.module.css";
 const mobileVideo = "/media/stayaktiv/minz-xcape-fest-hero-mobile.mp4";
 const desktopVideo = "/media/stayaktiv/minz-xcape-fest-hero-desktop.mp4";
 const poster = "/media/stayaktiv/minz-xcape-fest-hero-poster.webp";
+const mobilePoster = "/media/stayaktiv/minz-xcape-fest-hero-poster-mobile.webp";
 
 export function EventArchiveHero() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -15,29 +16,56 @@ export function EventArchiveHero() {
     const video = videoRef.current;
     if (!video) return;
 
+    const setPlaybackState = (state: "loading" | "playing" | "blocked" | "error") => {
+      video.dataset.playbackState = state;
+    };
+
     // The attributes cover the normal autoplay path. Setting the properties
     // before calling play() also covers Safari/WebKit, which can inspect the
     // element before React's markup attributes have been reflected.
     const attemptPlayback = () => {
       video.muted = true;
       video.defaultMuted = true;
-      if (!video.paused || video.ended) return;
-      void video.play().catch(() => {
-        // A browser may defer autoplay while the document is backgrounded.
-        // The visibility and media readiness listeners below retry without
-        // showing a broken control or interrupting the poster fallback.
-      });
+      if (!video.paused) return;
+      if (video.ended) video.currentTime = 0;
+      setPlaybackState("loading");
+      void video.play()
+        .then(() => setPlaybackState("playing"))
+        .catch(() => {
+          // A browser may defer autoplay while the document is backgrounded.
+          // The visibility and media readiness listeners below retry without
+          // interrupting the poster fallback.
+          setPlaybackState("blocked");
+        });
     };
 
-    attemptPlayback();
+    const syncViewportPoster = () => {
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      video.poster = isMobile ? mobilePoster : poster;
+      video.load();
+      attemptPlayback();
+    };
+
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const handleViewportChange = () => syncViewportPoster();
+    const handleMediaError = () => setPlaybackState("error");
+
+    setPlaybackState("loading");
+    syncViewportPoster();
     video.addEventListener("canplay", attemptPlayback);
     video.addEventListener("loadeddata", attemptPlayback);
+    video.addEventListener("error", handleMediaError);
+    video.addEventListener("stalled", handleMediaError);
     document.addEventListener("visibilitychange", attemptPlayback);
+    mediaQuery.addEventListener("change", handleViewportChange);
 
     return () => {
       video.removeEventListener("canplay", attemptPlayback);
       video.removeEventListener("loadeddata", attemptPlayback);
+      video.removeEventListener("error", handleMediaError);
+      video.removeEventListener("stalled", handleMediaError);
       document.removeEventListener("visibilitychange", attemptPlayback);
+      mediaQuery.removeEventListener("change", handleViewportChange);
     };
   }, []);
 

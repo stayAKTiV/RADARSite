@@ -78,6 +78,7 @@ else
   ok "A2.4 errorPath is main-frame-guarded by Capacitor (verified upstream, source not vendored)"
 fi
 has android/app/src/main/java/net/radarcharts/app/MainActivity.kt "dispatchKeyEvent"        "C4.2 native D-pad fallback exists"
+has android/app/src/main/java/net/radarcharts/app/MainActivity.kt "mediaPlaybackRequiresUserGesture = false" "muted media autoplay is permitted in WebView"
 has android/app/src/main/java/net/radarcharts/app/MainActivity.kt "MIXED_CONTENT_NEVER_ALLOW" "I3 no mixed content"
 has android/app/src/main/java/net/radarcharts/app/MainActivity.kt "LOAD_NO_CACHE"            "I3 no disk HTTP cache"
 # The shell must never detach the Capacitor bridge (would break core function, I2).
@@ -85,6 +86,15 @@ hasnt android/app/src/main/java/net/radarcharts/app/MainActivity.kt "webViewClie
 hasnt android/app/src/main/java/net/radarcharts/app/MainActivity.kt "setWebViewClient" "I2 bridge not re-pointed"
 has capacitor.config.json '"url": "https://radarcharts.net"' "I1 one origin: shell loads the ratified origin"
 hasnt capacitor.config.json 'allowNavigation' "C1.3 off-origin navigation left to Capacitor launchIntent"
+
+echo
+echo "-- stayAKTiV hero media contract"
+has src/components/marketing/EventArchiveHero.tsx "autoPlay" "hero declares autoplay"
+has src/components/marketing/EventArchiveHero.tsx "muted" "hero declares muted playback"
+has src/components/marketing/EventArchiveHero.tsx "loop" "hero declares looping playback"
+has src/components/marketing/EventArchiveHero.tsx "preload=\"auto\"" "hero requests eager media preload"
+has src/components/marketing/EventArchiveHero.tsx "video.currentTime = 0" "ended video is reset before retry"
+has src/components/marketing/EventArchiveHero.tsx "minz-xcape-fest-hero-poster-mobile" "mobile poster fallback is wired"
 
 [ -f android/app/src/main/assets/public/offline.html ] \
   && ok "offline.html bundled in assets" || bad "offline.html missing"

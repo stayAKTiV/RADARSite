@@ -153,8 +153,9 @@
   63% { filter: drop-shadow(0 0 5px rgba(168, 229, 31, .26)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .video { visibility: hidden; }
-  .media { background-image: url("/media/stayaktiv/minz-xcape-fest-hero-poster.webp"); }
+  /* Do not leave a blank hero when motion is reduced. Keep the photographic
+     fallback visible; the mobile background rule above remains effective. */
+  .video { opacity: 0; }
   .logoBase { animation: none; }
   .logoCurrent,
   .logoCurrentUnder { display: none; }
