@@ -1,5 +1,23 @@
 # HANDOFF — RADARSite (radarcharts.net)
 
+## DuMb podcast page black-field blend (2026-12-12 — Vibe agent)
+
+Branch `fix/dumb-podcast-black-field` (from main @ 3e7be4f4), PR #113. Owner instruction: the black of the brain component on the podcast page should become the page background so the page blends with it.
+
+Diagnosis (verified in source):
+- `src/app/(marketing)/radarmusic/podcast/page.tsx` renders `DimbBrainOpener` + `DimbPodcast`; the brain is `NeuralBrain` (`src/components/marketing/neural-brain/NeuralBrainCore.js`) with `backgroundColor="#000000"` passed in `DimbBrainOpener.tsx` (canvas fill + wrapper div both #000000).
+- The page behind it painted `--paper`: #050505 dark theme / #f7f7f2 light theme (`src/app/globals.css`), so the brain square read as a different black panel (seam seen on mobile Safari).
+
+Change (commit 698baf01):
+- New `src/app/(marketing)/radarmusic/podcast/PodcastPage.module.css`: `.page` paints the brain exact #000000 (`background` + `min-height: 100svh`) and pins the dark token values (--paper #000000, --ink #f7f7f2, --flare #ffffff, --muted-foreground #a4a4a0 + shadcn derivations) so the route is seamless in BOTH theme modes (light theme previously put a black brain box on a light field).
+- `page.tsx`: `<main className={styles.page}>` + import; no other markup/behavior change. Opener `backgroundColor="#000000"` left untouched (it is the reference black).
+
+Verification status: pushed files re-read from the branch (import + class present). `verify` CI on PR #113 NOT yet confirmed at time of writing; e2e suite is not in CI. Owner visual check after deploy: radarcharts.net/radarmusic/podcast — brain stage edge should be invisible.
+
+Environment note (owner action already taken): the repo was found transferred to `stayAKTiV/RADARSite` (same repo id 1354946786); the remRADAR GitHub App installation had lost write access (403 Resource not accessible by integration on refs). Owner granted the app access to stayAKTiV on 2026-12-12 and writes then succeeded under the `stayAKTiV` owner. `remRADAR/RADARSite` URLs still resolve by redirect; use `stayAKTiV` as owner for writes until this changes.
+
+---
+
 ## Studio media attachments + R2 media library (2026-11-27 — Vibe agent)
 
 Branch `feat/studio-media-attachments` (from main @ af88718), PR #89. Task: replace the manual featured-image URL placeholder in `src/components/admin/CmsStudioPanel.tsx` with native media attachments and a reusable Media Library on the existing Cloudflare R2 infrastructure.
