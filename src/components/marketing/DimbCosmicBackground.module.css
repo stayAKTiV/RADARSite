@@ -36,8 +36,12 @@
 
 .background::before {
   z-index: 1;
+  /* The glow is aligned to the opener's brain stage: the figure sits centred
+     horizontally with its floor glow around 45svh of the first viewport, so
+     the ambient illumination gathers there rather than dictating a new
+     position for the brain. */
   background:
-    radial-gradient(circle at 50% 18%, rgb(255 255 255 / 0.09), transparent 32rem),
+    radial-gradient(circle at 50% 45svh, rgb(255 255 255 / 0.09), transparent 32rem),
     linear-gradient(180deg, rgb(5 5 5 / 0.04) 0%, rgb(5 5 5 / 0.22) 70%, rgb(5 5 5 / 0.58) 100%);
 }
 
@@ -53,7 +57,7 @@
 
   .background::before {
     background:
-      radial-gradient(circle at 50% 18%, rgb(255 255 255 / 0.12), transparent 26rem),
+      radial-gradient(circle at 50% 45svh, rgb(255 255 255 / 0.12), transparent 26rem),
       linear-gradient(180deg, rgb(5 5 5 / 0.02) 0%, rgb(5 5 5 / 0.14) 68%, rgb(5 5 5 / 0.46) 100%);
   }
 

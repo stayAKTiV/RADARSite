@@ -15,7 +15,7 @@
 
 .intro {
   position: relative;
-  z-index: 1;
+  z-index: 0;
   display: grid;
   grid-template-rows: 1fr auto;
   place-items: center;
@@ -88,7 +88,6 @@
   inset: 0;
   /* the canvas fills the stage edge to edge, so nothing is letterboxed */
   display: block;
-  pointer-events: none;
 }
 
 /* A soft pool of light under the brain, so it sits on the field rather than
