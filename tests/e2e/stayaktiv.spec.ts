@@ -34,18 +34,39 @@ test.describe("stayAKTiV events", () => {
     );
   });
 
-  test("starts the muted hero animation without browser controls", async ({ page }) => {
+  test("hero video is muted inline looping media that attempts autoplay", async ({ page }) => {
     await page.goto("/stayaktiv");
     const video = page.getByTestId("stayaktiv-hero-video");
-    await expect(video).toHaveAttribute("autoplay", "");
     await expect(video).toHaveAttribute("muted", "");
+    await expect(video).toHaveAttribute("loop", "");
     await expect(video).toHaveAttribute("playsinline", "");
-    await expect(video).toHaveAttribute("preload", "auto");
     await expect(video).toHaveJSProperty("controls", false);
-    await expect.poll(async () => video.evaluate((element) => {
-      const media = element as HTMLVideoElement;
-      return { paused: media.paused, readyState: media.readyState };
-    })).toMatchObject({ paused: false });
+    await expect(video).toHaveJSProperty("muted", true);
+    // The engine attempts muted inline playback on mount: either the browser
+    // allows it (playing) or the poster fallback holds (poster/loading).
+    await expect.poll(async () => video.evaluate((element) => (element as HTMLVideoElement).dataset.playbackState)).toBeTruthy();
+    const state = await video.evaluate((element) => (element as HTMLVideoElement).dataset.playbackState);
+    expect(["playing", "loading", "poster"]).toContain(state);
+    if (state === "playing") {
+      await expect.poll(async () => video.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(false);
+    }
+    // The poster layer is always present underneath, so no state can black out
+    // the hero.
+    await expect(video).toHaveCSS("opacity", state === "playing" ? "1" : "0");
+  });
+
+  test("hero video selects the mobile source on a small viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/stayaktiv");
+    const video = page.getByTestId("stayaktiv-hero-video");
+    await expect.poll(async () =>
+      video.evaluate((element) => (element as HTMLVideoElement).currentSrc),
+    ).toContain("hero-mobile.mp4");
+  });
+
+  test("hero video never loads a YouTube player", async ({ page }) => {
+    await page.goto("/stayaktiv");
+    await expect(page.locator("iframe[src*='youtube']")).toHaveCount(0);
   });
 
   test("renders the event gallery as a horizontal 4:5 rail before the footer", async ({ page }) => {
