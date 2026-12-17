@@ -96,6 +96,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      { source: "/rate-card", destination: "/RADARCharts_Official_Rate_Card.html" },
       { source: "/wiki", destination: "/wiki/index.html" },
       ...WIKI_PAGES.filter((page) => page !== "index").map((page) => ({
         source: `/wiki/${page}`,
