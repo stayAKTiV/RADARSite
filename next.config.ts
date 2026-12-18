@@ -22,7 +22,7 @@ const WIKI_PAGES = [
 
 const imageOrigins = publicImageOrigins(process.env.R2_PUBLIC_BASE_URL);
 const remotePatterns = imageOrigins.map(publicImageRemotePattern);
-const imageSourceTokens = ["'self'", "data:", "blob:", ...imageOrigins].join(" ");
+const imageSourceTokens = ["'self'", "data:", "blob", ...imageOrigins].join(" ");
 const cspReportOnlyHeader = buildCspReportOnlyHeader({
   environment: process.env.CSP_ENV,
   enabled: process.env.CSP_REPORT_ONLY === "true",
@@ -97,6 +97,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/rate-card", destination: "/RADARCharts_Official_Rate_Card.html" },
+      { source: "/ratecard", destination: "/RADARCharts_Official_Rate_Card.html" },
       { source: "/wiki", destination: "/wiki/index.html" },
       ...WIKI_PAGES.filter((page) => page !== "index").map((page) => ({
         source: `/wiki/${page}`,
@@ -118,7 +119,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/(.*)", headers: [...securityHeaders, ...cspReportOnlyHeaders] },
+      { source: "/()", headers: [...securityHeaders, ...cspReportOnlyHeaders] },
       {
         source: "/sw.js",
         headers: [
