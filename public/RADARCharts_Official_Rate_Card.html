@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050505">
-  <link rel="icon" href="/radar-logo.webp" type="image/webp">
+  <link rel="icon" href="images/radar-logo.webp" type="image/webp">
   <title>RADARCharts by REM — Official Service Rate Card</title>
   <meta name="description" content="RADARCharts by REM official artist development, digital infrastructure, marketing and support rate card. Shared with artists and prospects on request.">
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -94,7 +94,7 @@
     .brand{display:flex;align-items:center;gap:10px;min-width:0}
     .brand-mark{
       width:30px;height:30px;flex:0 0 auto;
-      background:url("/radar-logo.webp") center/contain no-repeat;
+      background:url("images/radar-logo.webp") center/contain no-repeat;
     }
     .brand-word{
       font-family:var(--font-grotesk);
@@ -226,15 +226,27 @@
     .list li:before{content:"→";color:var(--flare);margin-right:8px;font-family:var(--font-mono),monospace;font-size:.7rem}
     .card .btn{margin-top:auto}
 
+
+    .order-link{margin-top:10px;display:flex;width:100%;justify-content:center;border:2px solid var(--border);background:transparent;color:var(--ink);padding:10px 14px;font-family:var(--font-mono),monospace;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background 180ms var(--ease-out),color 180ms var(--ease-out)}
+    .order-link:hover{background:var(--ink);color:var(--paper)}
+    .tier.featured .order-link{border-color:var(--paper);color:var(--paper)}
+    .tier.featured .order-link:hover{background:var(--paper);color:var(--ink)}
+    .pay-link{margin-top:8px;display:flex;width:100%;justify-content:center;border:2px solid var(--border);background:var(--flare);color:var(--flare-foreground);padding:10px 14px;font-family:var(--font-mono),monospace;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:filter 180ms var(--ease-out)}
+    .pay-link:hover{filter:invert(1)}
+    .tier.featured .pay-link{border-color:var(--paper)}
+    .card .btn{margin-top:auto}
+    .card .order-link,.card .pay-link{margin-top:8px}
+    .build .order-link,.build .pay-link{margin-top:8px}
+
     /* ---------- campaign tiers ---------- */
     .tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--border);border-left:2px solid var(--border)}
-    .tier{position:relative;display:flex;flex-direction:column;padding:22px;border-right:2px solid var(--border);border-bottom:2px solid var(--border);min-width:0}
-    .tier.featured{background:var(--ink);color:var(--paper)}
+    .tier{position:relative;display:flex;flex-direction:column;padding:22px;border-right:2px solid var(--border);border-bottom:2px solid var(---border);min-width:0}
+    .tier.featured{background:var(--ink);color:var(---paper)}
     .tier.featured .desc,.tier.featured .fine,.tier.featured .kicker{color:#4a4a45}
     .tier.featured .list li{color:#1a1a18;border-top-color:rgba(5,5,5,.18)}
-    .tier.featured .list li:before{color:var(--paper)}
-    .tier.featured .btn.secondary{border-color:var(--paper);color:var(--paper)}
-    .tier.featured .btn.secondary:hover{background:var(--paper);color:var(--ink)}
+    .tier.featured .list li:before{color:var(---paper)}
+    .tier.featured .btn.secondary{border-color:var(--paper);color:var(---paper)}
+    .tier.featured .btn.secondary:hover{background:var(---paper);color:var(--ink)}
     .flag{
       display:inline-block;align-self:flex-start;
       padding:5px 9px;border:2px solid currentColor;
@@ -251,40 +263,40 @@
     .callout{
       display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
       gap:clamp(18px,3vw,40px);align-items:center;
-      border:2px solid var(--border);
+      border:2px solid var(---border);
       padding:clamp(22px,3vw,34px);
-      background:var(--secondary);
+      background:var(---secondary);
     }
     .callout h3{font-size:clamp(1.3rem,2.4vw,1.9rem);margin:8px 0 10px;letter-spacing:-.03em;line-height:1.05}
     .callout p{color:var(--muted-foreground);font-size:.86rem;line-height:1.6;margin:0}
-    .callout p strong{color:var(--ink)}
+    .callout p strong{color:var(---ink)}
     .callout .btn{justify-self:end}
 
     /* ---------- process ---------- */
-    .process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--border);border-left:2px solid var(--border)}
+    .process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(---border);border-left:2px solid var(--border)}
     .step{padding:20px;border-right:2px solid var(--border);border-bottom:2px solid var(--border)}
     .step b{
       display:block;font-family:var(--font-mono),monospace;
       font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-      color:var(--muted-foreground);margin-bottom:10px;
+      color:var(---muted-foreground);margin-bottom:10px;
     }
     .step strong{display:block;font-size:.95rem;font-weight:800;letter-spacing:-.01em}
     .step p{font-size:.76rem;color:var(--muted-foreground);margin:7px 0 0;line-height:1.5}
 
     /* ---------- notes ---------- */
     .notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--border);border-left:2px solid var(--border)}
-    .note{padding:20px;border-right:2px solid var(--border);border-bottom:2px solid var(--border)}
+    .note{padding:20px;border-right:2px solid var(---border);border-bottom:2px solid var(---border)}
     .note h3{font-size:.92rem;font-weight:800;margin:0 0 8px;letter-spacing:-.01em}
-    .note p{font-size:.78rem;color:var(--muted-foreground);margin:0;line-height:1.55}
+    .note p{font-size:.78rem;color:var(---muted-foreground);margin:0;line-height:1.55}
 
     /* ---------- add-ons table ---------- */
-    .table-wrap{border:2px solid var(--border);overflow-x:auto}
+    .table-wrap{border:2px solid var(---border);overflow-x:auto}
     table{width:100%;border-collapse:collapse;min-width:640px}
     th,td{text-align:left;padding:13px 16px;border-bottom:1px solid rgba(247,247,242,.18);font-size:.8rem}
     th{
-      font-family:var(--font-mono),monospace;
+      font-family:var(---font-mono),monospace;
       font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-      color:var(--muted-foreground);background:var(--secondary);
+      color:var(---muted-foreground);background:var(---secondary);
       border-bottom:2px solid var(--border);
     }
     td:last-child,th:last-child{text-align:right;white-space:nowrap}
@@ -294,15 +306,15 @@
 
     /* ---------- new builds (RADARMe platform) ---------- */
     .builds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--border);border-left:2px solid var(--border)}
-    .build{border-right:2px solid var(--border);border-bottom:2px solid var(--border);padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:background var(--duration-fast) var(--ease-out)}
+    .build{border-right:2px solid var(--border);border-bottom:2px solid var(--border);padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:background var(---duration-fast) var(--ease-out)}
     .build:hover{background:var(--secondary)}
-    .build .tag{font-family:var(--font-mono),monospace;font-size:.55rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-foreground)}
+    .build .tag{font-family:var(--font-mono),monospace;font-size:.55rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(---muted-foreground)}
     .build h3{font-size:1rem;font-weight:800;margin:2px 0 0;letter-spacing:-.01em}
     .build p{font-size:.76rem;color:var(--muted-foreground);margin:0;line-height:1.5;flex:1}
-    .build .rate{font-family:var(--font-mono),monospace;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:8px;color:var(--ink)}
+    .build .rate{font-family:var(---font-mono),monospace;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:8px;color:var(--ink)}
 
     /* ---------- FAQ ---------- */
-    .faq{border-top:2px solid var(--border)}
+    .faq{border-top:2px solid var(---border)}
     details{border-bottom:2px solid var(--border)}
     summary{
       list-style:none;cursor:pointer;
@@ -323,7 +335,7 @@
       margin-top:clamp(56px,8vw,110px);
       border-top:2px solid var(--border);
       background:#06080d;
-      color:var(--ink);
+      color:var(---ink);
       overflow:hidden;
     }
     .footer-marquee{
@@ -337,7 +349,7 @@
     .footer-marquee-track span{
       display:inline-flex;align-items:center;gap:28px;
       padding-right:28px;
-      font-family:var(--font-grotesk);font-weight:800;
+      font-family:var(---font-grotesk);font-weight:800;
       font-size:clamp(2.2rem,6vw,4.6rem);line-height:1;
       letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;
     }
@@ -347,7 +359,7 @@
 
     .footer-grid{
       display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-      border-bottom:2px solid var(--border);
+      border-bottom:2px solid var(---border);
     }
     .footer-col{padding:22px;border-right:2px solid var(--border)}
     .footer-col:last-child{border-right:0}
@@ -355,7 +367,7 @@
       margin:0 0 14px;
       font-family:var(--font-mono),monospace;
       font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-      color:var(--muted-foreground);
+      color:var(---muted-foreground);
     }
     .footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
     .footer-col a{
@@ -367,7 +379,7 @@
 
     .footer-mid{
       display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-      border-bottom:2px solid var(--border);
+      border-bottom:2px solid var(---border);
     }
     .footer-mid > div{padding:22px;border-right:2px solid var(--border)}
     .footer-mid > div:last-child{border-right:0}
@@ -375,14 +387,14 @@
       margin:0 0 14px;
       font-family:var(--font-mono),monospace;
       font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-      color:var(--muted-foreground);
+      color:var(---muted-foreground);
     }
     .footer-mid p{
-      margin:0;font-family:var(--font-mono),monospace;
+      margin:0;font-family:var(---font-mono),monospace;
       font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
       line-height:1.7;max-width:46ch;
     }
-    .footer-mid .pledge{color:var(--flare);margin-top:14px}
+    .footer-mid .pledge{color:var(---flare);margin-top:14px}
     .footer-mid .contact{margin-top:14px;display:flex;flex-direction:column;gap:4px;color:var(--muted-foreground)}
     .footer-mid .contact a:hover{opacity:.72}
     .social-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -392,14 +404,14 @@
       font-family:var(--font-mono),monospace;font-size:.6rem;font-weight:700;
       transition:background var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out);
     }
-    .social-row a:hover{background:var(--ink);color:var(--paper)}
+    .social-row a:hover{background:var(--ink);color:var(---paper)}
 
     .footer-base{
       display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
       padding:16px 22px;
-      font-family:var(--font-mono),monospace;
+      font-family:var(---font-mono),monospace;
       font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-      color:var(--muted-foreground);
+      color:var(---muted-foreground);
     }
 
     /* ---------- modal ---------- */
@@ -419,14 +431,14 @@
     label{
       display:block;font-family:var(--font-mono),monospace;
       font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-      color:var(--muted-foreground);margin:14px 0 6px;
+      color:var(---muted-foreground);margin:14px 0 6px;
     }
     input,select,textarea{
-      width:100%;background:var(--secondary);color:var(--ink);
-      border:2px solid var(--border);border-radius:0;
+      width:100%;background:var(---secondary);color:var(---ink);
+      border:2px solid var(---border);border-radius:0;
       padding:12px;font:inherit;font-size:.85rem;
     }
-    input:focus,select:focus,textarea:focus{outline:2px solid var(--flare);outline-offset:2px}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(---flare);outline-offset:2px}
     textarea{min-height:88px;resize:vertical}
     .modal-actions{display:flex;gap:10px;margin-top:20px}
     .modal-actions>*{flex:1}
@@ -447,10 +459,10 @@
       .callout{grid-template-columns:1fr}
       .callout .btn{justify-self:stretch}
       .footer-mid{grid-template-columns:1fr}
-      .footer-mid > div{border-right:0;border-bottom:2px solid var(--border)}
+      .footer-mid > div{border-right:0;border-bottom:2px solid var(---border)}
       .footer-mid > div:last-child{border-bottom:0}
       .footer-grid{grid-template-columns:1fr}
-      .footer-col{border-right:0;border-bottom:2px solid var(--border)}
+      .footer-col{border-right:0;border-bottom:2px solid var(---border)}
       .footer-col:last-child{border-bottom:0}
       .card .desc,.tier .desc{min-height:0}
       .top-note{display:none}
@@ -517,6 +529,8 @@
             <li>Launch review and handover</li>
           </ul>
           <button class="btn secondary block" data-package="Artist portfolio development — custom quote">Request a portfolio build</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=artist-portfolio-development&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          
         </article>
         <article class="card">
           <div class="kicker">Artist infrastructure</div>
@@ -531,6 +545,8 @@
             <li>Functional review</li>
           </ul>
           <button class="btn secondary block" data-package="Artist store development — custom quote">Discuss store development</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=artist-store-development&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          
         </article>
         <article class="card">
           <div class="kicker">Technical support</div>
@@ -545,6 +561,8 @@
             <li>Resolution summary</li>
           </ul>
           <button class="btn secondary block" data-package="Artist store issue resolution — custom quote">Request technical support</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=store-issue-resolution&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          
         </article>
         <article class="card">
           <div class="kicker">Administration</div>
@@ -559,6 +577,8 @@
             <li>Completion confirmation</li>
           </ul>
           <button class="btn secondary block" data-package="Artist platform administration — custom quote">Submit an admin request</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=artist-platform-admin-requests&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          
         </article>
         <article class="card">
           <div class="kicker">Digital maintenance</div>
@@ -573,6 +593,8 @@
             <li>Change summary</li>
           </ul>
           <button class="btn secondary block" data-package="Artist website updates and maintenance — custom quote">Discuss website support</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=website-updates-maintenance&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          
         </article>
         <article class="card">
           <div class="kicker">Professional identity</div>
@@ -586,6 +608,7 @@
             <li>Press-ready content structure</li>
           </ul>
           <button class="btn secondary block" data-package="EPK and portfolio content development — from $75">Request EPK support</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=epk-portfolio-content&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
         </article>
       </div>
     </section>
@@ -614,6 +637,8 @@
             <li>Delivery confirmation</li>
           </ul>
           <button class="btn secondary block" data-package="RADAR SIGNAL — $49">Request Signal</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=radar-signal&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=radar-signal" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="tier featured">
           <span class="flag">Recommended starting point</span>
@@ -630,6 +655,8 @@
             <li>Campaign performance summary</li>
           </ul>
           <button class="btn secondary block" data-package="RADAR MOMENTUM — $129">Request Momentum</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=radar-momentum&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=radar-momentum" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="tier">
           <div class="kicker">Expanded campaign</div>
@@ -646,6 +673,7 @@
             <li>Campaign report and next steps</li>
           </ul>
           <button class="btn secondary block" data-package="RADAR BREAKTHROUGH — $299">Request Breakthrough</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=radar-breakthrough&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
         </article>
         <article class="tier">
           <div class="kicker">Bespoke campaign</div>
@@ -662,6 +690,7 @@
             <li>Third-party placements scoped separately</li>
           </ul>
           <button class="btn secondary block" data-package="RADAR TAKEOVER — from $599">Discuss Takeover</button>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=radar-takeover&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
         </article>
       </div>
     </section>
@@ -676,22 +705,54 @@
         <p>Choose a single service or combine services into a campaign. Rates are proposed launch prices and may change when scope, assets or delivery requirements differ.</p>
       </div>
       <div class="grid">
-        <article class="card"><div class="kicker">Editorial &amp; discovery</div><h3>Release announcement</h3><p class="desc">A release-led introduction across the RADAR editorial/social ecosystem.</p><div class="price">$12</div><ul class="list"><li>Release details and links</li><li>Editorial suitability check</li><li>Publication confirmation</li></ul><button class="btn secondary block" data-package="Release announcement — $12">Enquire</button></article>
-        <article class="card"><div class="kicker">Editorial &amp; discovery</div><h3>Social feature</h3><p class="desc">A focused social post introducing an artist, release or milestone.</p><div class="price">$15</div><ul class="list"><li>One agreed feature format</li><li>Caption and asset review</li><li>Publication confirmation</li></ul><button class="btn secondary block" data-package="Social feature — $15">Enquire</button></article>
-        <article class="card"><div class="kicker">Editorial &amp; discovery</div><h3>Artist profile</h3><p class="desc">A written artist introduction designed to improve discoverability and context.</p><div class="price">$25</div><ul class="list"><li>Artist information review</li><li>Profile write-up</li><li>Editorial publication consideration</li></ul><button class="btn secondary block" data-package="Artist profile — $25">Enquire</button></article>
-        <article class="card"><div class="kicker">Strategy &amp; consultation</div><h3>Release strategy review</h3><p class="desc">Practical feedback on release positioning, rollout and priorities.</p><div class="price">$25</div><ul class="list"><li>Release-readiness review</li><li>Positioning recommendations</li><li>Action checklist</li></ul><button class="btn secondary block" data-package="Release strategy review — $25">Enquire</button></article>
-        <article class="card"><div class="kicker">Strategy &amp; consultation</div><h3>30-minute consultation</h3><p class="desc">A focused session for one defined artist or campaign challenge.</p><div class="price">$20</div><ul class="list"><li>Pre-session goal capture</li><li>30-minute discussion</li><li>Recommended next steps</li></ul><button class="btn secondary block" data-package="30-minute consultation — $20">Book a consultation</button></article>
-        <article class="card"><div class="kicker">Strategy &amp; consultation</div><h3>60-minute consultation</h3><p class="desc">A deeper session for artist development, positioning or campaign planning.</p><div class="price">$35</div><ul class="list"><li>Pre-session review</li><li>60-minute discussion</li><li>Written action priorities</li></ul><button class="btn secondary block" data-package="60-minute consultation — $35">Book a consultation</button></article>
-        <article class="card"><div class="kicker">Brand development</div><h3>Artist brand audit</h3><p class="desc">Review of identity, positioning, public footprint and brand consistency.</p><div class="price">$50</div><ul class="list"><li>Identity and positioning review</li><li>Digital presence assessment</li><li>Priority recommendations</li></ul><button class="btn secondary block" data-package="Artist brand audit — $50">Enquire</button></article>
-        <article class="card"><div class="kicker">Brand development</div><h3>EPK review</h3><p class="desc">Review of an existing electronic press kit for clarity and completeness.</p><div class="price">$25</div><ul class="list"><li>Content and structure review</li><li>Missing-information checklist</li><li>Improvement notes</li></ul><button class="btn secondary block" data-package="EPK review — $25">Enquire</button></article>
-        <article class="card"><div class="kicker">Brand development</div><h3>EPK development</h3><p class="desc">A structured artist press kit assembled from supplied and verified materials.</p><div class="price">$75</div><ul class="list"><li>Artist bio and positioning</li><li>Career highlights and links</li><li>Press-ready EPK document</li></ul><button class="btn secondary block" data-package="EPK development — $75">Enquire</button></article>
-        <article class="card"><div class="kicker">Creative production</div><h3>Single creative asset</h3><p class="desc">One agreed promotional visual asset using supplied brand materials.</p><div class="price">$20</div><ul class="list"><li>One static creative</li><li>One agreed format</li><li>One revision round</li></ul><button class="btn secondary block" data-package="Single creative asset — $20">Enquire</button></article>
-        <article class="card"><div class="kicker">Creative production</div><h3>3-piece creative pack</h3><p class="desc">A compact visual set for a release or campaign announcement.</p><div class="price">$45</div><ul class="list"><li>Three coordinated assets</li><li>One visual direction</li><li>One revision round</li></ul><button class="btn secondary block" data-package="3-piece creative pack — $45">Enquire</button></article>
-        <article class="card"><div class="kicker">Campaign management</div><h3>Campaign planning</h3><p class="desc">A practical rollout plan aligned to the release date and campaign objective.</p><div class="price">$50</div><ul class="list"><li>Campaign objective and audience</li><li>Timeline and channel plan</li><li>Recommended content sequence</li></ul><button class="btn secondary block" data-package="Campaign planning — $50">Enquire</button></article>
-        <article class="card"><div class="kicker">Campaign management</div><h3>7-day social campaign</h3><p class="desc">Coordinated social campaign management for one release or artist moment.</p><div class="price">$75</div><ul class="list"><li>7-day content schedule</li><li>Publishing/coordination scope</li><li>Completion summary</li></ul><button class="btn secondary block" data-package="7-day social campaign — $75">Enquire</button></article>
-        <article class="card"><div class="kicker">Campaign management</div><h3>14-day social campaign</h3><p class="desc">A longer social campaign with room for iteration and follow-through.</p><div class="price">$125</div><ul class="list"><li>14-day content schedule</li><li>Campaign coordination</li><li>Performance summary</li></ul><button class="btn secondary block" data-package="14-day social campaign — $125">Enquire</button></article>
-        <article class="card"><div class="kicker">Paid media</div><h3>Meta Ads management</h3><p class="desc">Campaign setup and management for eligible Meta placements.</p><div class="price">$35</div><ul class="list"><li>Campaign setup</li><li>Audience and objective configuration</li><li>Basic optimisation/report</li></ul><button class="btn secondary block" data-package="Meta Ads setup and management — $35">Enquire</button></article>
-        <article class="card"><div class="kicker">Paid media</div><h3>YouTube Ads management</h3><p class="desc">Campaign setup and management for eligible YouTube placements.</p><div class="price">$35</div><ul class="list"><li>Campaign setup</li><li>Audience and objective configuration</li><li>Basic optimisation/report</li></ul><button class="btn secondary block" data-package="YouTube Ads setup and management — $35">Enquire</button></article>
+        <article class="card"><div class="kicker">Editorial &amp; discovery</div><h3>Release announcement</h3><p class="desc">A release-led introduction across the RADAR editorial/social ecosystem.</p><div class="price">$12</div><ul class="list"><li>Release details and links</li><li>Editorial suitability check</li><li>Publication confirmation</li></ul><button class="btn secondary block" data-package="Release announcement — $12">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=release-announcement&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=release-announcement" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Editorial &amp; discovery</div><h3>Social feature</h3><p class="desc">A focused social post introducing an artist, release or milestone.</p><div class="price">$15</div><ul class="list"><li>One agreed feature format</li><li>Caption and asset review</li><li>Publication confirmation</li></ul><button class="btn secondary block" data-package="Social feature — $15">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=social-feature&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=social-feature" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Editorial &amp; discovery</div><h3>Artist profile</h3><p class="desc">A written artist introduction designed to improve discoverability and context.</p><div class="price">$25</div><ul class="list"><li>Artist information review</li><li>Profile write-up</li><li>Editorial publication consideration</li></ul><button class="btn secondary block" data-package="Artist profile — $25">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=artist-profile&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=artist-profile" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Strategy &amp; consultation</div><h3>Release strategy review</h3><p class="desc">Practical feedback on release positioning, rollout and priorities.</p><div class="price">$25</div><ul class="list"><li>Release-readiness review</li><li>Positioning recommendations</li><li>Action checklist</li></ul><button class="btn secondary block" data-package="Release strategy review — $25">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=release-strategy-review&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=release-strategy-review" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Strategy &amp; consultation</div><h3>30-minute consultation</h3><p class="desc">A focused session for one defined artist or campaign challenge.</p><div class="price">$20</div><ul class="list"><li>Pre-session goal capture</li><li>30-minute discussion</li><li>Recommended next steps</li></ul><button class="btn secondary block" data-package="30-minute consultation — $20">Book a consultation</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=30-minute-consultation&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=30-minute-consultation" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Strategy &amp; consultation</div><h3>60-minute consultation</h3><p class="desc">A deeper session for artist development, positioning or campaign planning.</p><div class="price">$35</div><ul class="list"><li>Pre-session review</li><li>60-minute discussion</li><li>Written action priorities</li></ul><button class="btn secondary block" data-package="60-minute consultation — $35">Book a consultation</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=60-minute-consultation&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=60-minute-consultation" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Brand development</div><h3>Artist brand audit</h3><p class="desc">Review of identity, positioning, public footprint and brand consistency.</p><div class="price">$50</div><ul class="list"><li>Identity and positioning review</li><li>Digital presence assessment</li><li>Priority recommendations</li></ul><button class="btn secondary block" data-package="Artist brand audit — $50">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=artist-brand-audit&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=artist-brand-audit" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Brand development</div><h3>EPK review</h3><p class="desc">Review of an existing electronic press kit for clarity and completeness.</p><div class="price">$25</div><ul class="list"><li>Content and structure review</li><li>Missing-information checklist</li><li>Improvement notes</li></ul><button class="btn secondary block" data-package="EPK review — $25">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=epk-review&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=epk-review" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Brand development</div><h3>EPK development</h3><p class="desc">A structured artist press kit assembled from supplied and verified materials.</p><div class="price">$75</div><ul class="list"><li>Artist bio and positioning</li><li>Career highlights and links</li><li>Press-ready EPK document</li></ul><button class="btn secondary block" data-package="EPK development — $75">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=epk-development&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=epk-development" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Creative production</div><h3>Single creative asset</h3><p class="desc">One agreed promotional visual asset using supplied brand materials.</p><div class="price">$20</div><ul class="list"><li>One static creative</li><li>One agreed format</li><li>One revision round</li></ul><button class="btn secondary block" data-package="Single creative asset — $20">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=single-creative-asset&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=single-creative-asset" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Creative production</div><h3>3-piece creative pack</h3><p class="desc">A compact visual set for a release or campaign announcement.</p><div class="price">$45</div><ul class="list"><li>Three coordinated assets</li><li>One visual direction</li><li>One revision round</li></ul><button class="btn secondary block" data-package="3-piece creative pack — $45">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=3-piece-creative-pack&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=3-piece-creative-pack" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Campaign management</div><h3>Campaign planning</h3><p class="desc">A practical rollout plan aligned to the release date and campaign objective.</p><div class="price">$50</div><ul class="list"><li>Campaign objective and audience</li><li>Timeline and channel plan</li><li>Recommended content sequence</li></ul><button class="btn secondary block" data-package="Campaign planning — $50">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=campaign-planning&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=campaign-planning" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Campaign management</div><h3>7-day social campaign</h3><p class="desc">Coordinated social campaign management for one release or artist moment.</p><div class="price">$75</div><ul class="list"><li>7-day content schedule</li><li>Publishing/coordination scope</li><li>Completion summary</li></ul><button class="btn secondary block" data-package="7-day social campaign — $75">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=7-day-social-campaign&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=7-day-social-campaign" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Campaign management</div><h3>14-day social campaign</h3><p class="desc">A longer social campaign with room for iteration and follow-through.</p><div class="price">$125</div><ul class="list"><li>14-day content schedule</li><li>Campaign coordination</li><li>Performance summary</li></ul><button class="btn secondary block" data-package="14-day social campaign — $125">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=14-day-social-campaign&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=14-day-social-campaign" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Paid media</div><h3>Meta Ads management</h3><p class="desc">Campaign setup and management for eligible Meta placements.</p><div class="price">$35</div><ul class="list"><li>Campaign setup</li><li>Audience and objective configuration</li><li>Basic optimisation/report</li></ul><button class="btn secondary block" data-package="Meta Ads setup and management — $35">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=meta-ads-management&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=meta-ads-management" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
+        <article class="card"><div class="kicker">Paid media</div><h3>YouTube Ads management</h3><p class="desc">Campaign setup and management for eligible YouTube placements.</p><div class="price">$35</div><ul class="list"><li>Campaign setup</li><li>Audience and objective configuration</li><li>Basic optimisation/report</li></ul><button class="btn secondary block" data-package="YouTube Ads setup and management — $35">Enquire</button>          <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=youtube-ads-management&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=youtube-ads-management" target="_blank" rel="noopener noreferrer">Pay now →</a>
+        </article>
       </div>
     </section>
 
@@ -710,72 +771,93 @@
           <h3>Single release</h3>
           <p>One track delivered to 150+ DSPs with ISRC included and 100% royalties kept.</p>
           <span class="rate">$9 / release</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=single-release&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=single-release" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Distribution</span>
           <h3>Album release</h3>
           <p>Up to 15 tracks, priority DSP delivery, pre-save campaigns and editorial pitch tool.</p>
           <span class="rate">$29 / release</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=album-release&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=album-release" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Marketing</span>
           <h3>Spark campaign</h3>
           <p>7-day Instagram + TikTok run with creator brief and weekly reporting.</p>
           <span class="rate">$149</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=spark-campaign&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=spark-campaign" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Marketing</span>
           <h3>Momentum campaign</h3>
           <p>Full-funnel 4-week campaign across IG, TikTok and YouTube Shorts with 5 creators.</p>
           <span class="rate">$499</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=momentum-campaign&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=momentum-campaign" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Editorial</span>
           <h3>Press release</h3>
           <p>Wire-ready release drafted, edited and distributed to 40+ music outlets.</p>
           <span class="rate">$79</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=press-release&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=press-release" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Editorial</span>
           <h3>Feature interview</h3>
           <p>Long-form Q&amp;A with a RADARMe editor, published on the network.</p>
           <span class="rate">$249</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=feature-interview&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=feature-interview" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Editorial</span>
           <h3>Cover story</h3>
           <p>Photoshoot direction, editorial write-up and homepage placement.</p>
           <span class="rate">$899</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=cover-story&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=cover-story" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Editorial</span>
           <h3>Blog placement</h3>
           <p>Targeted placement on genre-relevant blogs and Substacks.</p>
           <span class="rate">$59</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=blog-placement&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          <a class="btn secondary block pay-link" href="https://radarcharts.net/checkout?service=blog-placement" target="_blank" rel="noopener noreferrer">Pay now →</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Consultation</span>
           <h3>Expert 1:1 sessions</h3>
           <p>Book confidential sessions with vetted strategists, A&amp;Rs and coaches from the RADARMe roster.</p>
           <span class="rate">From $95 / session</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=expert-1-1-sessions&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
         </article>
         <article class="build">
           <span class="tag">MOTHERLand · Mentorship</span>
           <h3>Mentor sessions</h3>
           <p>1:1 guidance from women who have walked the path in music, business and art.</p>
           <span class="rate">From $95 / hr</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=mentor-sessions&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
         </article>
         <article class="build">
           <span class="tag">RADARHub · Playlist Pitch</span>
           <h3>Playlist pitching</h3>
           <p>Target curators by genre, mood and reach; track pitches, opens and placements in one pipeline.</p>
           <span class="rate">From $35</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=playlist-pitching&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
         </article>
         <article class="build">
           <span class="tag">RADARKit · Workspace</span>
           <h3>RADARKit</h3>
           <p>Professional creative operations workspace: Media Lab, Playlist Studio, Social Studio, Converter Lab, Research Desk and Asset Desk.</p>
           <span class="rate">Scoped on request</span>
+                  <a class="btn secondary block order-link" href="https://radarme.app/hub/orders?service=radarkit&utm_source=ratecard" target="_blank" rel="noopener noreferrer">Order on RADARMe ↗</a>
+          
         </article>
       </div>
     </section>
@@ -833,7 +915,7 @@
         <div class="step"><b>01 / Discover</b><strong>See the offer</strong><p>Users enter from RADARHub, RADARStore, the home dashboard or a RADAR Live announcement.</p></div>
         <div class="step"><b>02 / Select</b><strong>Choose a route</strong><p>They select a service or tier and submit their artist and release details.</p></div>
         <div class="step"><b>03 / Confirm</b><strong>Scope the work</strong><p>RADAR reviews fit, deliverables, timeline and any third-party costs before confirming.</p></div>
-        <div class="step"><b>04 / Convert</b><strong>Open an order</strong><p>The confirmed request becomes an order with payment, status updates and fulfilment tracking.</p></div>
+        <div class="step"><b>04 / Convert</b><strong>Open an order</strong><p>The confirmed request becomes an order with payment, status updates and fulfillment tracking.</p></div>
       </div>
     </section>
 
@@ -909,10 +991,10 @@
   <footer class="footer">
     <div class="footer-marquee" aria-hidden="true">
       <div class="footer-marquee-track">
-        <span>remRADAR <img src="/media/radar-moon-ticker.png" alt=""></span>
-        <span>remRADAR <img src="/media/radar-moon-ticker.png" alt=""></span>
-        <span>remRADAR <img src="/media/radar-moon-ticker.png" alt=""></span>
-        <span>remRADAR <img src="/media/radar-moon-ticker.png" alt=""></span>
+        <span>remRADAR <img src="images/radar-moon-ticker.png" alt=""></span>
+        <span>remRADAR <img src="images/radar-moon-ticker.png" alt=""></span>
+        <span>remRADAR <img src="images/radar-moon-ticker.png" alt=""></span>
+        <span>remRADAR <img src="images/radar-moon-ticker.png" alt=""></span>
       </div>
     </div>
 
@@ -925,7 +1007,7 @@
           <li><a href="https://radarcharts.net/ontheradar/articles/spotlight/page/1">Spotlight</a></li>
           <li><a href="https://radarcharts.net/ontheradar/articles/press/page/1">Press</a></li>
           <li><a href="https://radarcharts.net/ontheradar/magazine">Magazine &amp; Episodes</a></li>
-          <li><a href="https://radarme.app">RADARMe</a></li>
+          <li><a href="https://radarme.app">RADARME</a></li>
         </ul>
       </div>
       <div class="footer-col">
