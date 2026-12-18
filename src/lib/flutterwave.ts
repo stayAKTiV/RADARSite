@@ -113,7 +113,8 @@ export type CreateInvoiceInput = {
   customerName: string;
   customerEmail: string;
   note?: string;
-  redirectUrl: string;
+  /** Base URL of the invoice page; the invoice id is appended. */
+  redirectBaseUrl: string;
 };
 
 export async function createInvoice(input: CreateInvoiceInput): Promise<{ invoice: Invoice; checkoutUrl: string }> {
@@ -125,7 +126,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<{ invoic
 
   await d1Run(
     `INSERT INTO invoices (id, number, service_slug, service_name, amount_cents, currency, customer_name, customer_email, note, status, tx_ref, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 8, 'pending', ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
     id,
     number,
     input.serviceSlug,
@@ -150,7 +151,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<{ invoic
       tx_ref: txRef,
       amount: input.amountCents / 100,
       currency: input.currency || CURRENCY,
-      redirect_url: input.redirectUrl,
+      redirect_url: `${input.redirectBaseUrl.replace(/\/$/, "")}/${id}`,
       customer: { email: input.customerEmail, name: input.customerName },
       customizations: {
         title: "RADARCharts",

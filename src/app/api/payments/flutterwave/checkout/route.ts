@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       customerName: name,
       customerEmail: email,
       note: text(body.note, 600),
-      redirectUrl: `${origin}/invoice/${invoice.id}`,
+      redirectBaseUrl: `${origin}/invoice`,
     });
     return json({ invoice, checkoutUrl }, { status: 201 });
   } catch (error) {
