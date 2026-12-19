@@ -88,7 +88,10 @@ export function SocialLogoCarousel({ items, className }: SocialLogoCarouselProps
       if (first && firstOfSecond) {
         setWidthRef.current = firstOfSecond.offsetLeft - first.offsetLeft;
       }
-      applyWarp();
+      // Under reduced motion the strip is a static row: measuring (including
+      // every ResizeObserver tick on viewport resize) must not re-apply the
+      // centre-warp styles the reduced-motion branch just cleared.
+      if (!reduce) applyWarp();
     };
 
     measure();
@@ -96,8 +99,11 @@ export function SocialLogoCarousel({ items, className }: SocialLogoCarouselProps
     observer.observe(viewport);
 
     if (reduce) {
-      // Static, natively scrollable row — no drift, no warp.
+      // Static, natively scrollable row — no drift, no warp. Switch the
+      // viewport from its overflow-hidden class to overflow-x:auto so every
+      // social link stays visible and reachable without any animation.
       track.style.transform = "none";
+      viewport.style.overflowX = "auto";
       track.querySelectorAll<HTMLElement>("[data-carousel-item]").forEach((node) => {
         node.style.transform = "none";
         node.style.filter = "none";
