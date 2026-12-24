@@ -66,7 +66,8 @@
     "spotify:cutout-feed-contract-test": "tsx scripts/spotify-cutout-feed-contract-test.ts",
     "spotify:playlist-writer-contract-test": "tsx scripts/spotify-playlist-writer-contract-test.ts",
     "studio:bulk-actions-contract-test": "tsx scripts/studio-bulk-actions-contract-test.ts",
-    "podcast:neural-brain:contract-test": "node scripts/podcast-neural-brain-contract-test.mjs"
+    "podcast:neural-brain:contract-test": "node scripts/podcast-neural-brain-contract-test.mjs",
+    "test:podcast-neural-brain:e2e": "playwright test tests/e2e/podcast-neural-brain.spec.ts --project=chromium"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
