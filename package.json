@@ -127,7 +127,9 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "unrs-resolver@1.12.2": true,
-    "sharp@0.35.6": true
+    "sharp@0.35.6": true,
+    "workerd@1.20261217.1": true,
+    "core-js@3.51.0": false
   },
   "overrides": {
     "source-map-js": "1.2.2",
