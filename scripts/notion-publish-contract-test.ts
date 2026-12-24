@@ -150,7 +150,7 @@ assert.throws(() => mapNotionPageToDraft(missingMagazineSubtype, dataSource, "<p
 const updates = buildNotionPageUpdates(dataSource, { status: "Published", syncStatus: "Synced", cmsId: "notion-test-id", notionPageId: PAGE_ID, canonicalUrl: "https://radarcharts.net/ontheradar/articles/a-signal-from-lagos", syncedAt: "2026-10-12T18:00:00.000Z" });
 assert.deepEqual((updates[EDITORIAL_PROPERTY_NAMES.status] as { status: { name: string } }).status, { name: "Published" });
 assert.deepEqual((updates[EDITORIAL_PROPERTY_NAMES.syncStatus] as { select: { name: string } }).select, { name: "Synced" });
-assert.equal((updates[EDITORIAL_PROPERTY_NAMES.canonicalUrl] as { url: string }).url, "https://radarcharts.net/ontheradar/articles/a-signal-from-lagos");
+assert.equal((updates[EDITORIAL_PROPERTY_NAMES.canonicalUrl] as { url: string }).url, "https://remradar.com/ontheradar/articles/a-signal-from-lagos");
 assert.equal((updates[EDITORIAL_PROPERTY_NAMES.notionPageId] as { rich_text: Array<{ text: { content: string } }> }).rich_text[0].text.content, PAGE_ID);
 
 const paragraph: NotionBlock = { id: "block-paragraph", type: "paragraph", paragraph: { rich_text: text("A short story.") } };
