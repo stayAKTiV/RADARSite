@@ -79,6 +79,7 @@ jobs:
       - name: Full contract regression suite
         run: |
           npm run homepage:config-contract-test
+          npm run domain:contract-test
           npm run homepage:featured-pipeline-contract-test
           npm run current-media-map:contract-test
           npm run current-media-import:contract-test
