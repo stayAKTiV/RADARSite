@@ -30,8 +30,12 @@ for (const marker of [
   "from 'three'", 'new THREE.WebGLRenderer', 'new THREE.PerspectiveCamera',
   'brainMeshVertices', 'brainWireVertices', 'ResizeObserver', 'IntersectionObserver',
   'renderer.dispose()', 'webglcontextlost', 'webglcontextrestored',
-  'prefers-reduced-motion', 'visibilitychange',
+  'prefers-reduced-motion',
 ]) assert.ok(renderer.includes(marker), `missing 3D renderer safeguard: ${marker}`);
+assert.ok(renderer.includes("document.addEventListener('visibilitychange', onVisibilityChange)"));
+assert.ok(renderer.includes("document.removeEventListener('visibilitychange', onVisibilityChange)"));
+assert.ok(renderer.includes("cancelAnimationFrame(frame)"));
+assert.ok(renderer.includes("if (!running || !visible) return;"));
 assert.ok(geometry.includes('brainMeshVertices') && geometry.includes('brainWireVertices'));
 assert.match(styles, /\.radar-neural-3d/);
 assert.match(styles, /\.radar-neural-webgl/);
