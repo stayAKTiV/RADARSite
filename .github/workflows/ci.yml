@@ -68,6 +68,7 @@ jobs:
         run: npm run studio:bulk-actions-contract-test
 
       # Run the wider application contract suite, not just the smoke subset above.
+      # Keep this on every pull request so dependency changes cannot bypass feature contracts.
       # These tests cover CMS, media ingestion, editorial, storage, database adapters,
       # playlists, release routing, image processing, and Cloudflare content contracts.
       - name: Full contract regression suite
