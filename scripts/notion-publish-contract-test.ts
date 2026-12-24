@@ -141,7 +141,7 @@ assert.throws(() => mapNotionPageToDraft(blankBodyProperty, dataSource, "<p>Body
 const unsupportedType = page({ [EDITORIAL_PROPERTY_NAMES.contentType]: { type: "select", select: { name: "Event" } } });
 assert.throws(() => mapNotionPageToDraft(unsupportedType, dataSource, "<p>Body text</p>"), /Content Type must be/);
 const invalidCanonical = page({ [EDITORIAL_PROPERTY_NAMES.canonicalUrl]: { type: "url", url: "https://radarcharts.net:8443/ontheradar/articles/a-signal" } });
-assert.throws(() => mapNotionPageToDraft(invalidCanonical, dataSource, "<p>Body text</p>"), /verified RADARCharts/);
+assert.throws(() => mapNotionPageToDraft(invalidCanonical, dataSource, "<p>Body text</p>"), /verified remRADAR/);
 const magazine = page({ [EDITORIAL_PROPERTY_NAMES.contentType]: { type: "select", select: { name: "Magazine" } }, "Magazine Subtype": { type: "select", select: { name: "Special Episode" } } });
 assert.equal(mapNotionPageToDraft(magazine, dataSource, "<p>Magazine body.</p>").magazineSubtype, "Special Episode");
 const missingMagazineSubtype = page({ [EDITORIAL_PROPERTY_NAMES.contentType]: { type: "select", select: { name: "Magazine" } } });
