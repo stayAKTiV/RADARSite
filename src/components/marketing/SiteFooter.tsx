@@ -22,8 +22,8 @@ const SOCIALS = [
   { href: "https://www.tiktok.com/@radarcharts", label: "TikTok", Icon: SiTiktok },
 ];
 
-const SUBMISSIONS_EMAIL = "submissions@radarcharts.net";
-const MUSIC_EMAIL = "music@radarcharts.net";
+const SUBMISSIONS_EMAIL = "submissions@remradar.com";
+const MUSIC_EMAIL = "music@remradar.com";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
