@@ -326,7 +326,7 @@ export default function NeuralBrain3D({
     const host = hostRef.current;
     if (!host) return;
 
-    let renderer: any;
+    let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: false,
