@@ -3,7 +3,7 @@ import { COMMUNITY_CHANNEL_URL, defaultSiteConfig, normalizeSiteConfig } from "@
 import { defaultSiteOverrides, normalizeSiteOverrides } from "@/lib/site-overrides";
 
 const oldAddress = "hello@radarcharts.com";
-const newAddress = "hello@radarcharts.net";
+const newAddress = "hello@remradar.com";
 const customAddress = "editor@example.org";
 
 assert.equal(defaultSiteConfig.homepage.ctaSection.contactEmail, newAddress);
