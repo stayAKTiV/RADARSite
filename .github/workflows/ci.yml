@@ -2,23 +2,25 @@ name: CI
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, chore/radarsite-stack-modernization-verified-2026-12]
 
 # Superseded runs on the same branch/PR are cancelled so a stale commit cannot
 # hold a runner or report a misleading result. The newest commit always wins.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
+    if: github.event_name != 'push' || github.ref_name == 'main'
     runs-on: ubuntu-latest
     # Hard ceiling: a hung install or build fails the job instead of burning
     # the runner for GitHub's 6-hour default.
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Fail early and clearly when the runner is short on disk, rather than
       # dying mid-install with an opaque ENOSPC / exit 137. Reports only -
@@ -36,15 +38,18 @@ jobs:
           fi
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26.15.1
           cache: npm
 
       # Clean install from the lockfile. Fails loudly if package.json and
       # package-lock.json ever drift apart again (the react 19.3.1 ERESOLVE).
       - name: Install dependencies
         run: npm ci
+
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=low
 
       - name: Media reference contract test
         run: npx tsx scripts/media-reference-contract-test.ts
@@ -67,13 +72,94 @@ jobs:
       - name: Studio bulk actions contract test
         run: npm run studio:bulk-actions-contract-test
 
+      # Run the wider application contract suite, not just the smoke subset above.
+      # Keep this on every pull request so dependency changes cannot bypass feature contracts.
+      # These tests cover CMS, media ingestion, editorial, storage, database adapters,
+      # playlists, release routing, image processing, and Cloudflare content contracts.
+      - name: Full contract regression suite
+        run: |
+          npm run homepage:config-contract-test
+          npm run domain:contract-test
+          npm run homepage:featured-pipeline-contract-test
+          npm run current-media-map:contract-test
+          npm run current-media-import:contract-test
+          npm run media:contract-test
+          npm run media:webp-contract-test
+          npm run security:cookie-contract-test
+          npm run media-health:contract-test
+          npm run media-relationships:contract-test
+          npm run notion:media-webp-contract-test
+          npm run postgres:adapter-contract-test
+          npm run neon:connection-path-contract-test
+          npm run storage:adapter-contract-test
+          npm run magazine:layout-contract-test
+          npm run test:editorial-archives
+          npm run test:editorial-feed
+          npm run cms:taxonomy-contract-test
+          npm run cms:workflow-contract-test
+          npm run notion:contract-test
+          npm run notion:image-hygiene-contract-test
+          npm run studio-image-slots:contract-test
+          npm run article-routing:contract-test
+          npm run cloudflare-content:contract-test
+          npm run hero:contract-test
+          npm run radar-playlists:contract-test
+          npm run radar-playlists:store-contract-test
+          npm run release-links:late-discovery-contract-test
+          npm run studio:pending-issues-contract-test
+          npm run release-sitemap:contract-test
+          npm run spotify:cutout-feed-contract-test
+          npm run spotify:playlist-writer-contract-test
+
       - name: Lint
         run: npm run lint
 
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Podcast neural brain regression contract
+        run: npm run podcast:neural-brain:contract-test
+
+
+      # Production-path compile gate. The deployment workflow uses Vinext on
+      # Cloudflare; keeping this in PR CI prevents Next-only green builds from
+      # masking Worker/RSC/Vite regressions.
+      - name: Build (Vinext / Cloudflare Workers)
+        run: npm run build:vinext
+
       - name: Build (database skipped)
         run: npm run build
         env:
           RADAR_SKIP_DATABASE: "1"
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser E2E regression suite
+        run: npm run test:e2e
+        env:
+          RADAR_SKIP_DATABASE: "1"
+          CI: "true"
+
+  codeql:
+    if: (github.ref_name == 'chore/radarsite-stack-modernization-verified-2026-12' || github.head_ref == 'chore/radarsite-stack-modernization-verified-2026-12') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL security scan
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript,actions
+          build-mode: none
+          queries: security-extended
+
+      - name: Upload CodeQL security analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/radarsite-modernization"

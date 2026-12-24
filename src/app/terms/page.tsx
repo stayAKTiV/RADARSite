@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = buildPageMetadata({ title: "Terms of Use", description: "The terms that govern your use of RADARCharts by REM at radarcharts.net and its linked services.", path: "/terms" });
+export const metadata = buildPageMetadata({ title: "Terms of Use", description: "The terms that govern your use of RADARCharts by REM at remradar.com and its linked services.", path: "/terms" });
 
 export default function TermsPage() {
   return (
@@ -18,7 +18,7 @@ export default function TermsPage() {
           <div className="mt-16 space-y-10 font-mono text-sm leading-relaxed">
             <section>
               <h2 className="display text-2xl">1. Agreement</h2>
-              <p className="mt-3">These Terms of Use govern your access to and use of radarcharts.net, operated by RADARCharts by REM (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;remRADAR&rdquo;), including our editorial pages, charts, artist features, and media. By using the site you agree to these terms and to our Privacy Policy. If you do not agree, please do not use the site.</p>
+              <p className="mt-3">These Terms of Use govern your access to and use of remradar.com, operated by RADARCharts by REM (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;remRADAR&rdquo;), including our editorial pages, charts, artist features, and media. By using the site you agree to these terms and to our Privacy Policy. If you do not agree, please do not use the site.</p>
             </section>
 
             <section>
@@ -85,7 +85,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="display text-2xl">14. Changes and contact</h2>
-              <p className="mt-3">We may update these terms from time to time; the &ldquo;Last updated&rdquo; date above reflects the current version. Continued use of the site after changes means you accept the updated terms. Questions can be sent to <a href="mailto:legal@radarcharts.net" className="underline decoration-flare">legal@radarcharts.net</a>.</p>
+              <p className="mt-3">We may update these terms from time to time; the &ldquo;Last updated&rdquo; date above reflects the current version. Continued use of the site after changes means you accept the updated terms. Questions can be sent to <a href="mailto:legal@remradar.com" className="underline decoration-flare">legal@remradar.com</a>.</p>
             </section>
 
             <section className="brut-border p-5">

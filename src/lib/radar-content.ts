@@ -129,7 +129,7 @@ export const homepageContent: HomepageContent = {
     attribution: "→ CZA OF REM. Founder, REM",
     partners: ["RADARUnit", "RADARMe", "On The Radar", "RADARArticles", "RADAR Sessions", "RADAR Live"],
   },
-  cta: { headline: ["Make", "some", "noise."], email: "hello@radarcharts.net" },
+  cta: { headline: ["Make", "some", "noise."], email: "hello@remradar.com" },
 };
 
 export function getActiveHeroSlides() {

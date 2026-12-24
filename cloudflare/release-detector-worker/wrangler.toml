@@ -7,6 +7,6 @@ previews = {}
 crons = ["0 */6 * * *"]
 
 [vars]
-RADAR_RELEASE_DETECTOR_URL = "https://radarcharts.net/api/release-detector"
+RADAR_RELEASE_DETECTOR_URL = "https://remradar.com/api/release-detector"
 # Set the secret before deployment:
 # wrangler secret put RADAR_RELEASE_DETECTOR_TOKEN

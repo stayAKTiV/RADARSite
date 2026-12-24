@@ -11,6 +11,6 @@ previews = {}
 crons = ["15 * * * *"]
 
 [vars]
-RADAR_CUTOUT_FEED_URL = "https://radarcharts.net/api/spotify/cutouts/refresh"
+RADAR_CUTOUT_FEED_URL = "https://remradar.com/api/spotify/cutouts/refresh"
 # Set the secret before deployment:
 # wrangler secret put RADAR_CUTOUT_FEED_TOKEN

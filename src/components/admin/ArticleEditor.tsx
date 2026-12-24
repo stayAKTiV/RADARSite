@@ -933,7 +933,7 @@ export function ArticleEditor({
               <TextArea className="min-h-20" value={String(article.metaDescription || "")} onChange={(event) => update("metaDescription", event.target.value)} />
             </Field>
             <Field label="Canonical URL">
-              <TextInput value={String(article.canonicalUrl || "")} onChange={(event) => update("canonicalUrl", event.target.value)} placeholder="https://radarcharts.net/…" />
+              <TextInput value={String(article.canonicalUrl || "")} onChange={(event) => update("canonicalUrl", event.target.value)} placeholder="https://remradar.com/…" />
             </Field>
             <Field label="Social share image">
               <div className="flex gap-2">

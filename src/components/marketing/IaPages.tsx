@@ -32,7 +32,7 @@ function archiveImageUrl(record: CmsRecord) {
   if (candidate.startsWith("/")) return candidate;
   try {
     const url = new URL(candidate);
-    if (url.protocol === "http:" && url.hostname === "radarcharts.net") url.protocol = "https:";
+    if (url.protocol === "http:" && ["radarcharts.net", "www.radarcharts.net", "remradar.com", "www.remradar.com"].includes(url.hostname.toLowerCase())) url.protocol = "https:";
     return url.protocol === "https:" ? url.toString() : undefined;
   } catch {
     return undefined;

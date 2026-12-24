@@ -2,7 +2,7 @@ import dns from "node:dns/promises";
 import net from "node:net";
 import tls from "node:tls";
 
-const sourceUrl = process.env.RADARCHARTS_SOURCE_URL || "https://radarcharts.net";
+const sourceUrl = process.env.RADARCHARTS_SOURCE_URL || "https://remradar.com";
 const legacyUrl = "https://remradar.wordpress.com";
 const knownPath = "/2025/07/04/vuga-kvngz-unveils-sultry-afrosoul-single-come-through-a-fresh-chapter-in-his-global-sound/";
 const timeoutMs = 10000;

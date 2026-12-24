@@ -12,6 +12,7 @@ import type { ContentMediaRelationship } from "@/lib/media-relationships";
 import { NextRequest } from "next/server";
 import { POST as notionPublishPost } from "@/app/api/integrations/notion/publish/route";
 import { notionPublishRuntime } from "@/lib/notion-publish-runtime";
+import { text as sanitizeEditorialText } from "@/lib/editorial-migration";
 
 const PAGE_ID = "3c7c6e7f-8f2a-4d56-9d1a-8f348f12c601";
 const DATA_SOURCE_ID = "8a6db547-6147-4f8a-85d2-d4fd6b7b3b75";
@@ -140,7 +141,7 @@ assert.throws(() => mapNotionPageToDraft(blankBodyProperty, dataSource, "<p>Body
 const unsupportedType = page({ [EDITORIAL_PROPERTY_NAMES.contentType]: { type: "select", select: { name: "Event" } } });
 assert.throws(() => mapNotionPageToDraft(unsupportedType, dataSource, "<p>Body text</p>"), /Content Type must be/);
 const invalidCanonical = page({ [EDITORIAL_PROPERTY_NAMES.canonicalUrl]: { type: "url", url: "https://radarcharts.net:8443/ontheradar/articles/a-signal" } });
-assert.throws(() => mapNotionPageToDraft(invalidCanonical, dataSource, "<p>Body text</p>"), /verified RADARCharts/);
+assert.throws(() => mapNotionPageToDraft(invalidCanonical, dataSource, "<p>Body text</p>"), /verified remRADAR/);
 const magazine = page({ [EDITORIAL_PROPERTY_NAMES.contentType]: { type: "select", select: { name: "Magazine" } }, "Magazine Subtype": { type: "select", select: { name: "Special Episode" } } });
 assert.equal(mapNotionPageToDraft(magazine, dataSource, "<p>Magazine body.</p>").magazineSubtype, "Special Episode");
 const missingMagazineSubtype = page({ [EDITORIAL_PROPERTY_NAMES.contentType]: { type: "select", select: { name: "Magazine" } } });
@@ -149,7 +150,7 @@ assert.throws(() => mapNotionPageToDraft(missingMagazineSubtype, dataSource, "<p
 const updates = buildNotionPageUpdates(dataSource, { status: "Published", syncStatus: "Synced", cmsId: "notion-test-id", notionPageId: PAGE_ID, canonicalUrl: "https://radarcharts.net/ontheradar/articles/a-signal-from-lagos", syncedAt: "2026-10-12T18:00:00.000Z" });
 assert.deepEqual((updates[EDITORIAL_PROPERTY_NAMES.status] as { status: { name: string } }).status, { name: "Published" });
 assert.deepEqual((updates[EDITORIAL_PROPERTY_NAMES.syncStatus] as { select: { name: string } }).select, { name: "Synced" });
-assert.equal((updates[EDITORIAL_PROPERTY_NAMES.canonicalUrl] as { url: string }).url, "https://radarcharts.net/ontheradar/articles/a-signal-from-lagos");
+assert.equal((updates[EDITORIAL_PROPERTY_NAMES.canonicalUrl] as { url: string }).url, "https://remradar.com/ontheradar/articles/a-signal-from-lagos");
 assert.equal((updates[EDITORIAL_PROPERTY_NAMES.notionPageId] as { rich_text: Array<{ text: { content: string } }> }).rich_text[0].text.content, PAGE_ID);
 
 const paragraph: NotionBlock = { id: "block-paragraph", type: "paragraph", paragraph: { rich_text: text("A short story.") } };
@@ -187,6 +188,7 @@ await assert.rejects(() => renderNotionBlockTree([{ id: "unsupported-only", type
 const rawMarkup: NotionBlock = { id: "block-raw-markup", type: "paragraph", paragraph: { rich_text: text("<script>alert(1)</script>") } };
 const escapedMarkup = await renderNotionBlockTree([rawMarkup], async () => [], async () => "");
 assert.ok(!escapedMarkup.html.includes("<script>"));
+assert.equal(sanitizeEditorialText("<scr<script>ipt>alert(1)</script>"), "iptalert(1)");
 
 const r2Base = {
   artists: [], releases: [],

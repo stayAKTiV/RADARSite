@@ -10,8 +10,8 @@ import { getRecentEditorialPosts } from "@/lib/editorial-tree";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "African Music, Artists & Culture",
-  description: "RADARCharts by REM — protecting the music as remRADAR. Discover Nigerian and African music, artists, releases, stories, and culture.",
+  title: "Nigerian & African Music Discovery",
+  description: "Discover emerging Nigerian and African artists, new releases and music culture. RADARCharts by REM builds artist visibility through music marketing and artist development from Abuja to the world.",
   path: "/",
 });
 

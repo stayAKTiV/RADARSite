@@ -3,9 +3,9 @@
   "appName": "RADARCharts",
   "webDir": "www",
   "server": {
-    "url": "https://radarcharts.net",
+    "url": "https://remradar.com",
     "androidScheme": "https",
-    "hostname": "radarcharts.net",
+    "hostname": "remradar.com",
     "errorPath": "offline.html"
   },
   "android": {

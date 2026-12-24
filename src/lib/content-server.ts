@@ -170,7 +170,7 @@ async function readDirectNotionContent(baseContent: ContentCollections = mergedS
     const featuredSource = sync.notionFeaturedImageSource(page);
     const featured = featuredSource ? await resolveImage(pageId, featuredSource, "featured-image", draft.title) : undefined;
     const featuredImage = featured?.url || "";
-    const canonicalUrl = draft.canonicalUrl || `https://radarcharts.net/ontheradar/articles/${slug}`;
+    const canonicalUrl = draft.canonicalUrl || `https://remradar.com/ontheradar/articles/${slug}`;
     records.push(cleanRecord({
       id: sync.deterministicCmsId(pageId), sourceProvider: "notion", sourceId: pageId, sourceUrl: draft.notionUrl, notionPageId: pageId,
       slug, path: `/ontheradar/articles/${slug}`, title: draft.title, excerpt: draft.excerpt, body: draft.body, bodyHtml: draft.bodyHtml,

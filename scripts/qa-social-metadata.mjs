@@ -11,6 +11,8 @@ for (const route of routes) {
   const html = await response.text();
   const item = { route, status: response.status, canonical: canonical(html), ogTitle: get(html, "og:title"), ogDescription: get(html, "og:description"), ogUrl: get(html, "og:url"), ogImage: get(html, "og:image"), twitterCard: get(html, "twitter:card", "name"), twitterTitle: get(html, "twitter:title", "name"), twitterImage: get(html, "twitter:image", "name"), issues: [] };
   if (response.status !== 200) item.issues.push(`HTTP ${response.status}`);
+  if (item.canonical && new URL(item.canonical).origin !== "https://remradar.com") item.issues.push(`canonical is not on the primary origin: ${item.canonical}`);
+  if (item.ogUrl && new URL(item.ogUrl).origin !== "https://remradar.com") item.issues.push(`og:url is not on the primary origin: ${item.ogUrl}`);
   for (const key of ["canonical", "ogUrl", "ogImage", "ogTitle", "ogDescription", "twitterCard", "twitterTitle", "twitterImage"]) if (!item[key]) item.issues.push(`missing ${key}`);
   for (const key of ["canonical", "ogUrl", "ogImage", "twitterImage"]) if (bad.test(item[key])) item.issues.push(`unsafe ${key}`);
   if (item.ogImage) {

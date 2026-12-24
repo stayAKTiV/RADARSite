@@ -14,7 +14,7 @@ import type { ContentCollections } from "@/lib/content-server";
  * Contract test for the public cutout feed.
  *
  * Asserts the properties that make the feed trustworthy:
- *   - canonical origin is radarcharts.net everywhere, never .com
+ *   - canonical origin is remradar.com everywhere, never radarcharts.net
  *   - only published tracks appear; drafts are excluded
  *   - a published track with no cards is surfaced as a gap, not dropped
  *   - the revision is stable for identical input and changes with content
@@ -40,8 +40,8 @@ const withCards = track({
   releaseTitle: "The Album",
   description: "A track with two cutouts.",
   storySyncCards: [
-    { id: "c2", atSeconds: 95.4, title: "Second card", body: "The second beat.", sourceUrl: "https://radarcharts.net/a/second" },
-    { id: "c1", atSeconds: 12, title: "First card", body: "The opening line.", sourceUrl: "https://radarcharts.net/a/first" },
+    { id: "c2", atSeconds: 95.4, title: "Second card", body: "The second beat.", sourceUrl: "https://remradar.com/a/second" },
+    { id: "c1", atSeconds: 12, title: "First card", body: "The opening line.", sourceUrl: "https://remradar.com/a/first" },
   ],
 });
 
@@ -52,50 +52,32 @@ const draft = track({ slug: "draft-song", title: "Draft Song", artistName: "Gamm
 const content = { tracks: [withCards, withoutCards, draft] } as unknown as ContentCollections;
 
 // --- origin -----------------------------------------------------------------
-assert.equal(CUTOUT_FEED_ORIGIN_FALLBACK, "https://radarcharts.net");
+assert.equal(CUTOUT_FEED_ORIGIN_FALLBACK, "https://remradar.com");
 delete process.env.RADAR_SITE_ORIGIN;
-assert.equal(defaultSiteOrigin(), "https://radarcharts.net", "default origin must be .net");
-process.env.RADAR_SITE_ORIGIN = "https://radarcharts.net/";
-assert.equal(defaultSiteOrigin(), "https://radarcharts.net", "trailing slash must be stripped");
+assert.equal(defaultSiteOrigin(), "https://remradar.com", "default origin must be remradar.com");
+process.env.RADAR_SITE_ORIGIN = "https://remradar.com/";
+assert.equal(defaultSiteOrigin(), "https://remradar.com", "trailing slash must be stripped");
 delete process.env.RADAR_SITE_ORIGIN;
 
 // --- build ------------------------------------------------------------------
 const feed = buildCutoutFeed(content, { generatedAt: "2026-12-09T00:00:00.000Z" });
 
-assert.equal(feed.siteOrigin, "https://radarcharts.net");
+assert.equal(feed.siteOrigin, "https://remradar.com");
 assert.equal(feed.counts.publishedTracks, 2, "draft must be excluded");
 assert.equal(feed.counts.tracksWithCutouts, 1);
 assert.equal(feed.counts.tracksMissingCutouts, 1);
 assert.equal(feed.counts.totalCards, 2);
 
 for (const t of feed.tracks) {
-  assert.ok(t.cutoutUrl.startsWith("https://radarcharts.net/"), `cutoutUrl must be on .net: ${t.cutoutUrl}`);
+  assert.ok(t.cutoutUrl.startsWith("https://remradar.com/"), `cutoutUrl must be on remradar.com: ${t.cutoutUrl}`);
 }
-// Every absolute URL in the serialised feed must resolve to the canonical host.
-// Parsed, not substring-matched: "radarcharts.com" appearing anywhere in a
-// string proves nothing about which host a URL actually points at.
-const CANONICAL_HOST = "radarcharts.net";
-const urlsInFeed: string[] = [];
-(function collect(node: unknown): void {
-  if (typeof node === "string") {
-    if (/^https?:\/\//i.test(node)) urlsInFeed.push(node);
-    return;
-  }
-  if (Array.isArray(node)) {
-    for (const item of node) collect(item);
-    return;
-  }
-  if (node && typeof node === "object") {
-    for (const value of Object.values(node as Record<string, unknown>)) collect(value);
-  }
-})(feed);
-assert.ok(urlsInFeed.length > 0, "feed must contain absolute URLs to check");
-for (const raw of urlsInFeed) {
-  assert.equal(
-    new URL(raw).hostname,
-    CANONICAL_HOST,
-    `every feed URL must be on ${CANONICAL_HOST}, got ${raw}`,
-  );
+// First-party feed URLs must resolve to the canonical RADARCharts host.
+// Spotify's spotifyUrl and source references are intentionally external links;
+// they must not be mistaken for RADARCharts-owned canonical URLs.
+const CANONICAL_HOST = "remradar.com";
+for (const item of feed.tracks) {
+  assert.equal(new URL(item.cutoutUrl).hostname, CANONICAL_HOST, `cutoutUrl must be on ${CANONICAL_HOST}: ${item.cutoutUrl}`);
+  assert.ok(item.cutoutUrl.startsWith(`${feed.siteOrigin}/`), "cutoutUrl must be rooted at feed.siteOrigin");
 }
 
 // cards are ordered by timestamp
@@ -118,8 +100,14 @@ assert.notEqual(changed.revision, feed.revision, "revision must change when cont
 
 // --- JSON-LD parity with the track page -------------------------------------
 const jsonLd = cutoutFeedToJsonLd(feed);
+for (const node of jsonLd["@graph"]) {
+  assert.equal(new URL(node["@id"]).hostname, CANONICAL_HOST, "JSON-LD @id must use the canonical RADARCharts host");
+  assert.equal(new URL(node.url).hostname, CANONICAL_HOST, "JSON-LD url must use the canonical RADARCharts host");
+}
+const feedTrack = feed.tracks.find((item) => item.slug === "song-with-cards")!;
+assert.equal(feedTrack.spotifyUrl, `https://open.spotify.com/track/${feedTrack.spotifyTrackId}`, "Spotify's own track URL must remain an external Spotify URL");
 const feedRecording = jsonLd["@graph"].find((node) => node.name === "Song With Cards")!;
-const pageRecording = musicRecordingStructuredData(withCards, "https://radarcharts.net/radarmusic/tracks/song-with-cards");
+const pageRecording = musicRecordingStructuredData(withCards, "https://remradar.com/radarmusic/tracks/song-with-cards");
 
 assert.deepEqual(feedRecording.about, pageRecording.about, "feed and page `about` must be identical");
 assert.equal(pageRecording.abstract, "The opening line. The second beat.", "abstract joins card bodies in timestamp order");

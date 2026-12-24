@@ -84,7 +84,7 @@ has android/app/src/main/java/net/radarcharts/app/MainActivity.kt "LOAD_NO_CACHE
 # The shell must never detach the Capacitor bridge (would break core function, I2).
 hasnt android/app/src/main/java/net/radarcharts/app/MainActivity.kt "webViewClient =" "I2 Capacitor bridge client is never replaced"
 hasnt android/app/src/main/java/net/radarcharts/app/MainActivity.kt "setWebViewClient" "I2 bridge not re-pointed"
-has capacitor.config.json '"url": "https://radarcharts.net"' "I1 one origin: shell loads the ratified origin"
+has capacitor.config.json '"url": "https://remradar.com"' "I1 one origin: shell loads the ratified origin"
 hasnt capacitor.config.json 'allowNavigation' "C1.3 off-origin navigation left to Capacitor launchIntent"
 
 echo

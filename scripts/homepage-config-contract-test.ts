@@ -3,7 +3,8 @@ import { COMMUNITY_CHANNEL_URL, defaultSiteConfig, normalizeSiteConfig } from "@
 import { defaultSiteOverrides, normalizeSiteOverrides } from "@/lib/site-overrides";
 
 const oldAddress = "hello@radarcharts.com";
-const newAddress = "hello@radarcharts.net";
+const oldNetAddress = "hello@radarcharts.net";
+const newAddress = "hello@remradar.com";
 const customAddress = "editor@example.org";
 
 assert.equal(defaultSiteConfig.homepage.ctaSection.contactEmail, newAddress);
@@ -49,6 +50,8 @@ assert.equal(
 
 assert.equal(defaultSiteOverrides.contactCTA.email, newAddress);
 assert.equal(normalizeSiteOverrides({ contactCTA: { email: oldAddress } }).contactCTA.email, newAddress);
+assert.equal(normalizeSiteConfig({ homepage: { ...defaultSiteConfig.homepage, ctaSection: { ...defaultSiteConfig.homepage.ctaSection, contactEmail: oldNetAddress } } }).homepage.ctaSection.contactEmail, newAddress);
+assert.equal(normalizeSiteOverrides({ contactCTA: { email: oldNetAddress } }).contactCTA.email, newAddress);
 assert.equal(normalizeSiteOverrides({ contactCTA: { email: customAddress } }).contactCTA.email, customAddress);
 
 const expectedTickerText = ["LIQUID CAFÉ, CITY PARK WUSE-ABUJA", "10TH DECEMBER", "6PM"];

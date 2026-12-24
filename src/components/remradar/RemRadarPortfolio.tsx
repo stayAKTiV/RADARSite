@@ -153,11 +153,11 @@ export function RemRadarPortfolio() {
         <p className="remradar-nav-note">RADARCharts by REM / media signal</p>
         <a
           className="remradar-nav-link"
-          href="https://radarcharts.net"
+          href="https://remradar.com"
           target="_blank"
           rel="noreferrer"
         >
-          radarcharts.net <ArrowUpRight size={14} aria-hidden="true" />
+          remradar.com <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </header>
 
@@ -352,9 +352,9 @@ export function RemRadarPortfolio() {
           <a href="https://instagram.com/remradar" target="_blank" rel="noreferrer">
             Instagram
           </a>
-          <a href="mailto:music@radarcharts.net">Contact</a>
+          <a href="mailto:music@remradar.com">Contact</a>
         </div>
-        <span className="remradar-footer-domain">radarcharts.net/remradar</span>
+        <span className="remradar-footer-domain">remradar.com/remradar</span>
       </footer>
     </div>
   );
