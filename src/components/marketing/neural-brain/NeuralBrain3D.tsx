@@ -711,7 +711,8 @@ export default function NeuralBrain3D({
     const clock = new THREE.Clock();
     let frame = 0;
     let running = true;
-    let visible = true;
+    let inViewport = true;
+    let visible = document.visibilityState === 'visible';
 
     // Click-to-zoom: the same view, eased closer, then navigable by dragging.
     let zoomed = false;
@@ -834,9 +835,23 @@ export default function NeuralBrain3D({
     renderer.domElement.addEventListener('pointerleave', onPointerLeave);
     renderer.domElement.addEventListener('dblclick', onDoubleClick);
 
+    let render = () => {};
+    const syncVisibility = () => {
+      visible = inViewport && document.visibilityState === 'visible';
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (visible && running) {
+        clock.getDelta();
+        frame = requestAnimationFrame(render);
+      }
+    };
+    const onVisibilityChange = () => syncVisibility();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
-        visible = !!entries[0]?.isIntersecting;
+        inViewport = !!entries[0]?.isIntersecting;
+        syncVisibility();
       },
       { threshold: 0.02 },
     );
@@ -850,7 +865,7 @@ export default function NeuralBrain3D({
     const onContextRestored = () => {
       running = true;
       clock.getDelta();
-      frame = requestAnimationFrame(render);
+      if (visible) frame = requestAnimationFrame(render);
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
@@ -872,10 +887,9 @@ export default function NeuralBrain3D({
     let enterStart = -1;
     let enterDone = !enterAnimEnabled;
 
-    const render = () => {
-      if (!running) return;
+    render = () => {
+      if (!running || !visible) return;
       frame = requestAnimationFrame(render);
-      if (!visible) return;
       const delta = Math.min(0.05, clock.getDelta());
       const elapsed = clock.elapsedTime;
       const now = elapsed * 1000;
@@ -1227,6 +1241,7 @@ export default function NeuralBrain3D({
       cancelAnimationFrame(frame);
       observer.disconnect();
       intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
