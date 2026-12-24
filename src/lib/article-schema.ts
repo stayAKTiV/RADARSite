@@ -2,7 +2,7 @@ import type { CmsRecord } from "@/lib/content-server";
 import { articlePath, normalizeEditorialRecord } from "@/lib/editorial-normalization";
 import { deriveEditorialTaxonomy } from "@/lib/cms-taxonomy";
 import { editorialAuthorProfile } from "@/lib/editorial-authors";
-import { absoluteUrl, canonicalPath } from "@/lib/seo";
+import { absoluteUrl, canonicalPath, SITE_URL } from "@/lib/seo";
 
 export function buildArticleJsonLd(record: CmsRecord) {
   const taxonomy = deriveEditorialTaxonomy(record);
@@ -32,7 +32,7 @@ export function buildArticleJsonLd(record: CmsRecord) {
           name: authorProfile.name,
           url: absoluteUrl(authorProfile.profilePath),
         },
-    publisher: { "@type": "Organization", name: "RADARCharts by REM", url: "https://remradar.com", logo: { "@type": "ImageObject", url: "https://remradar.com/radar-logo.webp" } },
+    publisher: { "@type": "Organization", name: "RADARCharts by REM", url: SITE_URL, logo: { "@type": "ImageObject", url: absoluteUrl("/radar-logo.webp") } },
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     url: canonical,
     ...(image ? { image: [{ "@type": "ImageObject", url: absoluteUrl(image), caption: record.featuredImageAlt || record.title || record.name || "RADAR editorial image" }] } : {}),
