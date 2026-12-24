@@ -46,8 +46,8 @@ assert.equal(lookUp.image, "https://remradar.com/releases/look-up-cover.webp");
 for (const entry of entries) {
   assert.match(entry.title, /^.+ - .+$/, `title must be "[Artist] - [Song]": ${entry.title}`);
   assert.match(entry.excerpt, /^New Music from .+ stayAKTiV #OnTheRADAR\.$/, `excerpt shape: ${entry.excerpt}`);
-  assert.match(entry.image, /^https:\/\/radarcharts\.net\/.+\.(?:webp|jpe?g|png)$/i, `artwork must be an absolute image URL: ${entry.image}`);
-  assert.match(entry.url, /^https:\/\/radarcharts\.net\/[a-z0-9-]+$/, `url shape: ${entry.url}`);
+  assert.match(entry.image, /^https:\/\/remradar\.com\/.+\.(?:webp|jpe?g|png)$/i, `artwork must be an absolute image URL: ${entry.image}`);
+  assert.match(entry.url, /^https:\/\/remradar\.com\/[a-z0-9-]+$/, `url shape: ${entry.url}`);
 }
 
 // --- sitemap XML ----------------------------------------------------------
@@ -55,7 +55,7 @@ const sitemap = buildReleaseSitemapXml(entries);
 assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
 assert.match(sitemap, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
 assert.match(sitemap, /xmlns:news="http:\/\/www\.google\.com\/schemas\/sitemap-news\/0\.9"/);
-assert.match(sitemap, /<image:loc>https:\/\/radarcharts\.net\/releases\/omolops-cover-1080\.webp<\/image:loc>/);
+assert.match(sitemap, /<image:loc>https:\/\/remradar\.com\/releases\/omolops-cover-1080\.webp<\/image:loc>/);
 assert.match(sitemap, /<image:title>Mamuzo - Omolops<\/image:title>/);
 assert.match(sitemap, /<news:title>Erizstar, AdebowaleFire - Look Up<\/news:title>/);
 assert.equal((sitemap.match(/<url>/g) || []).length, entries.length, "one <url> per release");
@@ -65,7 +65,7 @@ const feed = buildReleaseFeedXml(entries);
 assert.match(feed, /<rss version="2\.0"/);
 assert.match(feed, /<description>New Music from Mamuzo stayAKTiV #OnTheRADAR\.<\/description>/);
 assert.match(feed, /<description>New Music from Erizstar, AdebowaleFire stayAKTiV #OnTheRADAR\.<\/description>/);
-assert.match(feed, /<media:content url="https:\/\/radarcharts\.net\/releases\/look-up-cover\.webp" medium="image" \/>/);
+assert.match(feed, /<media:content url="https:\/\/remradar\.com\/releases\/look-up-cover\.webp" medium="image" \/>/);
 assert.equal((feed.match(/<item>/g) || []).length, entries.length, "one <item> per release");
 
 // --- XML escaping ---------------------------------------------------------
