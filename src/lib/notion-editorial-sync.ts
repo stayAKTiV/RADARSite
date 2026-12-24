@@ -465,7 +465,9 @@ export function buildNotionPageUpdates(dataSource: NotionDataSource, values: { s
   set(EDITORIAL_PROPERTY_NAMES.syncStatus, values.syncStatus);
   set(EDITORIAL_PROPERTY_NAMES.cmsId, values.cmsId);
   set(EDITORIAL_PROPERTY_NAMES.notionPageId, values.notionPageId);
-  set(EDITORIAL_PROPERTY_NAMES.canonicalUrl, values.canonicalUrl);
+  const canonicalUrl = values.canonicalUrl ? safeUrl(values.canonicalUrl) : undefined;
+  if (values.canonicalUrl && !canonicalUrl) throw new Error("Canonical Article URL must use the verified remRADAR HTTPS domain.");
+  set(EDITORIAL_PROPERTY_NAMES.canonicalUrl, canonicalUrl);
   set(EDITORIAL_PROPERTY_NAMES.lastSyncedAt, values.syncedAt);
   return updates;
 }
