@@ -9,7 +9,7 @@ previews = {}
 crons = ["0 3 * * *"]
 
 [vars]
-RADARSITE_CACHE_REVALIDATION_URL = "https://radarcharts.net/api/cache/maintenance"
+RADARSITE_CACHE_REVALIDATION_URL = "https://remradar.com/api/cache/maintenance"
 
 # Set the secret before deployment:
 # wrangler secret put RADARSITE_CACHE_MAINTENANCE_TOKEN
