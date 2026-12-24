@@ -1,0 +1,41 @@
+name: Reconcile dependency lockfile
+
+on:
+  push:
+    branches:
+      - chore/radarsite-stack-modernization-verified-2026-12
+
+permissions:
+  contents: write
+
+jobs:
+  reconcile:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.15.1
+      - name: Regenerate lockfile from declared dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify clean install
+        run: npm ci
+      - name: Capture dependency advisory summary
+        run: |
+          npm audit --json > /tmp/radar-npm-audit.json || true
+          node -e 'const a=require("/tmp/radar-npm-audit.json"); const v=a.metadata?.vulnerabilities||{}; console.log(JSON.stringify({vulnerabilities:v, advisories:Object.values(a.vulnerabilities||{}).map(x=>({name:x.name,severity:x.severity,range:x.range,fixAvailable:x.fixAvailable,via:x.via?.map(y=>typeof y==="string"?y:y.title)}))},null,2))'
+      - name: Commit reconciled lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile already aligned."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore(deps): reconcile package lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
