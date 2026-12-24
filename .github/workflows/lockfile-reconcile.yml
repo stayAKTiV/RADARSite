@@ -24,8 +24,16 @@ jobs:
         with:
           node-version: 26.15.1
       - name: Regenerate lockfile from declared dependencies
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify clean install
+        run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Populate dependency tree without running install scripts
+        run: npm ci --ignore-scripts
+      - name: Approve only required Cloudflare runtime install script
+        run: npm approve-scripts workerd
+      - name: Deny non-functional core-js funding message script
+        run: npm deny-scripts core-js
+      - name: Verify install-script allowlist is complete
+        run: npm install-scripts ls
+      - name: Verify clean install under strict script policy
         run: npm ci
       - name: Capture dependency advisory summary
         run: |
@@ -43,6 +51,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
+          git add package.json package-lock.json
           git commit -m "chore(deps): reconcile package lockfile"
           git push origin "HEAD:${GITHUB_REF_NAME}"
