@@ -67,6 +67,43 @@ jobs:
       - name: Studio bulk actions contract test
         run: npm run studio:bulk-actions-contract-test
 
+      # Run the wider application contract suite, not just the smoke subset above.
+      # These tests cover CMS, media ingestion, editorial, storage, database adapters,
+      # playlists, release routing, image processing, and Cloudflare content contracts.
+      - name: Full contract regression suite
+        run: |
+          npm run homepage:config-contract-test
+          npm run homepage:featured-pipeline-contract-test
+          npm run current-media-map:contract-test
+          npm run current-media-import:contract-test
+          npm run media:contract-test
+          npm run media:webp-contract-test
+          npm run security:cookie-contract-test
+          npm run media-health:contract-test
+          npm run media-relationships:contract-test
+          npm run notion:media-webp-contract-test
+          npm run postgres:adapter-contract-test
+          npm run neon:connection-path-contract-test
+          npm run storage:adapter-contract-test
+          npm run magazine:layout-contract-test
+          npm run test:editorial-archives
+          npm run test:editorial-feed
+          npm run cms:taxonomy-contract-test
+          npm run cms:workflow-contract-test
+          npm run notion:contract-test
+          npm run notion:image-hygiene-contract-test
+          npm run studio-image-slots:contract-test
+          npm run article-routing:contract-test
+          npm run cloudflare-content:contract-test
+          npm run hero:contract-test
+          npm run radar-playlists:contract-test
+          npm run radar-playlists:store-contract-test
+          npm run release-links:late-discovery-contract-test
+          npm run studio:pending-issues-contract-test
+          npm run release-sitemap:contract-test
+          npm run spotify:cutout-feed-contract-test
+          npm run spotify:playlist-writer-contract-test
+
       - name: Lint
         run: npm run lint
 
