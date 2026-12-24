@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     # Hard ceiling: a hung install or build fails the job instead of burning
     # the runner for GitHub's 6-hour default.
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -122,3 +122,13 @@ jobs:
         run: npm run build
         env:
           RADAR_SKIP_DATABASE: "1"
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser E2E regression suite
+        run: npm run test:e2e
+        env:
+          RADAR_SKIP_DATABASE: "1"
+          CI: "true"
+
