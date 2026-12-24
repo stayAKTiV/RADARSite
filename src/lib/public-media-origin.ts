@@ -12,6 +12,8 @@ const STATIC_PUBLIC_IMAGE_ORIGINS = [
   "https://i.scdn.co",
   "https://mosaic.scdn.co",
   "https://image-cdn-ak.spotifycdn.com",
+  // Artist artwork hosted by Ampsuite; exact host only, no wildcard CDN access.
+  "https://paradoxrecords.ampsuite.com",
 ] as const;
 
 export function normalizePublicMediaOrigin(value?: string): string | undefined {
