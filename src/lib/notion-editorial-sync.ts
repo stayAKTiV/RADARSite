@@ -384,7 +384,9 @@ function safeUrl(value: unknown): string {
   try {
     const url = new URL(value.trim());
     if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443")) return "";
-    if (!["radarcharts.net", "www.radarcharts.net"].includes(url.hostname.toLowerCase())) return "";
+    if (!["remradar.com", "www.remradar.com", "radarcharts.net", "www.radarcharts.net"].includes(url.hostname.toLowerCase())) return "";
+    url.protocol = "https:";
+    url.hostname = "remradar.com";
     return url.toString();
   } catch { return ""; }
 }
