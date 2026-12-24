@@ -2,7 +2,7 @@ Security Policy
 
 Project: RADARSite
 Organization: remRADAR
-Website: https://radarcharts.net
+Website: https://remradar.com
 Repository: https://github.com/remRADAR/RADARSite
 
 1. Supported Versions
