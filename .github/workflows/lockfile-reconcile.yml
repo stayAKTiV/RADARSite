@@ -1,9 +1,10 @@
 name: Reconcile dependency lockfile
 
 on:
-  pull_request:
-    branches: [main]
-    types: [synchronize]
+  push:
+    branches:
+      - chore/radarsite-stack-modernization-verified-2026-12
+  workflow_dispatch:
 
 permissions:
   contents: write
