@@ -76,6 +76,14 @@ jobs:
       - name: Podcast neural brain regression contract
         run: npm run podcast:neural-brain:contract-test
 
+      - name: Install Chromium for podcast visual regression
+        run: npx playwright install chromium
+
+      - name: Podcast neural brain desktop/mobile regression
+        run: npm run test:podcast-neural-brain:e2e
+        env:
+          RADAR_SKIP_DATABASE: "1"
+
 
       # Production-path compile gate. The deployment workflow uses Vinext on
       # Cloudflare; keeping this in PR CI prevents Next-only green builds from
