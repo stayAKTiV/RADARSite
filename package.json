@@ -99,7 +99,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "^8.7.2",
     "@cloudflare/vite-plugin": "2.2.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
