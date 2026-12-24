@@ -31,6 +31,10 @@ jobs:
         run: |
           npm audit --json > /tmp/radar-npm-audit.json || true
           node -e 'const a=require("/tmp/radar-npm-audit.json"); const v=a.metadata?.vulnerabilities||{}; console.log(JSON.stringify({vulnerabilities:v, advisories:Object.values(a.vulnerabilities||{}).map(x=>({name:x.name,severity:x.severity,range:x.range,fixAvailable:x.fixAvailable,via:x.via?.map(y=>typeof y==="string"?y:y.title)}))},null,2))'
+      - name: Inventory outdated direct dependencies
+        run: |
+          npm outdated --json > /tmp/radar-npm-outdated.json || true
+          node -e 'const a=require("/tmp/radar-npm-outdated.json"); console.log(JSON.stringify(Object.entries(a).map(([name,v])=>({name,current:v.current,wanted:v.wanted,latest:v.latest,type:v.type})),null,2))'
       - name: Commit reconciled lockfile
         run: |
           if git diff --quiet -- package-lock.json; then
