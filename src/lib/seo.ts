@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://radarcharts.net";
+export const SITE_URL = "https://remradar.com";
 export const SITE_NAME = "RADARCharts by REM";
 export const SITE_DESCRIPTION = "RADARCharts by REM — protecting the music as remRADAR. Discover Nigerian and African music, artists, releases, stories, and culture.";
 export const DEFAULT_SOCIAL_IMAGE = "/social/radar-global-card.png";
@@ -8,7 +8,7 @@ export const DEFAULT_SOCIAL_IMAGE = "/social/radar-global-card.png";
 export function absoluteUrl(pathOrUrl: string): string {
   try {
     const url = new URL(pathOrUrl, SITE_URL);
-    if (url.protocol === "http:" && url.hostname === "radarcharts.net") url.protocol = "https:";
+    if (url.protocol === "http:" && ["remradar.com", "www.remradar.com", "radarcharts.net", "www.radarcharts.net"].includes(url.hostname.toLowerCase())) url.protocol = "https:";
     return url.toString();
   } catch {
     return SITE_URL;
@@ -19,9 +19,9 @@ export function canonicalPath(pathOrUrl: string | undefined, fallbackPath: strin
   const value = (pathOrUrl || fallbackPath).trim();
   try {
     const url = new URL(value, SITE_URL);
-    if (url.hostname !== "radarcharts.net" && url.hostname !== "www.radarcharts.net") return fallbackPath;
+    if (!["remradar.com", "www.remradar.com", "radarcharts.net", "www.radarcharts.net"].includes(url.hostname.toLowerCase())) return fallbackPath;
     url.protocol = "https:";
-    url.hostname = "radarcharts.net";
+    url.hostname = "remradar.com";
     url.search = "";
     url.hash = "";
     url.pathname = url.pathname.replace(/\/+$/, "") || "/";
