@@ -71,31 +71,13 @@ assert.equal(feed.counts.totalCards, 2);
 for (const t of feed.tracks) {
   assert.ok(t.cutoutUrl.startsWith("https://radarcharts.net/"), `cutoutUrl must be on .net: ${t.cutoutUrl}`);
 }
-// Every absolute URL in the serialised feed must resolve to the canonical host.
-// Parsed, not substring-matched: "radarcharts.com" appearing anywhere in a
-// string proves nothing about which host a URL actually points at.
+// First-party feed URLs must resolve to the canonical RADARCharts host.
+// Spotify's spotifyUrl and source references are intentionally external links;
+// they must not be mistaken for RADARCharts-owned canonical URLs.
 const CANONICAL_HOST = "radarcharts.net";
-const urlsInFeed: string[] = [];
-(function collect(node: unknown): void {
-  if (typeof node === "string") {
-    if (/^https?:\/\//i.test(node)) urlsInFeed.push(node);
-    return;
-  }
-  if (Array.isArray(node)) {
-    for (const item of node) collect(item);
-    return;
-  }
-  if (node && typeof node === "object") {
-    for (const value of Object.values(node as Record<string, unknown>)) collect(value);
-  }
-})(feed);
-assert.ok(urlsInFeed.length > 0, "feed must contain absolute URLs to check");
-for (const raw of urlsInFeed) {
-  assert.equal(
-    new URL(raw).hostname,
-    CANONICAL_HOST,
-    `every feed URL must be on ${CANONICAL_HOST}, got ${raw}`,
-  );
+for (const item of feed.tracks) {
+  assert.equal(new URL(item.cutoutUrl).hostname, CANONICAL_HOST, `cutoutUrl must be on ${CANONICAL_HOST}: ${item.cutoutUrl}`);
+  assert.ok(item.cutoutUrl.startsWith(`${feed.siteOrigin}/`), "cutoutUrl must be rooted at feed.siteOrigin");
 }
 
 // cards are ordered by timestamp
@@ -118,6 +100,12 @@ assert.notEqual(changed.revision, feed.revision, "revision must change when cont
 
 // --- JSON-LD parity with the track page -------------------------------------
 const jsonLd = cutoutFeedToJsonLd(feed);
+for (const node of jsonLd["@graph"]) {
+  assert.equal(new URL(node["@id"]).hostname, CANONICAL_HOST, "JSON-LD @id must use the canonical RADARCharts host");
+  assert.equal(new URL(node.url).hostname, CANONICAL_HOST, "JSON-LD url must use the canonical RADARCharts host");
+}
+const feedTrack = feed.tracks.find((item) => item.slug === "song-with-cards")!;
+assert.equal(feedTrack.spotifyUrl, `https://open.spotify.com/track/${feedTrack.spotifyTrackId}`, "Spotify's own track URL must remain an external Spotify URL");
 const feedRecording = jsonLd["@graph"].find((node) => node.name === "Song With Cards")!;
 const pageRecording = musicRecordingStructuredData(withCards, "https://radarcharts.net/radarmusic/tracks/song-with-cards");
 

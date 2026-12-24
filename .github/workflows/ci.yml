@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     # Hard ceiling: a hung install or build fails the job instead of burning
     # the runner for GitHub's 6-hour default.
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -38,13 +38,16 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.24.0
           cache: npm
 
       # Clean install from the lockfile. Fails loudly if package.json and
       # package-lock.json ever drift apart again (the react 19.3.1 ERESOLVE).
       - name: Install dependencies
         run: npm ci
+
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
 
       - name: Media reference contract test
         run: npx tsx scripts/media-reference-contract-test.ts
@@ -67,11 +70,66 @@ jobs:
       - name: Studio bulk actions contract test
         run: npm run studio:bulk-actions-contract-test
 
+      # Run the wider application contract suite, not just the smoke subset above.
+      # These tests cover CMS, media ingestion, editorial, storage, database adapters,
+      # playlists, release routing, image processing, and Cloudflare content contracts.
+      - name: Full contract regression suite
+        run: |
+          npm run homepage:config-contract-test
+          npm run homepage:featured-pipeline-contract-test
+          npm run current-media-map:contract-test
+          npm run current-media-import:contract-test
+          npm run media:contract-test
+          npm run media:webp-contract-test
+          npm run security:cookie-contract-test
+          npm run media-health:contract-test
+          npm run media-relationships:contract-test
+          npm run notion:media-webp-contract-test
+          npm run postgres:adapter-contract-test
+          npm run neon:connection-path-contract-test
+          npm run storage:adapter-contract-test
+          npm run magazine:layout-contract-test
+          npm run test:editorial-archives
+          npm run test:editorial-feed
+          npm run cms:taxonomy-contract-test
+          npm run cms:workflow-contract-test
+          npm run notion:contract-test
+          npm run notion:image-hygiene-contract-test
+          npm run studio-image-slots:contract-test
+          npm run article-routing:contract-test
+          npm run cloudflare-content:contract-test
+          npm run hero:contract-test
+          npm run radar-playlists:contract-test
+          npm run radar-playlists:store-contract-test
+          npm run release-links:late-discovery-contract-test
+          npm run studio:pending-issues-contract-test
+          npm run release-sitemap:contract-test
+          npm run spotify:cutout-feed-contract-test
+          npm run spotify:playlist-writer-contract-test
+
       - name: Lint
         run: npm run lint
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Podcast neural brain regression contract
+        run: npm run podcast:neural-brain:contract-test
+
+      - name: Install Chromium for podcast visual regression
+        run: npx playwright install chromium
+
+      - name: Podcast neural brain desktop/mobile regression
+        run: npm run test:podcast-neural-brain:e2e
+        env:
+          RADAR_SKIP_DATABASE: "1"
+
+
+      # Production-path compile gate. The deployment workflow uses Vinext on
+      # Cloudflare; keeping this in PR CI prevents Next-only green builds from
+      # masking Worker/RSC/Vite regressions.
+      - name: Build (Vinext / Cloudflare Workers)
+        run: npm run build:vinext
 
       - name: Build (database skipped)
         run: npm run build
