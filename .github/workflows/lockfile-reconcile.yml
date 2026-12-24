@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  security-events: write
 
 concurrency:
   group: lockfile-reconcile-${{ github.event.pull_request.head.ref || github.ref_name }}
@@ -25,6 +26,12 @@ jobs:
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Initialize CodeQL security scan
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript,actions
+          build-mode: none
+          queries: security-extended
       - uses: actions/setup-node@v7
         with:
           node-version: 26.15.1
@@ -48,6 +55,10 @@ jobs:
         run: |
           npm outdated --json > /tmp/radar-npm-outdated.json || true
           node -e 'const a=require("/tmp/radar-npm-outdated.json"); console.log(JSON.stringify(Object.entries(a).map(([name,v])=>({name,current:v.current,wanted:v.wanted,latest:v.latest,type:v.type})),null,2))'
+      - name: Upload CodeQL security analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/radarsite-modernization"
       - name: Commit reconciled lockfile
         run: |
           if git diff --quiet -- package.json package-lock.json; then
