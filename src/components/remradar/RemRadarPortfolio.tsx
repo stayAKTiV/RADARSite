@@ -157,7 +157,7 @@ export function RemRadarPortfolio() {
           target="_blank"
           rel="noreferrer"
         >
-          radarcharts.net <ArrowUpRight size={14} aria-hidden="true" />
+          remradar.com <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </header>
 
