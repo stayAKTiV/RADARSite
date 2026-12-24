@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const background = read("../src/components/marketing/DimbCosmicBackground.tsx");
@@ -12,6 +12,11 @@ const shell = read("../src/components/marketing/MarketingLayoutShell.tsx");
 // The podcast's existing slot must use the Matrix 3D renderer, not the old Framer canvas.
 assert.match(background, /import NeuralBrain3D from \"\.\/neural-brain\/NeuralBrain3D\"/);
 assert.doesNotMatch(background, /NeuralBrainCore|framerShim/);
+for (const obsolete of [
+  "../src/components/marketing/neural-brain/NeuralBrainCore.js",
+  "../src/components/marketing/neural-brain/NeuralBrainCore.d.ts",
+  "../src/components/marketing/neural-brain/framerShim.js",
+]) assert.equal(existsSync(new URL(obsolete, import.meta.url)), false, `obsolete Framer renderer remains: ${obsolete}`);
 
 // Preserve the podcast-specific composition and visual palette.
 for (const marker of [
