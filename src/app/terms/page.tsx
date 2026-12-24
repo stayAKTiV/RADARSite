@@ -85,7 +85,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="display text-2xl">14. Changes and contact</h2>
-              <p className="mt-3">We may update these terms from time to time; the &ldquo;Last updated&rdquo; date above reflects the current version. Continued use of the site after changes means you accept the updated terms. Questions can be sent to <a href="mailto:legal@radarcharts.net" className="underline decoration-flare">legal@radarcharts.net</a>.</p>
+              <p className="mt-3">We may update these terms from time to time; the &ldquo;Last updated&rdquo; date above reflects the current version. Continued use of the site after changes means you accept the updated terms. Questions can be sent to <a href="mailto:legal@remradar.com" className="underline decoration-flare">legal@remradar.com</a>.</p>
             </section>
 
             <section className="brut-border p-5">
