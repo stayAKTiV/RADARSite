@@ -4,7 +4,7 @@ import { getReleaseLink } from "@/lib/release-links";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-const SITE_ORIGIN = SITE_URL.replace(/\\/+$/, "");
+const SITE_ORIGIN = SITE_URL.replace(/\/+$/, "");
 const SITE_HOST = new URL(SITE_URL).host;
 function escapeIcs(value: string) { return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
 function icsDate(value: string, days = 0) { const date = new Date(`${value}T00:00:00+01:00`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"); }
