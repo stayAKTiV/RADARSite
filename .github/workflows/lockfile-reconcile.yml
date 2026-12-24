@@ -66,8 +66,11 @@ jobs:
             git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Dispatch full CI on reconciled lockfile
-        if: steps.commit_lockfile.outputs.changed == 'true'
+      - name: Dispatch full stack verification
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run ci.yml --ref "${{ github.event.pull_request.head.ref || github.ref_name }}" --repo "$GITHUB_REPOSITORY"
+        run: |
+          REF="${{ github.event.pull_request.head.ref || github.ref_name }}"
+          gh workflow run ci.yml --ref "$REF" --repo "$GITHUB_REPOSITORY"
+          gh workflow run android-tv-apk.yml --ref "$REF" --repo "$GITHUB_REPOSITORY"
+          gh workflow run lighthouse-pwa.yml --ref "$REF" --repo "$GITHUB_REPOSITORY"
