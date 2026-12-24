@@ -133,7 +133,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=24.22.3 <25"
+    "node": ">=26.15.1 <27"
   },
-  "packageManager": "npm@10.9.9"
+  "packageManager": "npm@11.21.3"
 }
