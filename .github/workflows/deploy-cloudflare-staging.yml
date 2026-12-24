@@ -31,7 +31,7 @@ jobs:
     # runner for GitHub's 6-hour default.
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Fail early and clearly when the runner is short on disk, rather than
       # dying mid-install with an opaque ENOSPC / exit 137. Reports only -
@@ -65,9 +65,9 @@ jobs:
           if [ "$missing" = "1" ]; then exit 1; fi
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22.24.0
+          node-version: 24.22.3
           cache: npm
 
       - name: Install dependencies
