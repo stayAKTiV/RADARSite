@@ -14,7 +14,7 @@ import type { ContentCollections } from "@/lib/content-server";
  * Contract test for the public cutout feed.
  *
  * Asserts the properties that make the feed trustworthy:
- *   - canonical origin is remradar.com everywhere, never .com
+ *   - canonical origin is remradar.com everywhere, never radarcharts.net
  *   - only published tracks appear; drafts are excluded
  *   - a published track with no cards is surfaced as a gap, not dropped
  *   - the revision is stable for identical input and changes with content
@@ -54,7 +54,7 @@ const content = { tracks: [withCards, withoutCards, draft] } as unknown as Conte
 // --- origin -----------------------------------------------------------------
 assert.equal(CUTOUT_FEED_ORIGIN_FALLBACK, "https://remradar.com");
 delete process.env.RADAR_SITE_ORIGIN;
-assert.equal(defaultSiteOrigin(), "https://remradar.com", "default origin must be .com");
+assert.equal(defaultSiteOrigin(), "https://remradar.com", "default origin must be remradar.com");
 process.env.RADAR_SITE_ORIGIN = "https://remradar.com/";
 assert.equal(defaultSiteOrigin(), "https://remradar.com", "trailing slash must be stripped");
 delete process.env.RADAR_SITE_ORIGIN;
@@ -69,7 +69,7 @@ assert.equal(feed.counts.tracksMissingCutouts, 1);
 assert.equal(feed.counts.totalCards, 2);
 
 for (const t of feed.tracks) {
-  assert.ok(t.cutoutUrl.startsWith("https://remradar.com/"), `cutoutUrl must be on .com: ${t.cutoutUrl}`);
+  assert.ok(t.cutoutUrl.startsWith("https://remradar.com/"), `cutoutUrl must be on remradar.com: ${t.cutoutUrl}`);
 }
 // First-party feed URLs must resolve to the canonical RADARCharts host.
 // Spotify's spotifyUrl and source references are intentionally external links;
