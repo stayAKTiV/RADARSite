@@ -4,7 +4,7 @@ import { defaultSiteOverrides, normalizeSiteOverrides } from "@/lib/site-overrid
 import { databaseConfigured } from "@/lib/database";
 import { readStudioSettings } from "@/lib/studio-server";
 
-const FALLBACK_PUBLIC_SITE_URL = "https://radarcharts.net";
+const FALLBACK_PUBLIC_SITE_URL = "https://remradar.com";
 const PREVIEW_HOSTS = ["localhost", "127.0.0.1", "vercel.app", "workers.dev", "radarsite-two", "remradar.wordpress.com", "wordpress.com"];
 export const PUBLIC_SITE_OVERRIDES_CACHE_TAG = "radarsite-public-site-overrides";
 
@@ -12,8 +12,8 @@ export function publicSiteUrl() {
   const candidate = process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_PUBLIC_SITE_URL;
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== "https:" || PREVIEW_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return FALLBACK_PUBLIC_SITE_URL;
-    return parsed.origin;
+    if (parsed.protocol !== "https:" || !["remradar.com", "www.remradar.com"].includes(parsed.hostname.toLowerCase()) || PREVIEW_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return FALLBACK_PUBLIC_SITE_URL;
+    return FALLBACK_PUBLIC_SITE_URL;
   } catch {
     return FALLBACK_PUBLIC_SITE_URL;
   }
