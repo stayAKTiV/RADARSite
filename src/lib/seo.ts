@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://remradar.com";
 export const SITE_NAME = "RADARCharts by REM";
-export const SITE_DESCRIPTION = "Discover emerging Nigerian and African artists, new releases and music culture. RADARCharts by REM builds artist visibility through music marketing and artist development from Abuja to the world.";
+export const SITE_DESCRIPTION = "Discover Nigerian and African artists, new music and culture. RADARCharts by REM grows artist visibility through music marketing and artist development.";
 export const DEFAULT_SOCIAL_IMAGE = "/social/radar-global-card.png";
 
 export function absoluteUrl(pathOrUrl: string): string {
