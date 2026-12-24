@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ContentCollections } from "@/lib/content-server";
 import { trackPath, cutoutAboutJsonLd, type TrackStory } from "@/lib/track-story";
+import { SITE_URL } from "@/lib/seo";
 
 /**
  * RADARCharts -> Spotify cutout feed
@@ -25,7 +26,7 @@ export const CUTOUT_FEED_OBJECT_KEY = "content/radarsite-spotify-cutouts-v1.json
 export const CUTOUT_FEED_MAX_BYTES = 4 * 1024 * 1024;
 
 /** Canonical public origin. Must match SITE_URL in src/lib/seo.ts. */
-export const CUTOUT_FEED_ORIGIN_FALLBACK = "https://remradar.com";
+export const CUTOUT_FEED_ORIGIN_FALLBACK = SITE_URL;
 
 export type CutoutCard = {
   id: string;
