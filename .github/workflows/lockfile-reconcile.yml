@@ -4,9 +4,6 @@ on:
   pull_request:
     branches: [main]
     types: [synchronize]
-  push:
-    branches:
-      - chore/radarsite-stack-modernization-verified-2026-12
 
 permissions:
   contents: write
