@@ -11,7 +11,7 @@
     "android:release": "cap sync android && cd android && ./gradlew assembleMobileRelease assembleTvRelease",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "npm run lint && npm run typecheck",
+    "test": "npm run lint && npm run typecheck && npm run podcast:neural-brain:contract-test",
     "homepage:config-contract-test": "tsx scripts/homepage-config-contract-test.ts",
     "homepage:featured-pipeline-contract-test": "tsx scripts/homepage-featured-pipeline-contract-test.ts",
     "current-media-map:contract-test": "tsx scripts/current-media-map-contract-test.ts",
@@ -65,7 +65,9 @@
     "release-sitemap:contract-test": "tsx scripts/release-sitemap-contract-test.ts",
     "spotify:cutout-feed-contract-test": "tsx scripts/spotify-cutout-feed-contract-test.ts",
     "spotify:playlist-writer-contract-test": "tsx scripts/spotify-playlist-writer-contract-test.ts",
-    "studio:bulk-actions-contract-test": "tsx scripts/studio-bulk-actions-contract-test.ts"
+    "studio:bulk-actions-contract-test": "tsx scripts/studio-bulk-actions-contract-test.ts",
+    "podcast:neural-brain:contract-test": "node scripts/podcast-neural-brain-contract-test.mjs",
+    "test:podcast-neural-brain:e2e": "playwright test tests/e2e/podcast-neural-brain.spec.ts --project=chromium"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
@@ -97,7 +99,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "^8.7.2",
     "@cloudflare/vite-plugin": "2.2.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
