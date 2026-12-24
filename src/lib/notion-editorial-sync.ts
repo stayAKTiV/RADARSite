@@ -385,9 +385,11 @@ function safeUrl(value: unknown): string {
     const url = new URL(value.trim());
     if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443")) return "";
     if (!["remradar.com", "www.remradar.com", "radarcharts.net", "www.radarcharts.net"].includes(url.hostname.toLowerCase())) return "";
-    url.protocol = "https:";
-    url.hostname = "remradar.com";
-    return url.toString();
+    const canonical = new URL("https://remradar.com");
+    canonical.pathname = url.pathname;
+    canonical.search = url.search;
+    canonical.hash = url.hash;
+    return canonical.toString();
   } catch { return ""; }
 }
 
@@ -412,7 +414,7 @@ export function mapNotionPageToDraft(page: NotionPage, _dataSource: NotionDataSo
   const featuredImageUploadUrl = String(readNotionProperty(page, EDITORIAL_PROPERTY_NAMES.featuredImageUpload) || "");
   if (featuredImageUploadUrl && !isSafePublicHttpsUrl(featuredImageUploadUrl)) throw new Error("Featured Image Upload must resolve to a public HTTPS URL without credentials or a local/private host.");
   const canonicalRaw = String(readNotionProperty(page, EDITORIAL_PROPERTY_NAMES.canonicalUrl) || "");
-  if (canonicalRaw && !safeUrl(canonicalRaw)) throw new Error("Canonical Article URL must use the verified RADARCharts HTTPS domain.");
+  if (canonicalRaw && !safeUrl(canonicalRaw)) throw new Error("Canonical Article URL must use the verified remRADAR HTTPS domain.");
   const tagsValue = readNotionProperty(page, EDITORIAL_PROPERTY_NAMES.tags);
   const tags = Array.isArray(tagsValue) ? tagsValue.map(String) : typeof tagsValue === "string" ? tagsValue.split(/[,\n]/) : [];
   return {
