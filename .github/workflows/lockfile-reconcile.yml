@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: lockfile-reconcile-${{ github.event.pull_request.head.ref || github.ref_name }}
@@ -29,7 +30,10 @@ jobs:
         with:
           node-version: 26.15.1
       - name: Regenerate lockfile from declared dependencies
-        run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Populate dependency tree without running install scripts
         run: npm ci --ignore-scripts
       - name: Approve only required Cloudflare runtime install script
@@ -44,18 +48,28 @@ jobs:
         run: |
           npm audit --json > /tmp/radar-npm-audit.json || true
           node -e 'const a=require("/tmp/radar-npm-audit.json"); const v=a.metadata?.vulnerabilities||{}; console.log(JSON.stringify({vulnerabilities:v, advisories:Object.values(a.vulnerabilities||{}).map(x=>({name:x.name,severity:x.severity,range:x.range,fixAvailable:x.fixAvailable,via:x.via?.map(y=>typeof y==="string"?y:y.title)}))},null,2))'
+      - name: Require zero dependency vulnerabilities
+        run: npm audit --audit-level=low
       - name: Inventory outdated direct dependencies
         run: |
           npm outdated --json > /tmp/radar-npm-outdated.json || true
           node -e 'const a=require("/tmp/radar-npm-outdated.json"); console.log(JSON.stringify(Object.entries(a).map(([name,v])=>({name,current:v.current,wanted:v.wanted,latest:v.latest,type:v.type})),null,2))'
       - name: Commit reconciled lockfile
+        id: commit_lockfile
         run: |
           if git diff --quiet -- package.json package-lock.json; then
             echo "Lockfile already aligned."
-            exit 0
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json
+            git commit -m "chore(deps): reconcile package lockfile"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          git commit -m "chore(deps): reconcile package lockfile"
-          git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
+      - name: Dispatch full CI on reconciled lockfile
+        if: steps.commit_lockfile.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ci.yml --ref "${{ github.event.pull_request.head.ref || github.ref_name }}" --repo "$GITHUB_REPOSITORY"
