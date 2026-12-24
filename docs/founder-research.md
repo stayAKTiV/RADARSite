@@ -14,4 +14,4 @@ This note records public sources consulted for the About-page founder highlight.
 
 1. IMDb biography: https://www.imdb.com/name/nm13456996/
 2. Public LinkedIn profile: https://ng.linkedin.com/in/czaofrem
-3. RADARCharts public About route: https://radarcharts.net/about
+3. RADARCharts public About route: https://remradar.com/about
