@@ -1,5 +1,49 @@
 # Durable Objects free-tier quota fix — 2026-11-29
 
+## Follow-up deployment blocker: error 10064
+
+After the application was switched to Workers Cache, Cloudflare rejected the
+next Worker version with error **10064**:
+
+> New version of script does not export class `CacheMetadata` which is depended
+> on by existing Durable Objects.
+
+The old `CacheMetadata` class remains registered because it was provisioned by
+an earlier deployment of the Workers Response Store. Removing the Response
+Store code and binding from the current Worker stops new requests from using
+that Durable Object, but it does not by itself remove the already-registered
+Durable Object class or its namespace from Cloudflare. Cloudflare therefore
+requires an explicit, one-time deletion migration before a version that no
+longer exports the class can be deployed.
+
+The legacy Wrangler migration intent is to delete `CacheMetadata`. The pinned
+`cf/config` API used by this repository does not accept a `migrations` key;
+`@cloudflare/vite-plugin` rejects it as an unrecognized worker configuration
+field. Its verified equivalent is a Durable Object lifecycle tombstone:
+
+```ts
+import { exports as cfExports } from "cf/config";
+
+exports: {
+  ...cache.exports,
+  CacheMetadata: cfExports.durableObject({ state: "deleted" }),
+},
+```
+
+This tombstone retires only the obsolete `CacheMetadata` class. It is the
+current configuration API's representation of the requested one-time deletion
+migration; it does not reintroduce the old Durable Object cache, change the
+Workers Cache adapter, or delete any unrelated Durable Object class. The
+change in this branch is prepared for owner review; it has **not** been
+deployed and must be reviewed before any deployment is attempted.
+
+Deleting a Durable Object class is destructive. When Cloudflare applies this
+migration, all Durable Object instances associated with `CacheMetadata` and
+their stored state are permanently deleted. Any data that still matters would
+need to be copied elsewhere first. The migration must only be deployed after
+confirming that no Worker code or other Worker binding still depends on the
+class.
+
 ## The error
 
 Cloudflare dashboard, account `Mailradarcharts@gmail.com`:
@@ -105,8 +149,10 @@ CACHE_BODIES present?    false
 ```
 
 The generated deployable config
-(`.cloudflare/output/v1/workers/default/worker.config.json`) contains no
-`durable_objects` block and no `migrations` block.
+(`.cloudflare/output/v1/workers/default/worker.config.json`) contains the
+`CacheMetadata` deletion tombstone and no live `CacheMetadata` Durable Object
+binding. The Workers Cache entrypoints and existing application bindings remain
+present.
 
 ## What this changes at runtime
 
@@ -123,19 +169,21 @@ The generated deployable config
   `kvDataAdapter()` (Workers KV — also no `rows_written` budget) rather than
   reintroducing the Response Store.
 
-## If the deploy reports a leftover Durable Object class
+## Workers Cache versus Durable Objects
 
-If `radarsite-staging` was previously deployed **with** the Response Store, the
-first deploy after this change may fail with an error that the `CacheMetadata`
-class is still exported. In that case add a one-time migration to the Worker
-config:
+Workers Cache is an edge response cache. It stores cacheable HTTP responses at
+Cloudflare's edge and is independent of the Durable Object namespace that the
+old Response Store used for cache metadata. Durable Objects are stateful
+application objects with their own namespaces and persistent storage. Switching
+to Workers Cache prevents new response-cache writes from going through
+`CacheMetadata`, but it cannot automatically erase a class that was provisioned
+by an earlier deployment.
 
-```ts
-migrations: [{ tag: "v2-remove-cache-metadata", deletedClasses: ["CacheMetadata"] }],
-```
-
-Do **not** add it pre-emptively: deleting a class that was never deployed is
-itself a deploy error. The deploy output will say which case applies.
+The deletion migration is therefore a control-plane cleanup step, not a new
+caching implementation. It should be reviewed together with the deployment
+diff and the Cloudflare account's bindings before it is run. This branch is a
+preparation and validation artifact only; it does not claim that production is
+resolved.
 
 ## Cost
 
