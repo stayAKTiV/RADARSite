@@ -19,7 +19,17 @@
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  /* The poster layer underneath is the hero's visual floor: the video stays
+     invisible until it is actually playing, so initialization and buffering
+     never flash black. The reveal is a short crossfade, not a hard cut. */
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
+
+.video[data-playback-state="playing"] {
+  opacity: 1;
+}
+
 .scrim {
   position: absolute;
   inset: 0;
@@ -152,6 +162,24 @@
   60% { filter: drop-shadow(0 0 10px rgba(168, 229, 31, .55)) brightness(1.1); }
   63% { filter: drop-shadow(0 0 5px rgba(168, 229, 31, .26)); }
 }
+.watchFull {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  color: #a8e51f;
+  font: 700 .75rem/1.4 var(--font-mono), monospace;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, #a8e51f 45%, transparent);
+}
+
+.watchFull:hover,
+.watchFull:focus-visible {
+  color: #c6ff45;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Do not leave a blank hero when motion is reduced. Keep the photographic
      fallback visible; the mobile background rule above remains effective. */

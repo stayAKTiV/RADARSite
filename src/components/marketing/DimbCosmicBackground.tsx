@@ -1,37 +1,17 @@
 "use client";
 
-import NeuralBrain from "./neural-brain/NeuralBrainCore";
 import styles from "./DimbCosmicBackground.module.css";
 
 /**
- * One page-level NeuralBrain renderer for the DuMb route.
+ * Decorative cosmic field for the DuMb route.
  *
- * It is intentionally fixed and non-interactive: the canvas remains visually
- * continuous while the podcast content scrolls over it, and the opener does
- * not need a second animation loop of its own.
+ * It carries NO NeuralBrain: the one authoritative, interactive brain renderer
+ * lives in the podcast opener's stage, in its original composition position.
+ * This layer is the expanded ambient backdrop that adapts around that stage -
+ * its radial glow is aligned to sit behind the brain's floor position - and it
+ * is strictly pointer-transparent so it can never block the brain's
+ * interaction surface.
  */
 export function DimbCosmicBackground() {
-  return (
-    <div className={`${styles.background} podcastUniverseBackground`} aria-hidden="true">
-      <NeuralBrain
-        brainScale={1.35}
-        nodeBrightness={0.9}
-        lineBrightness={0.46}
-        lineWidth={0.56}
-        meshOpacity={0.045}
-        edgeGlow={0.68}
-        connectionDensity={0.82}
-        dissolveAmount={0.48}
-        densifyAmount={0.28}
-        autoRotation
-        autoRotationSpeed={0.018}
-        pulseEnabled
-        pulseInterval={5.8}
-        pulseBrightness={0.72}
-        backgroundParticleCount={88}
-        backgroundColor="#050505"
-        particleColor="#D9DEE8"
-      />
-    </div>
-  );
+  return <div className={`${styles.background} podcastUniverseBackground`} aria-hidden="true" />;
 }
