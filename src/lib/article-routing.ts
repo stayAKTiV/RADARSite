@@ -20,6 +20,7 @@
  */
 import { databaseConfigured, databaseSql } from "@/lib/database";
 import { articlePath } from "@/lib/editorial-normalization";
+import { absoluteUrl, canonicalPath } from "@/lib/seo";
 import { deriveEditorialTaxonomy } from "@/lib/cms-taxonomy";
 import { articleCategories, categorySlug, pageCount } from "@/lib/article-taxonomy";
 import { EDITORIAL_ARCHIVE_PAGE_SIZE, recordsForEditorialType } from "@/lib/editorial-archives";
@@ -178,7 +179,7 @@ export function resolveArticleItinerary(record: CmsRecord): RoutingItinerary {
     slug,
     title: text(record.title || record.name, 300),
     canonicalPath: path,
-    canonicalUrl: text(record.canonicalUrl, 500) || `https://radarcharts.net${path}`,
+    canonicalUrl: absoluteUrl(canonicalPath(text(record.canonicalUrl, 500), path)),
     editorialType: taxonomy.editorialType,
     magazineSubtype: taxonomy.magazineSubtype,
     projectSection: taxonomy.projectSection,
@@ -382,7 +383,7 @@ async function deliverExternal(stop: RouteStop, itinerary: RoutingItinerary, fet
         magazineSubtype: itinerary.magazineSubtype,
         projectSection: itinerary.projectSection,
         categories: itinerary.categories,
-        socialCardUrl: `https://radarcharts.net/api/social-card/${encodeURIComponent(itinerary.slug)}`,
+        socialCardUrl: `https://remradar.com/api/social-card/${encodeURIComponent(itinerary.slug)}`,
         idempotencyKey: `${itinerary.articleKey}::${stop.channel}`,
       }),
       signal: AbortSignal.timeout(15_000),
@@ -516,7 +517,7 @@ async function reachable(fetcher: Fetcher, url: string): Promise<{ ok: boolean; 
  */
 export async function verifyArticleRouting(itinerary: RoutingItinerary, options: VerifyOptions = {}): Promise<VerificationReport> {
   const fetcher = options.fetcher || fetch;
-  const base = (options.baseUrl || "https://radarcharts.net").replace(/\/+$/, "");
+  const base = (options.baseUrl || "https://remradar.com").replace(/\/+$/, "");
   const checks: ChannelCheck[] = [];
 
   for (const stop of itinerary.stops) {
