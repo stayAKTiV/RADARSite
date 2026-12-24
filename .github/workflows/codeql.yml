@@ -13,7 +13,7 @@ name: "CodeQL Advanced"
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "chore/radarsite-stack-modernization-verified-2026-12" ]
   pull_request:
     branches: [ "main" ]
   schedule:
