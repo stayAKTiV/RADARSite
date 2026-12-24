@@ -24,12 +24,12 @@ export default async function ArticlesPage() {
         <p className="mt-8 max-w-2xl font-mono text-sm uppercase leading-relaxed tracking-wide text-muted-foreground">Choose the editorial lane first: Press for ordinary RADAR editorial coverage, or Spotlight for artist-led profiles. Motherland is an independent project association, and Magazine remains separate.</p>
       </section>
       <section className="grid border-b-2 border-ink md:grid-cols-2">
-        <Link href="/ontheradar/articles/press/page/1" className="group border-b-2 border-ink p-6 transition-colors hover:bg-flare md:border-b-0 md:border-r-2 md:p-10">
+        <Link href="/ontheradar/articles/press/page/1" className="group min-w-0 border-b-2 border-ink p-6 transition-colors hover:bg-flare md:border-b-0 md:border-r-2 md:p-10">
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">{press.length} entries / 01</span>
           <h2 className="mt-20 display text-5xl">Press<span className="text-flare group-hover:text-ink">.</span></h2>
           <p className="mt-4 max-w-sm font-mono text-xs uppercase text-muted-foreground group-hover:text-ink">Announcements, releases, news, and ordinary RADAR editorial updates.</p>
         </Link>
-        <Link href="/ontheradar/articles/spotlight/page/1" className="group p-6 transition-colors hover:bg-flare md:p-10">
+        <Link href="/ontheradar/articles/spotlight/page/1" className="group min-w-0 p-6 transition-colors hover:bg-flare md:p-10">
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">{spotlights.length} entries / 02</span>
           <h2 className="mt-20 display text-5xl">Spotlight<span className="text-flare group-hover:text-ink">.</span></h2>
           <p className="mt-4 max-w-sm font-mono text-xs uppercase text-muted-foreground group-hover:text-ink">Artist-led profiles, including Spotlights that are also associated with Motherland.</p>

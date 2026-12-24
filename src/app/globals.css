@@ -211,14 +211,12 @@ html[data-tv-mode="true"] [data-tv-focused="true"] {
     text-orientation: mixed;
     word-break: normal;
     overflow-wrap: break-word;
-    overflow-x: hidden;
   }
   html {
     @apply font-sans;
     writing-mode: horizontal-tb;
     text-orientation: mixed;
     overflow-wrap: break-word;
-    overflow-x: hidden;
     /* Cursor is a custom blend-difference block on capable pointers. */
   }
   :where(h1, h2, h3, h4, h5, h6, p, a, span, label, button, li) {

@@ -245,7 +245,7 @@ export function PlaylistFloater() {
           </button>
         ) : (
           <div className="relative h-12 w-12">
-            <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-ink/20 bg-paper px-2 py-1 font-sans text-[11px] font-normal leading-none text-ink opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            <span className="pointer-events-none absolute bottom-full right-0 left-auto mb-2 translate-x-0 whitespace-nowrap rounded-sm border border-ink/20 bg-paper px-2 py-1 font-sans text-[11px] font-normal leading-none text-ink opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
               {overrides.playlistLabel}
             </span>
             <button

@@ -145,7 +145,7 @@ export function SocialLogoCarousel({
     <div
       ref={containerRef}
       data-testid="social-logo-carousel"
-      className={`relative w-full overflow-hidden ${className ?? ""}`}
+      className={`relative w-full overflow-hidden [contain:paint] ${className ?? ""}`}
       style={{
         height: ITEM_SIZE * MAX_SCALE,
         maskImage:

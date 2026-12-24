@@ -16,7 +16,7 @@
  *   2. export SPOTIFY_CLIENT_ID=... SPOTIFY_CLIENT_SECRET=...
  *   3. node scripts/spotify-write-oauth.mjs
  *   4. Open the printed URL, approve, and copy the refresh token it prints.
- *   5. Store it as SPOTIFY_WRITE_REFRESH_TOKEN (wrangler secret / Vercel env).
+ *   5. Store it as SPOTIFY_WRITE_REFRESH_TOKEN with `wrangler secret put`.
  *
  * This is a local developer tool. Do not run it in CI.
  */

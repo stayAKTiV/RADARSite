@@ -84,6 +84,9 @@ function getThemeServerSnapshot(): Theme {
 function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("theme-light", theme === "light");
   document.documentElement.style.colorScheme = theme;
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = theme === "light" ? "#f7f7f2" : "#050505";
+  });
 }
 
 export function SiteHeader() {

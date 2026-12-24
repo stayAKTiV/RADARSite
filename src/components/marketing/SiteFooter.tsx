@@ -100,7 +100,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="on-dark relative isolate overflow-hidden bg-ink text-paper">
+    <footer className="on-dark relative isolate overflow-hidden [contain:paint] bg-ink text-paper">
       <LivingSky />
       <div className="overflow-hidden border-b-2 border-paper py-6">
         <Marquee durationSeconds={24}>

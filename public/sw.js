@@ -40,11 +40,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Allow the app to promote an installed-but-waiting worker only when it
+// explicitly requests an update.
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  // Only top-level navigations are considered, and only when they fail. Every
+  // Only top-level GET navigations are considered, and only when they fail.
+  // Every
   // successful request is served straight from the network, uncached.
-  if (request.mode !== "navigate") return;
+  if (request.mode !== "navigate" || request.method !== "GET") return;
   event.respondWith(
     fetch(request).catch(() =>
       caches
