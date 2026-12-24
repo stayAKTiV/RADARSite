@@ -38,7 +38,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.24.0
           cache: npm
 
       # Clean install from the lockfile. Fails loudly if package.json and
@@ -72,6 +72,13 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+
+      # Production-path compile gate. The deployment workflow uses Vinext on
+      # Cloudflare; keeping this in PR CI prevents Next-only green builds from
+      # masking Worker/RSC/Vite regressions.
+      - name: Build (Vinext / Cloudflare Workers)
+        run: npm run build:vinext
 
       - name: Build (database skipped)
         run: npm run build
