@@ -149,12 +149,12 @@ function stubFetch(responses: Record<string, { status: number; body?: string }>)
   resetRoutingLedgerForTests();
   const itinerary = resolveArticleItinerary(base());
   const allGood = stubFetch({
-    "/sitemap.xml": { status: 200, body: "<url><loc>https://radarcharts.net/ontheradar/articles/zumzy-brown-first-light</loc></url>" },
+    "/sitemap.xml": { status: 200, body: "<url><loc>https://remradar.com/ontheradar/articles/zumzy-brown-first-light</loc></url>" },
   });
   const good = await verifyArticleRouting(itinerary, { fetcher: allGood.fetcher });
   assert.equal(good.checks.find((check) => check.channel === "sitemap")?.ok, true, "sitemap presence is verified by content match");
 
-  const missingFromSitemap = stubFetch({ "/sitemap.xml": { status: 200, body: "<url><loc>https://radarcharts.net/</loc></url>" } });
+  const missingFromSitemap = stubFetch({ "/sitemap.xml": { status: 200, body: "<url><loc>https://remradar.com/</loc></url>" } });
   const bad = await verifyArticleRouting(itinerary, { fetcher: missingFromSitemap.fetcher });
   assert.equal(bad.checks.find((check) => check.channel === "sitemap")?.ok, false);
   assert.ok(bad.missing.includes("sitemap"));
