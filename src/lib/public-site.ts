@@ -4,8 +4,8 @@ import { defaultSiteOverrides, normalizeSiteOverrides } from "@/lib/site-overrid
 import { databaseConfigured } from "@/lib/database";
 import { readStudioSettings } from "@/lib/studio-server";
 
-const FALLBACK_PUBLIC_SITE_URL = "https://radarcharts.net";
-const PREVIEW_HOSTS = ["localhost", "127.0.0.1", "vercel.app", "workers.dev", "radarsite-two", "remradar.wordpress.com", "wordpress.com"];
+const FALLBACK_PUBLIC_SITE_URL = "https://remradar.com";
+const PREVIEW_HOSTS = ["localhost", "127.0.0.1", "vercel.app", "workers.dev", "radarsite-two", "remradar.wordpress.com", "wordpress.com", "radarcharts.net", "www.radarcharts.net"];
 export const PUBLIC_SITE_OVERRIDES_CACHE_TAG = "radarsite-public-site-overrides";
 
 export function publicSiteUrl() {
