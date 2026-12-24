@@ -52,7 +52,7 @@ assert.equal(finalHours.linkState, "presave");
 assert.equal(finalHours.platformLinks.length, 1);
 
 // --- rule 4: on release day the Spotify source decides --------------------------
-// The distributor has not flipped the link yet -> stay presave, never claim a stream.
+u// The distributor has not flipped the link yet -> stay presave, never claim a stream.
 const notYetFlipped = await resolveReleaseLinkState(release({ platformLinks: [{ name: "Spotify", tone: "spotify", href: UNFLIPPED_HREF, verification: "source", kind: "presave" }] }), new Date("2026-11-27T09:00:00Z"));
 assert.equal(notYetFlipped.linkState, "presave");
 assert.equal(notYetFlipped.platformLinks[0].kind, "presave");
@@ -62,6 +62,7 @@ assert.equal(notYetFlipped.platformLinks[0].href, UNFLIPPED_HREF);
 const empty = await resolveReleaseLinkState(release({ platformLinks: [] }), new Date("2026-11-27T09:00:00Z"));
 assert.equal(empty.linkState, "presave");
 assert.equal(empty.primaryHref, "");
+globalThis.fetch = originalFetch;
 
 // --- rule 2: the links attachment space carries only the distribution line ------
 const { readFileSync } = await import("node:fs");
