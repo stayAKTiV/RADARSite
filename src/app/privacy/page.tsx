@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = buildPageMetadata({ title: "Privacy Policy", description: "How RADARCharts by REM collects, uses, and protects information across radarcharts.net and its linked services.", path: "/privacy" });
+export const metadata = buildPageMetadata({ title: "Privacy Policy", description: "How RADARCharts by REM collects, uses, and protects information across remradar.com and its linked services.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <div className="mt-16 space-y-10 font-mono text-sm leading-relaxed">
             <section>
               <h2 className="display text-2xl">1. Who we are</h2>
-              <p className="mt-3">RADARCharts by REM (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;remRADAR&rdquo;) operates radarcharts.net, a platform for discovering Nigerian and African music, artists, releases, stories, and culture. This policy explains what information we collect through the site, why we collect it, how we use it, and the choices you have. It applies to the public site, editorial pages, and any linked services we operate. References to RADARMe or other third-party services are governed by those services&rsquo; own policies.</p>
+              <p className="mt-3">RADARCharts by REM (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;remRADAR&rdquo;) operates remradar.com, a platform for discovering Nigerian and African music, artists, releases, stories, and culture. This policy explains what information we collect through the site, why we collect it, how we use it, and the choices you have. It applies to the public site, editorial pages, and any linked services we operate. References to RADARMe or other third-party services are governed by those services&rsquo; own policies.</p>
             </section>
 
             <section>
