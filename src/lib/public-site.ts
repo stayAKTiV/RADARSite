@@ -1,10 +1,13 @@
 import { unstable_cache } from "next/cache";
+import { SITE_URL } from "@/lib/seo";
 import type { SiteOverrides } from "@/lib/site-overrides";
 import { defaultSiteOverrides, normalizeSiteOverrides } from "@/lib/site-overrides";
 import { databaseConfigured } from "@/lib/database";
 import { readStudioSettings } from "@/lib/studio-server";
 
-const FALLBACK_PUBLIC_SITE_URL = "https://remradar.com";
+const FALLBACK_PUBLIC_SITE_URL = SITE_URL;
+const CANONICAL_HOST = new URL(SITE_URL).hostname;
+const PUBLIC_SITE_HOSTS = new Set([CANONICAL_HOST, `www.${CANONICAL_HOST}`]);
 const PREVIEW_HOSTS = ["localhost", "127.0.0.1", "vercel.app", "workers.dev", "radarsite-two", "remradar.wordpress.com", "wordpress.com"];
 export const PUBLIC_SITE_OVERRIDES_CACHE_TAG = "radarsite-public-site-overrides";
 
@@ -12,7 +15,7 @@ export function publicSiteUrl() {
   const candidate = process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_PUBLIC_SITE_URL;
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== "https:" || !["remradar.com", "www.remradar.com"].includes(parsed.hostname.toLowerCase()) || PREVIEW_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return FALLBACK_PUBLIC_SITE_URL;
+    if (parsed.protocol !== "https:" || !PUBLIC_SITE_HOSTS.has(parsed.hostname.toLowerCase()) || PREVIEW_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return FALLBACK_PUBLIC_SITE_URL;
     return FALLBACK_PUBLIC_SITE_URL;
   } catch {
     return FALLBACK_PUBLIC_SITE_URL;
