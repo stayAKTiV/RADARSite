@@ -41,7 +41,7 @@ for (const route of routes) {
   for (const node of articleNodes) {
     for (const field of ["headline", "description", "url", "mainEntityOfPage", "publisher"]) if (!node[field]) issues.push(`Article missing ${field}`);
     if (hasUnsafeHost(JSON.stringify(node))) issues.push("unsafe host in Article JSON-LD");
-    if (node.url && !node.url.startsWith("https://radarcharts.net/")) issues.push(`non-production Article URL ${node.url}`);
+    if (node.url && !node.url.startsWith("https://remradar.com/")) issues.push(`non-production Article URL ${node.url}`);
     if (canonical && node.url !== canonical) issues.push(`Article URL ${node.url} does not match canonical ${canonical}`);
   }
   if (hasUnsafeHost(JSON.stringify(flat))) issues.push("unsafe host in JSON-LD");
