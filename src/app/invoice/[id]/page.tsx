@@ -27,7 +27,7 @@ export default async function InvoicePage({ params }: Props) {
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(Invoice)</p>
           <h1 className="display mt-4 text-4xl">Invoice not found.</h1>
           <p className="mt-4 font-mono text-sm text-muted-foreground">
-            Check the link in your email, or contact <a className="underline" href="mailto:music@radarcharts.net">music@radarcharts.net</a>.
+            Check the link in your email, or contact <a className="underline" href="mailto:music@remradar.com">music@remradar.com</a>.
           </p>
           <Link href="/rate-card" className="mt-8 inline-block font-mono text-xs font-bold uppercase tracking-widest underline">← Back to the rate card</Link>
         </div>
@@ -94,7 +94,7 @@ export default async function InvoicePage({ params }: Props) {
 
         <div className="mt-10 border-t-2 border-border pt-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
           <p>Reference: {invoice.txRef}</p>
-          <p className="mt-2">hello@radarcharts.net · radarcharts.net</p>
+          <p className="mt-2">hello@remradar.com · remradar.com</p>
         </div>
 
         <Link href="/rate-card" className="mt-10 inline-block font-mono text-xs font-bold uppercase tracking-widest underline">← Back to the rate card</Link>
