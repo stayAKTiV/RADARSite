@@ -21,8 +21,8 @@ assert.equal(releaseSitemapTitle({ artist: "Mamuzo", title: "Omolops" }), "Mamuz
 assert.equal(releaseSitemapTitle({ artist: "Erizstar, AdebowaleFire", title: "Look Up" }), "Erizstar, AdebowaleFire - Look Up");
 assert.equal(releaseSitemapExcerpt({ artist: "Mamuzo" }), "New Music from Mamuzo stayAKTiV #OnTheRADAR.");
 assert.equal(releaseSitemapExcerpt({ artist: "Erizstar, AdebowaleFire" }), "New Music from Erizstar, AdebowaleFire stayAKTiV #OnTheRADAR.");
-assert.equal(releaseSitemapUrl({ slug: "omolops" }), "https://radarcharts.net/omolops");
-assert.equal(releaseSitemapImage({ coverImage: "/releases/omolops-cover-1080.webp" }), "https://radarcharts.net/releases/omolops-cover-1080.webp");
+assert.equal(releaseSitemapUrl({ slug: "omolops" }), "https://remradar.com/omolops");
+assert.equal(releaseSitemapImage({ coverImage: "/releases/omolops-cover-1080.webp" }), "https://remradar.com/releases/omolops-cover-1080.webp");
 
 // --- the real entries -----------------------------------------------------
 const entries = await buildReleaseSitemapEntries();
@@ -34,13 +34,13 @@ const omolops = bySlug.get("omolops");
 assert.ok(omolops, "Omolops must have a sitemap entry");
 assert.equal(omolops.title, "Mamuzo - Omolops");
 assert.equal(omolops.excerpt, "New Music from Mamuzo stayAKTiV #OnTheRADAR.");
-assert.equal(omolops.image, "https://radarcharts.net/releases/omolops-cover-1080.webp");
+assert.equal(omolops.image, "https://remradar.com/releases/omolops-cover-1080.webp");
 
 const lookUp = bySlug.get("look-up");
 assert.ok(lookUp, "Look Up must have a sitemap entry");
 assert.equal(lookUp.title, "Erizstar, AdebowaleFire - Look Up");
 assert.equal(lookUp.excerpt, "New Music from Erizstar, AdebowaleFire stayAKTiV #OnTheRADAR.");
-assert.equal(lookUp.image, "https://radarcharts.net/releases/look-up-cover.webp");
+assert.equal(lookUp.image, "https://remradar.com/releases/look-up-cover.webp");
 
 // Every entry, not just the two known ones, must carry all three fields.
 for (const entry of entries) {
@@ -70,10 +70,10 @@ assert.equal((feed.match(/<item>/g) || []).length, entries.length, "one <item> p
 
 // --- XML escaping ---------------------------------------------------------
 const escaped = buildReleaseSitemapXml([{
-  url: "https://radarcharts.net/a-b",
+  url: "https://remradar.com/a-b",
   title: "A & B - C <D>",
   excerpt: "New Music from A & B stayAKTiV #OnTheRADAR.",
-  image: "https://radarcharts.net/x.webp",
+  image: "https://remradar.com/x.webp",
   releaseDate: "2026-11-27",
 }]);
 assert.match(escaped, /<image:title>A &amp; B - C &lt;D&gt;<\/image:title>/);
