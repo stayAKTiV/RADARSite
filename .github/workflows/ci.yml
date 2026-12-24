@@ -9,7 +9,7 @@ on:
 # Superseded runs on the same branch/PR are cancelled so a stale commit cannot
 # hold a runner or report a misleading result. The newest commit always wins.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
