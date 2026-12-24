@@ -50,7 +50,7 @@ jobs:
           node -e 'const a=require("/tmp/radar-npm-outdated.json"); console.log(JSON.stringify(Object.entries(a).map(([name,v])=>({name,current:v.current,wanted:v.wanted,latest:v.latest,type:v.type})),null,2))'
       - name: Commit reconciled lockfile
         run: |
-          if git diff --quiet -- package-lock.json; then
+          if git diff --quiet -- package.json package-lock.json; then
             echo "Lockfile already aligned."
             exit 0
           fi
