@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, chore/radarsite-stack-modernization-verified-2026-12]
 
 # Superseded runs on the same branch/PR are cancelled so a stale commit cannot
 # hold a runner or report a misleading result. The newest commit always wins.
@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   verify:
+    if: github.event_name != 'push' || github.ref_name == 'main'
     runs-on: ubuntu-latest
     # Hard ceiling: a hung install or build fails the job instead of burning
     # the runner for GitHub's 6-hour default.
@@ -138,3 +139,26 @@ jobs:
         env:
           RADAR_SKIP_DATABASE: "1"
           CI: "true"
+
+  codeql:
+    if: github.event_name == 'push' && github.ref_name == 'chore/radarsite-stack-modernization-verified-2026-12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL security scan
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript,actions
+          build-mode: none
+          queries: security-extended
+
+      - name: Upload CodeQL security analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/radarsite-modernization"
