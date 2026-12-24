@@ -1,5 +1,5 @@
 import { serializeJsonLd } from "@/lib/article-schema";
-import { websiteStructuredData } from "@/lib/seo";
+import { SITE_URL, websiteStructuredData } from "@/lib/seo";
 
 type StructuredDataProps = { data: Record<string, unknown> };
 
@@ -11,8 +11,8 @@ export const organizationStructuredData = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "RADARCharts by REM",
-  url: "https://radarcharts.net",
-  logo: { "@type": "ImageObject", url: "https://radarcharts.net/radar-logo.webp", width: 600, height: 60 },
+  url: SITE_URL,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/radar-logo.webp`, width: 600, height: 60 },
   sameAs: ["https://www.instagram.com/remradar/", "https://x.com/RADARCharts", "https://www.youtube.com/@remradar"],
 };
 export const websiteStructuredDataGraph = websiteStructuredData();
