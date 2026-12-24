@@ -39,7 +39,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24.22.3
+          node-version: 26.15.1
           cache: npm
 
       # Clean install from the lockfile. Fails loudly if package.json and
