@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -112,7 +112,25 @@ type EditorialTreeProps = {
  */
 export function EditorialTree({ posts }: EditorialTreeProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const christmasTickerRef = useRef<HTMLDivElement>(null);
   const entryRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const ticker = christmasTickerRef.current;
+    if (!ticker) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ticker.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        ticker.classList.add("is-visible");
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(ticker);
+    return () => observer.disconnect();
+  }, []);
 
   const visiblePosts = useMemo(() => posts.filter(Boolean), [posts]);
   const visibleKey = visiblePosts.map((p) => p.slug).join("|");
