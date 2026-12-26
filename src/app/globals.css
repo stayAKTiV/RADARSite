@@ -1760,5 +1760,5 @@ html[data-tv-mode="true"] [data-tv-focused="true"] {
   .christmas-frost-northern-glow,
   .christmas-frost-message,
   .christmas-frost-greeting { animation: none; }
-  .christmas-frost-snow i { animation: none; opacity: .32; }
+  .christmas-frost-snow i { animation: none; opacity: .32; top: 50%; transform: translateY(-50%); }
 }
