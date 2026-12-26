@@ -167,35 +167,37 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
 
   return (
     <section className="bg-paper">
-      {/* Section header with ticker */}
+      {/* RADAR North Pole — Christmas transmission ticker */}
       <div className="brut-border-b bg-paper text-ink" style={{ borderColor: "#a8e51f" }}>
-          <Link href="/omajiverse" aria-label="OMAJIVERSE — 10 December, Liquid Café Abuja. View the event page." className="christmas-frost-ticker block text-[#a8e51f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8e51f]">
+        <div
+          className="christmas-frost-ticker text-[#a8e51f]"
+          role="region"
+          aria-label="RADAR North Pole Christmas message: Mele Kalikimaka, good tidings to you on the radar"
+        >
           <span className="christmas-frost-atmosphere" aria-hidden="true">
             <span className="christmas-frost-halo" />
+            <span className="christmas-frost-northern-glow" />
             <span className="christmas-frost-snow">
-              {Array.from({ length: 22 }, (_, i) => (
+              {Array.from({ length: 28 }, (_, i) => (
                 <i
                   key={i}
                   style={{
                     left: `${((i * 37) % 97) + 1}%`,
-                    animationDelay: `-${(i * 13) % 18}s`,
-                    animationDuration: `${12 + ((i * 7) % 12)}s`,
+                    animationDelay: `-${(i * 13) % 22}s`,
+                    animationDuration: `${13 + ((i * 7) % 15)}s`,
                   }}
                 />
               ))}
             </span>
           </span>
-          <Marquee durationSeconds={30} reverse className="christmas-frost-track py-3">
-            <span className="mx-5 inline-flex shrink-0 items-center gap-4 whitespace-nowrap md:mx-8 md:gap-6">
-              <span className="inline-flex shrink-0 items-center px-2 py-1">
-                <Image src="/stayaktiv/tickers/omaji-verse-2.png" alt="" width={320} height={64} className="h-8 w-auto object-contain md:h-11" />
-              </span>
-              <span className="font-mono text-sm font-bold uppercase tracking-[0.14em] md:text-base md:tracking-[0.2em]">
-                10TH DECEMBER <span className="mx-2 text-[#a8e51f] md:mx-4" aria-hidden>|</span> LIQUID CAFÉ, ABUJA <span className="mx-2 text-[#a8e51f] md:mx-4" aria-hidden>|</span> 6PM PROMPT
-              </span>
+          <Marquee durationSeconds={34} reverse className="christmas-frost-track py-4 md:py-5">
+            <span className="christmas-frost-message mx-7 inline-flex shrink-0 flex-col items-center justify-center whitespace-nowrap px-3 text-center md:mx-12">
+              <span className="christmas-frost-kicker">RADAR NORTH POLE <span aria-hidden="true">✧</span> CHRISTMAS TRANSMISSION</span>
+              <span className="christmas-frost-greeting">MELE KALIKIMAKA</span>
+              <span className="christmas-frost-tidings">GOOD TIDINGS TO YOU ON THE RADAR</span>
             </span>
           </Marquee>
-        </Link>
+        </div>
       </div>
 
       {/* Mobile / reduced-motion: stacked list */}
