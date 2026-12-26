@@ -1641,7 +1641,7 @@ html[data-tv-mode="true"] [data-tv-focused="true"] {
   bottom:0; height:12px;
   background:linear-gradient(0deg,rgba(226,243,255,.42),rgba(168,229,31,.12) 52%,transparent);
 }
-.christmas-frost-stage { position:relative; min-height:142px; display:grid; place-items:center; padding:1.35rem 1rem 1.25rem; }
+.christmas-frost-ticker:not(.is-visible) .christmas-frost-halo,\n.christmas-frost-ticker:not(.is-visible) .christmas-frost-northern-glow,\n.christmas-frost-ticker:not(.is-visible) .christmas-frost-crystals,\n.christmas-frost-ticker:not(.is-visible) .christmas-frost-sweep,\n.christmas-frost-ticker:not(.is-visible) .christmas-frost-snow i,\n.christmas-frost-ticker:not(.is-visible) .christmas-frost-letter,\n.christmas-frost-ticker:not(.is-visible) .christmas-frost-tidings { animation-play-state: paused; }\n.christmas-frost-ticker.is-visible .christmas-frost-halo,\n.christmas-frost-ticker.is-visible .christmas-frost-northern-glow,\n.christmas-frost-ticker.is-visible .christmas-frost-crystals,\n.christmas-frost-ticker.is-visible .christmas-frost-sweep,\n.christmas-frost-ticker.is-visible .christmas-frost-snow i,\n.christmas-frost-ticker.is-visible .christmas-frost-letter,\n.christmas-frost-ticker.is-visible .christmas-frost-tidings { animation-play-state: running; }\n.christmas-frost-stage { position:relative; min-height:142px; display:grid; place-items:center; padding:1.35rem 1rem 1.25rem; }
 .christmas-frost-atmosphere,.christmas-frost-snow { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .christmas-frost-atmosphere { z-index:0; }
 .christmas-frost-halo {
