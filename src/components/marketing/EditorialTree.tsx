@@ -6,7 +6,6 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { Marquee } from "@/components/motion/Marquee";
 import { MediaFrame } from "@/components/MediaFrame";
 import { useCursor } from "@/components/motion/CursorProvider";
 import { cn } from "@/lib/utils";
@@ -190,13 +189,43 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
               ))}
             </span>
           </span>
-          <Marquee durationSeconds={34} reverse className="christmas-frost-track py-4 md:py-5">
-            <span className="christmas-frost-message mx-7 inline-flex shrink-0 flex-col items-center justify-center whitespace-nowrap px-3 text-center md:mx-12">
-              <span className="christmas-frost-kicker">RADAR NORTH POLE <span aria-hidden="true">✧</span> CHRISTMAS TRANSMISSION</span>
-              <span className="christmas-frost-greeting">MELE KALIKIMAKA</span>
-              <span className="christmas-frost-tidings">GOOD TIDINGS TO YOU ON THE RADAR</span>
+          <div className="christmas-frost-stage">
+            <span className="christmas-frost-atmosphere" aria-hidden="true">
+              <span className="christmas-frost-halo" />
+              <span className="christmas-frost-northern-glow" />
+              <span className="christmas-frost-snow">
+                {Array.from({ length: 34 }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      left: `${((i * 37) % 97) + 1}%`,
+                      animationDelay: `-${(i * 13) % 22}s`,
+                      animationDuration: `${13 + ((i * 7) % 15)}s`,
+                    }}
+                  />
+                ))}
+              </span>
+              <span className="christmas-frost-crystals" />
+              <span className="christmas-frost-sweep" />
             </span>
-          </Marquee>
+            <div className="christmas-frost-message">
+              <h2 className="christmas-frost-greeting" aria-label="Mele Kalikimaka">
+                <span className="sr-only">MELE KALIKIMAKA</span>
+                <span className="christmas-frost-letters" aria-hidden="true">
+                  {Array.from("MELE KALIKIMAKA").map((letter, i) => (
+                    <span
+                      key={i}
+                      className={letter === " " ? "christmas-frost-space" : "christmas-frost-letter"}
+                      style={{ animationDelay: `${0.65 + i * 0.075}s` }}
+                    >
+                      {letter === " " ? "\u00a0" : letter}
+                    </span>
+                  ))}
+                </span>
+              </h2>
+              <p className="christmas-frost-tidings">GOOD TIDINGS TO YOU ON THE RADAR</p>
+            </div>
+          </div>
         </div>
       </div>
 
