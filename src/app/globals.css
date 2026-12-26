@@ -1614,3 +1614,151 @@ html[data-tv-mode="true"] [data-tv-focused="true"] {
     transition: none;
   }
 }
+
+
+/* RADAR North Pole — isolated Christmas ticker atmosphere. */
+.christmas-frost-ticker {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 106px;
+  background:
+    radial-gradient(ellipse at 50% -85%, rgba(213, 235, 255, .22), transparent 64%),
+    radial-gradient(ellipse at 50% 130%, rgba(168, 229, 31, .075), transparent 54%),
+    linear-gradient(180deg, #0a0e13 0%, #030507 48%, #090e12 100%);
+  box-shadow: inset 0 1px 0 rgba(240, 249, 255, .78), inset 0 -1px 0 rgba(168, 229, 31, .88);
+}
+.christmas-frost-ticker::before,
+.christmas-frost-ticker::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.christmas-frost-ticker::before {
+  top: 0;
+  height: 12px;
+  background: linear-gradient(180deg, rgba(242, 250, 255, .58), rgba(205, 229, 245, .14) 46%, transparent);
+  filter: blur(1px);
+}
+.christmas-frost-ticker::after {
+  bottom: 0;
+  height: 9px;
+  background: linear-gradient(0deg, rgba(224, 242, 255, .38), rgba(168, 229, 31, .14) 48%, transparent);
+}
+.christmas-frost-atmosphere,
+.christmas-frost-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.christmas-frost-atmosphere { z-index: 0; }
+.christmas-frost-halo {
+  position: absolute;
+  inset: -90% -12%;
+  background:
+    radial-gradient(ellipse at 17% 52%, rgba(193, 224, 247, .14), transparent 34%),
+    radial-gradient(ellipse at 82% 45%, rgba(228, 244, 255, .12), transparent 32%);
+  animation: christmas-frost-glow 10s ease-in-out infinite alternate;
+}
+.christmas-frost-northern-glow {
+  position: absolute;
+  inset: -150% -35%;
+  opacity: .34;
+  background: conic-gradient(from 210deg at 50% 50%, transparent 0deg, rgba(168, 229, 31, .11) 34deg, rgba(213, 235, 255, .13) 62deg, transparent 105deg);
+  filter: blur(24px);
+  animation: christmas-northern-drift 18s ease-in-out infinite alternate;
+}
+.christmas-frost-snow i {
+  position: absolute;
+  top: -14px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(247, 251, 255, .94);
+  box-shadow: 0 0 6px 1px rgba(205, 232, 255, .62);
+  opacity: 0;
+  animation: christmas-frost-fall 17s linear infinite;
+  will-change: transform, opacity;
+}
+.christmas-frost-snow i:nth-child(3n) { width: 2px; height: 2px; animation-timing-function: ease-in; }
+.christmas-frost-snow i:nth-child(4n) { width: 5px; height: 5px; filter: blur(.45px); }
+.christmas-frost-snow i:nth-child(5n) { box-shadow: 0 0 9px 2px rgba(220, 241, 255, .72); }
+.christmas-frost-track { position: relative; z-index: 1; }
+.christmas-frost-message {
+  position: relative;
+  gap: .18rem;
+  animation: christmas-message-arrive 1.15s cubic-bezier(.2,.75,.25,1) both;
+}
+.christmas-frost-kicker {
+  color: rgba(225, 239, 250, .7);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .34em;
+  line-height: 1.4;
+  text-shadow: 0 0 12px rgba(220, 241, 255, .3);
+}
+.christmas-frost-kicker span {
+  padding-inline: .45rem;
+  color: #a8e51f;
+  text-shadow: 0 0 9px rgba(168, 229, 31, .7);
+}
+.christmas-frost-greeting {
+  position: relative;
+  color: #b8ed35;
+  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-size: clamp(1.5rem, 4vw, 2.65rem);
+  font-weight: 900;
+  letter-spacing: .105em;
+  line-height: 1.06;
+  text-shadow: 0 0 8px rgba(168, 229, 31, .35), 0 0 25px rgba(168, 229, 31, .16);
+  animation: christmas-greeting-shimmer 5.5s ease-in-out infinite;
+}
+.christmas-frost-tidings {
+  color: rgba(239, 247, 252, .9);
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(.56rem, 1.25vw, .78rem);
+  font-weight: 700;
+  letter-spacing: .19em;
+  line-height: 1.55;
+  text-shadow: 0 0 12px rgba(214, 235, 250, .22);
+}
+@keyframes christmas-frost-fall {
+  0% { transform: translate3d(0, -14px, 0) scale(.65); opacity: 0; }
+  12% { opacity: .8; }
+  58% { transform: translate3d(15px, 42px, 0) scale(1); opacity: .88; }
+  90% { opacity: .58; }
+  100% { transform: translate3d(-11px, 112px, 0) scale(.78); opacity: 0; }
+}
+@keyframes christmas-frost-glow {
+  from { transform: translate3d(-2%, 0, 0); opacity: .5; }
+  to { transform: translate3d(2%, 0, 0); opacity: 1; }
+}
+@keyframes christmas-northern-drift {
+  from { transform: translate3d(-3%, 2%, 0) rotate(-5deg); }
+  to { transform: translate3d(3%, -2%, 0) rotate(5deg); }
+}
+@keyframes christmas-message-arrive {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); filter: blur(5px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes christmas-greeting-shimmer {
+  0%, 100% { text-shadow: 0 0 8px rgba(168, 229, 31, .3), 0 0 20px rgba(168, 229, 31, .12); }
+  50% { text-shadow: 0 0 11px rgba(168, 229, 31, .58), 0 0 31px rgba(168, 229, 31, .25); }
+}
+@media (max-width: 640px) {
+  .christmas-frost-ticker { min-height: 98px; }
+  .christmas-frost-kicker { font-size: 7px; letter-spacing: .22em; }
+  .christmas-frost-greeting { letter-spacing: .07em; }
+  .christmas-frost-tidings { font-size: .53rem; letter-spacing: .1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-frost-halo,
+  .christmas-frost-northern-glow,
+  .christmas-frost-message,
+  .christmas-frost-greeting { animation: none; }
+  .christmas-frost-snow i { animation: none; opacity: .32; top: 50%; transform: translateY(-50%); }
+}
