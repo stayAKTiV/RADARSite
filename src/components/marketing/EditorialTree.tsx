@@ -169,8 +169,23 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
     <section className="bg-paper">
       {/* Section header with ticker */}
       <div className="brut-border-b bg-paper text-ink" style={{ borderColor: "#a8e51f" }}>
-          <Link href="/omajiverse" aria-label="OMAJIVERSE — 10 December, Liquid Café Abuja. View the event page." className="block text-[#a8e51f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8e51f]">
-          <Marquee durationSeconds={30} reverse className="py-3">
+          <Link href="/omajiverse" aria-label="OMAJIVERSE — 10 December, Liquid Café Abuja. View the event page." className="christmas-frost-ticker block text-[#a8e51f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8e51f]">
+          <span className="christmas-frost-atmosphere" aria-hidden="true">
+            <span className="christmas-frost-halo" />
+            <span className="christmas-frost-snow">
+              {Array.from({ length: 22 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: `${((i * 37) % 97) + 1}%`,
+                    animationDelay: `-${(i * 13) % 18}s`,
+                    animationDuration: `${12 + ((i * 7) % 12)}s`,
+                  }}
+                />
+              ))}
+            </span>
+          </span>
+          <Marquee durationSeconds={30} reverse className="christmas-frost-track py-3">
             <span className="mx-5 inline-flex shrink-0 items-center gap-4 whitespace-nowrap md:mx-8 md:gap-6">
               <span className="inline-flex shrink-0 items-center px-2 py-1">
                 <Image src="/stayaktiv/tickers/omaji-verse-2.png" alt="" width={320} height={64} className="h-8 w-auto object-contain md:h-11" />
