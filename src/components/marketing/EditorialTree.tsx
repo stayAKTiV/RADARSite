@@ -184,28 +184,12 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
   return (
     <section className="bg-paper">
       {/* RADAR North Pole — Christmas transmission ticker */}
-      <div className="brut-border-b bg-paper text-ink" style={{ borderColor: "#a8e51f" }}>
+      <div className="brut-border-b bg-paper text-ink" style={{ borderColor: "var(--motherland)" }}>
         <div
-          className="christmas-frost-ticker text-[#a8e51f]"
+          className="christmas-frost-ticker"
           role="region"
           aria-label="RADAR North Pole Christmas message: Mele Kalikimaka, good tidings to you on the radar"
         >
-          <span className="christmas-frost-atmosphere" aria-hidden="true">
-            <span className="christmas-frost-halo" />
-            <span className="christmas-frost-northern-glow" />
-            <span className="christmas-frost-snow">
-              {Array.from({ length: 28 }, (_, i) => (
-                <i
-                  key={i}
-                  style={{
-                    left: `${((i * 37) % 97) + 1}%`,
-                    animationDelay: `-${(i * 13) % 22}s`,
-                    animationDuration: `${13 + ((i * 7) % 15)}s`,
-                  }}
-                />
-              ))}
-            </span>
-          </span>
           <div className="christmas-frost-stage">
             <span className="christmas-frost-atmosphere" aria-hidden="true">
               <span className="christmas-frost-halo" />
