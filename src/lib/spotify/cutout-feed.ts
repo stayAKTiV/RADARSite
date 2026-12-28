@@ -25,7 +25,7 @@ export const CUTOUT_FEED_OBJECT_KEY = "content/radarsite-spotify-cutouts-v1.json
 export const CUTOUT_FEED_MAX_BYTES = 4 * 1024 * 1024;
 
 /** Canonical public origin. Must match SITE_URL in src/lib/seo.ts. */
-export const CUTOUT_FEED_ORIGIN_FALLBACK = "https://radarcharts.net";
+export const CUTOUT_FEED_ORIGIN_FALLBACK = "https://remradar.com";
 
 export type CutoutCard = {
   id: string;
@@ -169,74 +169,3 @@ export function buildCutoutFeed(content: ContentCollections, options: BuildCutou
     revision,
     counts: {
       publishedTracks: tracks.length,
-      tracksWithCutouts: tracks.filter((t) => !t.missingCutout).length,
-      tracksMissingCutouts: tracks.filter((t) => t.missingCutout).length,
-      totalCards: tracks.reduce((sum, t) => sum + t.cardCount, 0),
-    },
-    tracks,
-  };
-}
-
-/**
- * Published tracks that have no cutout cards yet. This is the editorial work
- * queue: "every published song has a cutout" is exactly `gaps.length === 0`.
- */
-export function cutoutFeedGaps(feed: CutoutFeed): { slug: string; title: string; artistName: string }[] {
-  return feed.tracks
-    .filter((track) => track.missingCutout)
-    .map((track) => ({ slug: track.slug, title: track.title, artistName: track.artistName }));
-}
-
-/** One row per card - for editorial review in a spreadsheet. */
-export function cutoutFeedToCsv(feed: CutoutFeed): string {
-  const header = ["spotify_track_id", "spotify_uri", "track_title", "artist", "release", "card_id", "at_seconds", "card_title", "card_body", "source_url", "cutout_url"];
-  const escape = (value: unknown) => {
-    const text = value === null || value === undefined ? "" : String(value);
-    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
-  const rows: string[] = [header.join(",")];
-  for (const track of feed.tracks) {
-    if (!track.cards.length) {
-      rows.push([track.spotifyTrackId || "", track.spotifyUri || "", track.title, track.artistName, track.releaseTitle || "", "", "", "", "", "", track.cutoutUrl].map(escape).join(","));
-      continue;
-    }
-    for (const card of track.cards) {
-      rows.push([
-        track.spotifyTrackId || "",
-        track.spotifyUri || "",
-        track.title,
-        track.artistName,
-        track.releaseTitle || "",
-        card.id,
-        String(card.atSeconds),
-        card.title,
-        card.body,
-        card.sourceUrl || "",
-        track.cutoutUrl,
-      ].map(escape).join(","));
-    }
-  }
-  return rows.join("\n") + "\n";
-}
-
-/** schema.org MusicRecording + `about` cards, for crawlers/aggregators. */
-export function cutoutFeedToJsonLd(feed: CutoutFeed) {
-  return {
-    "@context": "https://schema.org",
-    "@graph": feed.tracks.map((track) => ({
-      "@type": "MusicRecording",
-      "@id": `${track.cutoutUrl}#recording`,
-      name: track.title,
-      url: track.cutoutUrl,
-      byArtist: { "@type": "MusicGroup", name: track.artistName },
-      ...(track.releaseTitle ? { inAlbum: { "@type": "MusicAlbum", name: track.releaseTitle } } : {}),
-      ...(track.spotifyUrl ? { sameAs: [track.spotifyUrl, ...track.sourceUrls] } : { sameAs: track.sourceUrls }),
-      ...(track.description || track.background ? { description: track.description || track.background } : {}),
-      ...(track.cards.length ? { about: cutoutAboutJsonLd(track.cards, track.cutoutUrl) } : {}),
-    })),
-  };
-}
-
-export function cutoutFeedByteLength(feed: CutoutFeed) {
-  return Buffer.byteLength(JSON.stringify(feed), "utf8");
-}

@@ -8,12 +8,12 @@ export const metadata: Metadata = {
   title: "remRADAR — Official Media Signal",
   description:
     "The official remRADAR media page for RADARCharts by REM: releases, official videos, and the Royal Empire Management catalog.",
-  alternates: { canonical: "https://radarcharts.net/remradar" },
+  alternates: { canonical: "https://remradar.com/remradar" },
   openGraph: {
     title: "remRADAR — Official Media Signal",
     description:
       "Official releases, official videos, and the living catalog behind RADARCharts by REM.",
-    url: "https://radarcharts.net/remradar",
+    url: "https://remradar.com/remradar",
     type: "website",
     images: [{ url: "/media/remradar/carved-remradar-logo.png", alt: "Carved remRADAR star logo" }],
   },
