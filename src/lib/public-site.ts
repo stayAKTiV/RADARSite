@@ -12,7 +12,7 @@ export function publicSiteUrl() {
   const candidate = process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_PUBLIC_SITE_URL;
   try {
     const parsed = new URL(candidate);
-    if (parsed.protocol !== "https:" || PREVIEW_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return FALLBACK_PUBLIC_SITE_URL;
+    if (parsed.protocol !== "https:" || parsed.hostname === "radarcharts.net" || parsed.hostname === "www.radarcharts.net" || PREVIEW_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return FALLBACK_PUBLIC_SITE_URL;
     return parsed.origin;
   } catch {
     return FALLBACK_PUBLIC_SITE_URL;
