@@ -13,6 +13,9 @@ assert.equal(productionScripts.includes("'unsafe-eval'"), false);
 assert.equal(buildScriptSrcDirective("development").includes("'unsafe-eval'"), true);
 assert.equal(productionScripts.includes("https://va.vercel-scripts.com"), false);
 assert.equal(productionScripts.includes("https://www.googletagmanager.com"), true);
+assert.equal(productionScripts.includes("https://static.cloudflareinsights.com"), true);
+assert.equal(productionScripts.includes("https://tracker.metricool.com"), true);
+assert.equal(productionScripts.includes("https://www.youtube.com"), true);
 
 assert.equal(buildCspReportOnlyHeader({ environment: "production", enabled: true, reportUri: "https://csp.example.test/report" }), undefined);
 assert.equal(buildCspReportOnlyHeader({ environment: "staging", enabled: false, reportUri: "https://csp.example.test/report" }), undefined);
@@ -24,7 +27,7 @@ const stagingReportOnly = buildCspReportOnlyHeader({
   reportUri: "https://csp.example.test/report",
 });
 assert.ok(stagingReportOnly);
-assert.equal(stagingReportOnly.includes("script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tracker.metricool.com"), true);
+assert.equal(stagingReportOnly.includes("script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com https://tracker.metricool.com https://www.youtube.com"), true);
 assert.equal(stagingReportOnly.includes("img-src"), true);
 assert.equal(stagingReportOnly.includes("https://tracker.metricool.com"), true);
 assert.equal(stagingReportOnly.includes("report-uri https://csp.example.test/report"), true);

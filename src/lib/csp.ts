@@ -5,7 +5,15 @@ const GOOGLE_ANALYTICS_ORIGINS = [
   "https://region1.google-analytics.com",
 ];
 
-const SCRIPT_ORIGINS = [GOOGLE_TAG_MANAGER_ORIGIN];
+const CLOUDFLARE_INSIGHTS_ORIGIN = "https://static.cloudflareinsights.com";
+const YOUTUBE_IFRAME_API_ORIGIN = "https://www.youtube.com";
+
+const SCRIPT_ORIGINS = [
+  GOOGLE_TAG_MANAGER_ORIGIN,
+  CLOUDFLARE_INSIGHTS_ORIGIN,
+  METRICOOL_ORIGIN,
+  YOUTUBE_IFRAME_API_ORIGIN,
+];
 
 export function buildScriptSrcDirective(environment: string | undefined = process.env.NODE_ENV) {
   return [
@@ -46,7 +54,7 @@ export function buildCspReportOnlyHeader({
   const reportEndpoint = validHttpsReportUri(reportUri);
   if (environment !== "staging" || !enabled || !reportEndpoint) return undefined;
 
-  const scriptSrc = [buildScriptSrcDirective("staging"), METRICOOL_ORIGIN].join(" ");
+  const scriptSrc = buildScriptSrcDirective("staging");
   const imageSrc = [
     "'self'",
     "data:",
