@@ -67,6 +67,9 @@ jobs:
       - name: Studio bulk actions contract test
         run: npm run studio:bulk-actions-contract-test
 
+      - name: Article routing and Windsor social contract test
+        run: npm run article-routing:contract-test
+
       - name: Lint
         run: npm run lint
 
