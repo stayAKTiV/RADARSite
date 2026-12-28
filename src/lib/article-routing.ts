@@ -25,6 +25,7 @@ import { articleCategories, categorySlug, pageCount } from "@/lib/article-taxono
 import { EDITORIAL_ARCHIVE_PAGE_SIZE, recordsForEditorialType } from "@/lib/editorial-archives";
 import type { CmsRecord, ContentCollections } from "@/lib/content-server";
 import { dispatchWindsorSocial } from "@/lib/windsor-social";
+import { publicSiteUrl } from "@/lib/public-site";
 
 export const ROUTING_CHANNEL_IDS = [
   "site",
@@ -182,7 +183,7 @@ export function resolveArticleItinerary(record: CmsRecord): RoutingItinerary {
     slug,
     title: text(record.title || record.name, 300),
     canonicalPath: path,
-    canonicalUrl: text(record.canonicalUrl, 500) || `https://remradar.com${path}`,
+    canonicalUrl: text(record.canonicalUrl, 500) || `${publicSiteUrl()}${path}`,
     editorialType: taxonomy.editorialType,
     magazineSubtype: taxonomy.magazineSubtype,
     projectSection: taxonomy.projectSection,
@@ -366,7 +367,7 @@ async function deliverExternal(stop: RouteStop, itinerary: RoutingItinerary, rec
   if (dryRun) {
     return { channel: stop.channel, status: "deferred", target: stop.target, detail: "dry run: not dispatched" };
   }
-  const base = "https://remradar.com";
+  const base = publicSiteUrl();
   const slug = encodeURIComponent(itinerary.slug);
   const result = await dispatchWindsorSocial({
     channel: stop.channel as ExternalChannelId,
@@ -513,7 +514,7 @@ async function reachable(fetcher: Fetcher, url: string): Promise<{ ok: boolean; 
  */
 export async function verifyArticleRouting(itinerary: RoutingItinerary, options: VerifyOptions = {}): Promise<VerificationReport> {
   const fetcher = options.fetcher || fetch;
-  const base = (options.baseUrl || "https://remradar.com").replace(/\/+$/, "");
+  const base = (options.baseUrl || publicSiteUrl()).replace(/\/+$/, "");
   const checks: ChannelCheck[] = [];
 
   for (const stop of itinerary.stops) {
