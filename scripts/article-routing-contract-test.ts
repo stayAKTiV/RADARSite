@@ -114,7 +114,7 @@ function stubFetch(responses: Record<string, { status: number; body?: string }>)
 
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-// 4. Failure -> bounded backoff -> exhausted, never silently "delivered"
+// 4. Ambiguous provider response stays in flight to prevent duplicate posts
 // ---------------------------------------------------------------------------
 {
   resetRoutingLedgerForTests();
