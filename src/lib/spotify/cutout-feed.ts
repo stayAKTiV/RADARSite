@@ -25,7 +25,7 @@ export const CUTOUT_FEED_OBJECT_KEY = "content/radarsite-spotify-cutouts-v1.json
 export const CUTOUT_FEED_MAX_BYTES = 4 * 1024 * 1024;
 
 /** Canonical public origin. Must match SITE_URL in src/lib/seo.ts. */
-export const CUTOUT_FEED_ORIGIN_FALLBACK = "https://radarcharts.net";
+export const CUTOUT_FEED_ORIGIN_FALLBACK = "https://remradar.com";
 
 export type CutoutCard = {
   id: string;
