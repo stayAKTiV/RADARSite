@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { DimbCosmicBackground } from "@/components/marketing/DimbCosmicBackground";
 import { MarketingChrome } from "@/components/marketing/MarketingChrome";
 import { PlaylistFloater } from "@/components/marketing/PlaylistFloater";
+import { RadarMolecularBackground } from "@/components/marketing/RadarMolecularBackground";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 
 export function MarketingLayoutShell({ children }: { children: React.ReactNode }) {
@@ -12,9 +12,12 @@ export function MarketingLayoutShell({ children }: { children: React.ReactNode }
 
   return (
     <div className={isPodcastPage ? "podcastUniverse" : undefined}>
+      {/* One global molecular field for the whole site. It is mounted here,
+          outside the route-conditional tree, so client-side navigation never
+          tears down and recreates the canvas. */}
+      <RadarMolecularBackground />
       <MarketingChrome />
-      <main id="main-content" className="flex-1">
-        {isPodcastPage ? <DimbCosmicBackground /> : null}
+      <main id="main-content" className="relative z-[1] flex-1">
         {children}
       </main>
       <SiteFooter />
