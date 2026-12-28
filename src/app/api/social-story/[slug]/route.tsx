@@ -11,14 +11,31 @@ export const revalidate = 900;
 
 const CACHE_CONTROL = "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400";
 
+type WorkerAssetFetcher = { fetch(request: Request): Promise<Response> };
+
 async function imageDataUrl(source: string) {
   try {
     const url = new URL(getEffectiveImageUrl(source).effectiveUrl, publicSiteUrl());
     if (url.protocol !== "https:") return "";
-    const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
+    let response: Response | undefined;
+    if (url.origin === new URL(publicSiteUrl()).origin) {
+      try {
+        const workerModule: { env: unknown } = await import("cloudflare:workers");
+        const environment = workerModule.env as { ASSETS?: WorkerAssetFetcher };
+        if (environment.ASSETS) {
+          const assetResponse = await environment.ASSETS.fetch(new Request(url));
+          if (assetResponse.ok) response = assetResponse;
+        }
+      } catch {
+        // Local Node development and deployments without the ASSETS binding use fetch below.
+      }
+    }
+    if (!response) response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
     if (!response.ok) return "";
     const contentType = response.headers.get("content-type")?.split(";")[0] || "";
     if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) return "";
+    const declaredLength = Number(response.headers.get("content-length") || 0);
+    if (declaredLength > 8 * 1024 * 1024) return "";
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.byteLength > 8 * 1024 * 1024) return "";
     return `data:${contentType};base64,${bytes.toString("base64")}`;
