@@ -51,7 +51,6 @@ export function buildCspReportOnlyHeader({
     "'self'",
     "data:",
     "blob:",
-    "https://radarcharts.net",
     "https://drive.google.com",
     "https://lh3.googleusercontent.com",
     ...GOOGLE_ANALYTICS_ORIGINS,
