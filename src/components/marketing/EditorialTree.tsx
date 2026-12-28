@@ -1,12 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { Marquee } from "@/components/motion/Marquee";
 import { MediaFrame } from "@/components/MediaFrame";
 import { useCursor } from "@/components/motion/CursorProvider";
 import { cn } from "@/lib/utils";
@@ -114,7 +112,25 @@ type EditorialTreeProps = {
  */
 export function EditorialTree({ posts }: EditorialTreeProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const christmasTickerRef = useRef<HTMLDivElement>(null);
   const entryRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const ticker = christmasTickerRef.current;
+    if (!ticker) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ticker.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        ticker.classList.add("is-visible");
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(ticker);
+    return () => observer.disconnect();
+  }, []);
 
   const visiblePosts = useMemo(() => posts.filter(Boolean), [posts]);
   const visibleKey = visiblePosts.map((p) => p.slug).join("|");
@@ -167,20 +183,86 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
 
   return (
     <section className="bg-paper">
-      {/* Section header with ticker */}
+      {/* RADAR North Pole — compact, live-motion winter scene */}
       <div className="brut-border-b bg-paper text-ink" style={{ borderColor: "#a8e51f" }}>
-          <Link href="/omajiverse" aria-label="OMAJIVERSE — 10 December, Liquid Café Abuja. View the event page." className="block text-[#a8e51f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8e51f]">
-          <Marquee durationSeconds={30} reverse className="py-3">
-            <span className="mx-5 inline-flex shrink-0 items-center gap-4 whitespace-nowrap md:mx-8 md:gap-6">
-              <span className="inline-flex shrink-0 items-center px-2 py-1">
-                <Image src="/stayaktiv/tickers/omaji-verse-2.png" alt="" width={320} height={64} className="h-8 w-auto object-contain md:h-11" />
-              </span>
-              <span className="font-mono text-sm font-bold uppercase tracking-[0.14em] md:text-base md:tracking-[0.2em]">
-                10TH DECEMBER <span className="mx-2 text-[#a8e51f] md:mx-4" aria-hidden>|</span> LIQUID CAFÉ, ABUJA <span className="mx-2 text-[#a8e51f] md:mx-4" aria-hidden>|</span> 6PM PROMPT
-              </span>
-            </span>
-          </Marquee>
-        </Link>
+        <div
+          ref={christmasTickerRef}
+          className="christmas-frost-ticker"
+          role="img"
+          aria-label="Animated winter night at the North Pole, with an aurora, snow-covered village, forest and Santa's sleigh"
+        >
+          <div className="christmas-frost-scene" aria-hidden="true">
+            <div className="christmas-frost-aurora" />
+            <svg className="christmas-frost-landscape" viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="northPoleSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#07121d" />
+                  <stop offset="100%" stopColor="#172b3b" />
+                </linearGradient>
+                <linearGradient id="northPoleSnow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f4fbff" />
+                  <stop offset="100%" stopColor="#9bb8cb" />
+                </linearGradient>
+                <filter id="northPoleGlow"><feGaussianBlur stdDeviation="5" /></filter>
+              </defs>
+              <rect width="1200" height="180" fill="url(#northPoleSky)" />
+              <path className="northpole-aurora-ribbon" d="M-30 42 C180 -8 280 88 470 35 S790 0 970 38 S1130 58 1240 12" fill="none" stroke="#9be8d1" strokeWidth="23" opacity=".26" filter="url(#northPoleGlow)" />
+              <path className="northpole-aurora-ribbon northpole-aurora-ribbon--second" d="M-20 66 C180 18 300 112 500 62 S800 24 1000 68 S1140 80 1220 44" fill="none" stroke="#b5d9ff" strokeWidth="10" opacity=".34" filter="url(#northPoleGlow)" />
+              <g fill="#e8f6ff" opacity=".78">
+                {Array.from({ length: 34 }, (_, i) => <circle key={i} cx={(i * 173 + 29) % 1200} cy={(i * 47 + 13) % 75} r={i % 5 === 0 ? 1.7 : 1} />)}
+              </g>
+              <path d="M0 125 L110 58 205 119 330 45 460 124 585 62 720 126 845 48 980 121 1080 64 1200 126 V180 H0Z" fill="#24394a" />
+              <path d="M0 140 L145 86 270 140 420 75 560 142 715 91 860 145 1010 83 1200 142 V180 H0Z" fill="#dcecf5" opacity=".9" />
+              <path d="M0 151 Q190 122 370 151 T740 149 T1200 148 V180 H0Z" fill="url(#northPoleSnow)" />
+              <g className="northpole-forest" fill="#091722">
+                {Array.from({ length: 19 }, (_, i) => {
+                  const x = i * 67 + 12;
+                  const h = 28 + (i * 19) % 38;
+                  return <path key={i} d={`M${x} 156 l-13 ${-h * .42} h8 l-12 ${-h * .35} h10 l-8 ${-h * .23} h30 l-8 ${h * .23} h10 l-12 ${h * .35} h8 l-13 ${h * .42} z`} />;
+                })}
+              </g>
+              <g className="northpole-village">
+                <path d="M785 145 V111 L820 86 855 111 V145Z" fill="#182936" stroke="#d8e9f4" strokeWidth="2" />
+                <path d="M775 112 L820 78 865 112" fill="none" stroke="#f3fbff" strokeWidth="5" />
+                <rect x="808" y="119" width="13" height="26" fill="#e7b96d" />
+                <rect x="831" y="117" width="13" height="11" fill="#f6d99b" />
+                <path d="M900 149 V120 L930 98 960 120 V149Z" fill="#243c4d" stroke="#d8e9f4" strokeWidth="2" />
+                <path d="M892 121 L930 91 968 121" fill="none" stroke="#f3fbff" strokeWidth="5" />
+                <rect x="923" y="127" width="12" height="22" fill="#e7b96d" />
+              </g>
+              <g className="northpole-sleigh">
+                <path d="M0 0 q10 9 22 0 l-5 8 h-23 M6 -8 q-4 -8 -9 -3 q-4 4 0 8" fill="none" stroke="#f5fbff" strokeWidth="2.3" strokeLinecap="round" />
+                <path d="M-9 3 Q5 10 23 3 l-4 5 h-26" fill="none" stroke="#c8d8e5" strokeWidth="2" />
+                <circle cx="-3" cy="-5" r="2.2" fill="#d8efff" />
+              </g>
+            </svg>
+            <div className="christmas-frost-snow">
+              {Array.from({ length: 42 }, (_, i) => (
+                <i key={i} style={{
+                  left: `${((i * 37) % 97) + 1}%`,
+                  animationDelay: `-${(i * 13) % 22}s`,
+                  animationDuration: `${11 + ((i * 7) % 14)}s`,
+                }} />
+              ))}
+            </div>
+            <div className="christmas-frost-edge christmas-frost-edge--top" />
+            <div className="christmas-frost-edge christmas-frost-edge--bottom" />
+            <div className="christmas-frost-glitter">
+              {Array.from({ length: 26 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: `${((i * 41) % 98) + 1}%`,
+                    top: i % 2 === 0 ? "0" : "auto",
+                    bottom: i % 2 === 0 ? "auto" : "0",
+                    animationDelay: `-${(i * 7) % 9}s`,
+                    animationDuration: `${3.4 + ((i * 5) % 5)}s`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Mobile / reduced-motion: stacked list */}
