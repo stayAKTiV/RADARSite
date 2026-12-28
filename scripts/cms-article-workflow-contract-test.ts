@@ -59,7 +59,7 @@ assert.throws(() => normalizeArticleInput({ ...edited, editorialType: "Magazine"
 const pressSchema = buildArticleJsonLd({ ...added, editorialType: "Press", tags: ["Afrobeats"] });
 const spotlightSchema = buildArticleJsonLd({ ...added, editorialType: "Spotlight", projectSection: "Motherland" });
 const magazineSchema = buildArticleJsonLd({ ...added, editorialType: "Magazine", magazineSubtype: "Special Episode" });
-const canonicalSchema = buildArticleJsonLd({ ...added, canonicalUrl: "https://radarcharts.net/editorial/verified-canonical" });
+const canonicalSchema = buildArticleJsonLd({ ...added, canonicalUrl: "https://remradar.com/editorial/verified-canonical" });
 assert.equal(pressSchema["@type"], "Article");
 assert.equal(pressSchema.articleSection, "Press");
 assert.equal(spotlightSchema.articleSection, "Spotlight");
@@ -67,8 +67,8 @@ assert.deepEqual(spotlightSchema.about, { "@type": "Thing", name: "Motherland" }
 assert.equal(magazineSchema.articleSection, "Magazine");
 assert.equal(magazineSchema.genre, "Special Episode");
 assert.equal(pressSchema.keywords, "Afrobeats");
-assert.equal(canonicalSchema.url, "https://radarcharts.net/editorial/verified-canonical");
-assert.equal(canonicalSchema["@id"], "https://radarcharts.net/editorial/verified-canonical#article");
+assert.equal(canonicalSchema.url, "https://remradar.com/editorial/verified-canonical");
+assert.equal(canonicalSchema["@id"], "https://remradar.com/editorial/verified-canonical#article");
 assert.equal((canonicalSchema.mainEntityOfPage as { "@id": string })["@id"], canonicalSchema.url);
 assert.equal((pressSchema.author as { "@type": string })["@type"], "Organization");
 const newsletter = normalizeArticleInput({ id: "newsletter-policy", slug: "newsletter", title: "RADARCharts Newsletter – New Year", editorialType: "Spotlight", bodyHtml: "<p>Newsletter update.</p>" });
