@@ -1,0 +1,89 @@
+/* RADAR field + North Pole ticker styles.
+   Kept out of globals.css so the global field override and the compact
+   winter ticker live together and are imported once from the root layout. */
+
+@layer utilities {
+  /* The global RADAR molecular field sits behind the whole site. Section
+     fields let it show through instead of painting an opaque slab over it;
+     the field stays dark enough that type contrast is unchanged. */
+  .bg-paper {
+    background-color: color-mix(in srgb, var(--paper) 78%, transparent) !important;
+  }
+}
+
+/* RADAR North Pole — compact, live-motion winter scene. */
+.christmas-frost-ticker {
+  position:relative; isolation:isolate; overflow:hidden;
+  height:106px; min-height:106px; background:#050a10;
+  box-shadow:inset 0 1px 0 rgba(244,250,255,.9),inset 0 -1px 0 rgba(168,229,31,.72);
+}
+.christmas-frost-scene { position:absolute; inset:0; overflow:hidden; background:linear-gradient(180deg,#07121d,#172b3b 68%,#d8eaf5); }
+.christmas-frost-aurora {
+  position:absolute; z-index:1; inset:-85% -25% 15%;
+  background:conic-gradient(from 215deg at 50% 50%,transparent 0deg,rgba(112,220,185,.16) 35deg,rgba(194,229,255,.2) 68deg,transparent 118deg);
+  filter:blur(22px); animation:northpole-aurora-drift 16s ease-in-out infinite alternate;
+}
+.christmas-frost-landscape { position:absolute; z-index:2; inset:0; width:100%; height:100%; }
+.northpole-aurora-ribbon { transform-origin:center; animation:northpole-ribbon-wave 12s ease-in-out infinite alternate; }
+.northpole-aurora-ribbon--second { animation-duration:17s; animation-direction:alternate-reverse; }
+.northpole-forest { transform-origin:center bottom; animation:northpole-tree-sway 8s ease-in-out infinite alternate; }
+.northpole-sleigh { animation:northpole-sleigh-flight 18s linear infinite; transform:translate(0,45px); }
+.christmas-frost-snow { position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
+.christmas-frost-snow i {
+  position:absolute; top:-8px; width:3px; height:3px; border-radius:50%;
+  background:#f7fcff; box-shadow:0 0 7px 1px rgba(221,241,255,.8);
+  opacity:0; animation:northpole-snow-fall 12s linear infinite;
+}
+.christmas-frost-snow i:nth-child(3n) { width:2px;height:2px; }
+.christmas-frost-snow i:nth-child(5n) { width:5px;height:5px;filter:blur(.5px); }
+.christmas-frost-edge { position:absolute; z-index:4; inset-inline:0; height:9px; pointer-events:none; }
+.christmas-frost-edge--top { top:0;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(215,237,250,.2),transparent); }
+.christmas-frost-edge--bottom { bottom:0;background:linear-gradient(0deg,rgba(255,255,255,.58),rgba(215,237,250,.16),transparent); }
+.christmas-frost-ticker:not(.is-visible) .christmas-frost-aurora,
+.christmas-frost-ticker:not(.is-visible) .northpole-aurora-ribbon,
+.christmas-frost-ticker:not(.is-visible) .northpole-forest,
+.christmas-frost-ticker:not(.is-visible) .northpole-sleigh,
+.christmas-frost-ticker:not(.is-visible) .christmas-frost-snow i { animation-play-state:paused; }
+.christmas-frost-ticker.is-visible .christmas-frost-aurora,
+.christmas-frost-ticker.is-visible .northpole-aurora-ribbon,
+.christmas-frost-ticker.is-visible .northpole-forest,
+.christmas-frost-ticker.is-visible .northpole-sleigh,
+.christmas-frost-ticker.is-visible .christmas-frost-snow i { animation-play-state:running; }
+@keyframes northpole-aurora-drift { from { transform:translate3d(-3%,2%,0) rotate(-5deg);opacity:.45; } to { transform:translate3d(3%,-2%,0) rotate(5deg);opacity:.95; } }
+@keyframes northpole-ribbon-wave { from { transform:translate3d(-12px,-5px,0) skewY(-2deg); } to { transform:translate3d(16px,8px,0) skewY(2deg); } }
+@keyframes northpole-tree-sway { from { transform:rotate(-.4deg); } to { transform:rotate(.4deg); } }
+@keyframes northpole-sleigh-flight {
+  0% { transform:translate(-100px,44px) scale(.78); }
+  100% { transform:translate(1320px,14px) scale(.78); }
+}
+@keyframes northpole-snow-fall {
+  0% { transform:translate3d(0,-10px,0);opacity:0; }
+  12% { opacity:.9; }
+  58% { transform:translate3d(13px,65px,0);opacity:.88; }
+  100% { transform:translate3d(-9px,130px,0);opacity:0; }
+}
+@media (max-width:640px) {
+  .christmas-frost-ticker { height:98px;min-height:98px; }
+  .christmas-frost-landscape { width:125%;max-width:none;left:-12.5%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .christmas-frost-aurora,.northpole-aurora-ribbon,.northpole-forest,.northpole-sleigh,.christmas-frost-snow i { animation:none; }
+  .christmas-frost-snow i { opacity:.45;top:35%; }
+}
+
+/* Icy glitter along the North Pole ticker edges. */
+.christmas-frost-glitter { position:absolute; z-index:5; inset:0; pointer-events:none; }
+.christmas-frost-glitter i {
+  position:absolute; width:2px; height:2px; border-radius:50%;
+  background:#f2fbff; box-shadow:0 0 6px 1px rgba(214,240,255,.85);
+  opacity:0; animation:christmas-frost-glint 4s ease-in-out infinite;
+}
+.christmas-frost-glitter i:nth-child(3n) { width:3px; height:3px; }
+.christmas-frost-glitter i:nth-child(4n) { background:#d8f0ff; box-shadow:0 0 8px 2px rgba(190,228,255,.7); }
+@keyframes christmas-frost-glint {
+  0%, 100% { opacity:0; transform:scale(.6); }
+  45% { opacity:.95; transform:scale(1.15); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .christmas-frost-glitter i { animation:none; opacity:.4; }
+}
