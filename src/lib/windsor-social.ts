@@ -59,7 +59,7 @@ async function renderTikTokVideo(input: DispatchInput, fetcher: typeof fetch): P
     if (!/^https:\/\//i.test(videoUrl)) return { ok: false, detail: "TikTok renderer did not return a public HTTPS MP4 URL." };
     return videoUrl;
   } catch (error) {
-    return { ok: false, detail: error instanceof Error ? error.message.slice(0, 240) : "TikTok renderer unreachable.", uncertain: true };
+    return { ok: false, detail: "TikTok renderer failed before returning a definitive result.", uncertain: true };
   }
 }
 
@@ -101,12 +101,12 @@ export async function dispatchWindsorSocial(input: DispatchInput): Promise<Dispa
     });
     const body = await response.json().catch(() => ({})) as { result?: unknown; error?: string; message?: string };
     if (!response.ok || body.error) {
-      const detail = clean(body.error || body.message || `Windsor returned HTTP ${response.status}`, 300);
+      const detail = clean(body.error || body.message || `Windsor returned HTTP ${response.status}`, 300).replaceAll(apiKey, "[redacted]");
       return { ok: false, detail, uncertain: response.status >= 500 };
     }
     const receipt = clean(typeof body.result === "string" ? body.result : JSON.stringify(body.result || body), 700);
     return { ok: true, receipt: receipt || `${destination.connector}:${destination.action}:accepted` };
   } catch (error) {
-    return { ok: false, detail: error instanceof Error ? error.message.slice(0, 240) : "Windsor request failed.", uncertain: true };
+    return { ok: false, detail: "Windsor request failed before a definitive provider response; verify the destination before retrying.", uncertain: true };
   }
 }
