@@ -96,6 +96,11 @@ jobs:
 
       - name: Build (Vinext / Cloudflare Workers)
         run: npm run build:vinext
+        env:
+          # GA4 measurement ID is a public, build-time value (NEXT_PUBLIC_*).
+          # It must be present at build time or the gtag snippet is omitted
+          # from the Worker bundle. Stored as a repo variable, not a secret.
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
 
       - name: Deploy Worker (radarsite-staging / remradar.com)
         run: npm run deploy:vinext
