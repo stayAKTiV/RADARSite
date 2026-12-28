@@ -25,14 +25,16 @@ const base = (overrides: Partial<CmsRecord> = {}): CmsRecord => ({
 
 function stubFetch(responses: Record<string, { status: number; body?: string }>) {
   const calls: string[] = [];
-  const fetcher = (async (input: RequestInfo | URL) => {
+  const requests: Array<{ url: string; init?: RequestInit }> = [];
+  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     calls.push(url);
+    requests.push({ url, init });
     const key = Object.keys(responses).find((candidate) => url.includes(candidate));
     const matched = key ? responses[key] : { status: 200, body: "" };
     return new Response(matched.body ?? "", { status: matched.status });
   }) as unknown as typeof fetch;
-  return { fetcher, calls };
+  return { fetcher, calls, requests };
 }
 
 // ---------------------------------------------------------------------------
@@ -71,7 +73,7 @@ function stubFetch(responses: Record<string, { status: number; body?: string }>)
 
   const { fetcher } = stubFetch({});
   const report = await routeArticle(unplaced, { fetcher });
-  const external = report.outcomes.filter((outcome) => ["newsletter", "x", "instagram", "facebook", "linkedin", "whatsapp"].includes(outcome.channel));
+  const external = report.outcomes.filter((outcome) => ["instagram", "facebook-story", "facebook-page", "linkedin", "tiktok"].includes(outcome.channel));
   assert.ok(external.length > 0, "external networks are still modelled");
   assert.ok(external.every((outcome) => outcome.status === "skipped"), "nothing uncurated may be announced externally");
   assert.equal(report.outcomes.find((outcome) => outcome.channel === "site")?.status, "delivered");
@@ -82,66 +84,75 @@ function stubFetch(responses: Record<string, { status: number; body?: string }>)
 // ---------------------------------------------------------------------------
 {
   resetRoutingLedgerForTests();
-  process.env.ROUTING_X_WEBHOOK_URL = "https://hooks.example.test/x";
-  const { fetcher, calls } = stubFetch({ "hooks.example.test": { status: 202 } });
+  process.env.RADAR_SOCIAL_PUBLISHING_ENABLED = "true";
+  process.env.WINDSOR_API_KEY = "test-windsor-key";
+  const { fetcher, calls, requests } = stubFetch({ "connectors.windsor.ai": { status: 200, body: JSON.stringify({ result: "accepted" }) } });
 
   const first = await routeArticle(base(), { fetcher });
-  const xFirst = first.outcomes.find((outcome) => outcome.channel === "x");
-  assert.equal(xFirst?.status, "delivered", "a configured adapter must deliver");
-  const afterFirst = calls.filter((url) => url.includes("hooks.example.test")).length;
-  assert.equal(afterFirst, 1);
+  const instagramFirst = first.outcomes.find((outcome) => outcome.channel === "instagram");
+  assert.equal(instagramFirst?.status, "delivered", "a configured Windsor adapter must deliver");
+  const dispatchesAfterFirst = calls.filter((url) => url.includes("connectors.windsor.ai")).length;
+  assert.equal(dispatchesAfterFirst, 4, "Instagram, Facebook Story, Facebook Page and LinkedIn each receive one action");
+  const firstRequest = requests.find((request) => request.url.includes("connectors.windsor.ai/instagram/"));
+  assert.ok(firstRequest, "Instagram Story action is sent through Windsor");
+  const payload = JSON.parse(String(firstRequest?.init?.body || "{}")) as { account?: string; action?: string; params?: { image_url?: string } };
+  assert.equal(payload.account, "17841462781571197");
+  assert.equal(payload.action, "create_story");
+  assert.match(payload.params?.image_url || "", /\/api\/social-story\/zumzy-brown-first-light/);
 
   const second = await routeArticle(base(), { fetcher });
-  const xSecond = second.outcomes.find((outcome) => outcome.channel === "x");
-  assert.equal(xSecond?.status, "delivered");
-  assert.match(xSecond?.detail || "", /not repeated/, "a terminal delivery must not be repeated");
-  assert.equal(calls.filter((url) => url.includes("hooks.example.test")).length, afterFirst, "no second HTTP dispatch");
+  const instagramSecond = second.outcomes.find((outcome) => outcome.channel === "instagram");
+  assert.equal(instagramSecond?.status, "delivered");
+  assert.match(instagramSecond?.detail || "", /not repeated/, "a terminal delivery must not be repeated");
+  assert.equal(calls.filter((url) => url.includes("connectors.windsor.ai")).length, dispatchesAfterFirst, "no second HTTP dispatch");
 
-  // force=true is the explicit override for a deliberate re-announce.
   await routeArticle(base(), { fetcher, force: true });
-  assert.ok(calls.filter((url) => url.includes("hooks.example.test")).length > afterFirst, "force re-dispatches");
-  delete process.env.ROUTING_X_WEBHOOK_URL;
+  assert.ok(calls.filter((url) => url.includes("connectors.windsor.ai")).length > dispatchesAfterFirst, "force re-dispatches");
+  delete process.env.RADAR_SOCIAL_PUBLISHING_ENABLED;
+  delete process.env.WINDSOR_API_KEY;
 }
 
+// ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // 4. Failure -> bounded backoff -> exhausted, never silently "delivered"
 // ---------------------------------------------------------------------------
 {
   resetRoutingLedgerForTests();
-  process.env.ROUTING_NEWSLETTER_WEBHOOK_URL = "https://hooks.example.test/newsletter";
-  const { fetcher } = stubFetch({ "hooks.example.test": { status: 500 } });
+  process.env.RADAR_SOCIAL_PUBLISHING_ENABLED = "true";
+  process.env.WINDSOR_API_KEY = "test-windsor-key";
+  const { fetcher } = stubFetch({ "connectors.windsor.ai": { status: 500, body: "{}" } });
 
   const first = await routeArticle(base(), { fetcher });
-  const newsletter = first.outcomes.find((outcome) => outcome.channel === "newsletter");
-  assert.equal(newsletter?.status, "failed");
+  const instagram = first.outcomes.find((outcome) => outcome.channel === "instagram");
+  assert.equal(instagram?.status, "in_flight", "an ambiguous provider 5xx is held to prevent duplicate posts");
   assert.equal(first.complete, false);
-  assert.ok(first.blocked.includes("newsletter"));
+  assert.ok(first.blocked.includes("instagram"));
 
-  // Backoff must hold the stop instead of hammering the adapter.
   const second = await routeArticle(base(), { fetcher });
-  assert.match(second.outcomes.find((outcome) => outcome.channel === "newsletter")?.detail || "", /Backing off/);
-
+  assert.match(second.outcomes.find((outcome) => outcome.channel === "instagram")?.detail || "", /uncertain outcome/);
   assert.ok(retryDelayMs(1) < retryDelayMs(3), "backoff grows with attempts");
   assert.equal(retryDelayMs(50), 60 * 60_000, "backoff is capped at one hour");
-  delete process.env.ROUTING_NEWSLETTER_WEBHOOK_URL;
+  delete process.env.RADAR_SOCIAL_PUBLISHING_ENABLED;
+  delete process.env.WINDSOR_API_KEY;
 }
 
 // ---------------------------------------------------------------------------
-// 5. Missing credential is deferred with the exact variable name
+// ---------------------------------------------------------------------------
+// 5. Missing credentials or disabled publishing are deferred explicitly
 // ---------------------------------------------------------------------------
 {
   resetRoutingLedgerForTests();
-  for (const key of ["ROUTING_NEWSLETTER_WEBHOOK_URL", "ROUTING_X_WEBHOOK_URL", "ROUTING_INSTAGRAM_WEBHOOK_URL", "ROUTING_FACEBOOK_WEBHOOK_URL", "ROUTING_LINKEDIN_WEBHOOK_URL", "ROUTING_WHATSAPP_WEBHOOK_URL"]) delete process.env[key];
+  for (const key of ["RADAR_SOCIAL_PUBLISHING_ENABLED", "WINDSOR_API_KEY", "RADAR_TIKTOK_RENDERER_URL", "RADAR_TIKTOK_RENDERER_SECRET"]) delete process.env[key];
   const { fetcher } = stubFetch({});
   const report = await routeArticle(base(), { fetcher });
   const deferred = report.outcomes.filter((outcome) => outcome.status === "deferred");
-  assert.ok(deferred.length >= 6, "every unconfigured network is reported, not silently dropped");
-  assert.ok(deferred.every((outcome) => /ROUTING_[A-Z_]+_WEBHOOK_URL/.test(outcome.detail)), "each deferral names its variable");
+  assert.equal(deferred.length, 5, "all approved social destinations are represented");
+  assert.ok(deferred.every((outcome) => /RADAR_SOCIAL_PUBLISHING_ENABLED|WINDSOR_API_KEY/.test(outcome.detail)), "each deferral identifies the required configuration");
   assert.equal(report.complete, false);
-  // A stop that was never configured must never be counted as delivered.
   assert.equal(report.outcomes.filter((outcome) => outcome.status === "delivered").every((outcome) => ["site", "sitemap", "social-card", "archive-index"].includes(outcome.channel)), true);
 }
 
+// ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // 6. Verification checks the live surface, not the ledger's opinion of itself
 // ---------------------------------------------------------------------------
@@ -149,12 +160,12 @@ function stubFetch(responses: Record<string, { status: number; body?: string }>)
   resetRoutingLedgerForTests();
   const itinerary = resolveArticleItinerary(base());
   const allGood = stubFetch({
-    "/sitemap.xml": { status: 200, body: "<url><loc>https://radarcharts.net/ontheradar/articles/zumzy-brown-first-light</loc></url>" },
+    "/sitemap.xml": { status: 200, body: "<url><loc>https://remradar.com/ontheradar/articles/zumzy-brown-first-light</loc></url>" },
   });
   const good = await verifyArticleRouting(itinerary, { fetcher: allGood.fetcher });
   assert.equal(good.checks.find((check) => check.channel === "sitemap")?.ok, true, "sitemap presence is verified by content match");
 
-  const missingFromSitemap = stubFetch({ "/sitemap.xml": { status: 200, body: "<url><loc>https://radarcharts.net/</loc></url>" } });
+  const missingFromSitemap = stubFetch({ "/sitemap.xml": { status: 200, body: "<url><loc>https://remradar.com/</loc></url>" } });
   const bad = await verifyArticleRouting(itinerary, { fetcher: missingFromSitemap.fetcher });
   assert.equal(bad.checks.find((check) => check.channel === "sitemap")?.ok, false);
   assert.ok(bad.missing.includes("sitemap"));
@@ -189,14 +200,17 @@ function stubFetch(responses: Record<string, { status: number; body?: string }>)
 // ---------------------------------------------------------------------------
 {
   resetRoutingLedgerForTests();
-  process.env.ROUTING_X_WEBHOOK_URL = "https://hooks.example.test/x";
-  const { fetcher, calls } = stubFetch({ "hooks.example.test": { status: 202 } });
+  process.env.RADAR_SOCIAL_PUBLISHING_ENABLED = "true";
+  process.env.WINDSOR_API_KEY = "test-windsor-key";
+  const { fetcher, calls } = stubFetch({ "connectors.windsor.ai": { status: 200, body: JSON.stringify({ result: "accepted" }) } });
   const report = await routeArticle(base(), { fetcher, dryRun: true });
-  assert.equal(calls.filter((url) => url.includes("hooks.example.test")).length, 0, "dry run makes no outbound calls");
-  assert.equal(report.outcomes.find((outcome) => outcome.channel === "x")?.status, "deferred");
-  delete process.env.ROUTING_X_WEBHOOK_URL;
+  assert.equal(calls.filter((url) => url.includes("connectors.windsor.ai")).length, 0, "dry run makes no outbound calls");
+  assert.equal(report.outcomes.find((outcome) => outcome.channel === "instagram")?.status, "deferred");
+  delete process.env.RADAR_SOCIAL_PUBLISHING_ENABLED;
+  delete process.env.WINDSOR_API_KEY;
 }
 
+// ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // 9. Routing key identity is slug-based, so a re-publish resumes the same trip
 // ---------------------------------------------------------------------------
