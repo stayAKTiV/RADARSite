@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const source = article.imageUrl || article.featuredImage || article.socialImage || "";
   const image = await imageDataUrl(source);
   const site = publicSiteUrl();
-  const url = `${site}${article.canonicalPath || `/ontheradar/articles/${encodeURIComponent(slug)}`}`;
+  const url = `${site}${`/ontheradar/articles/${encodeURIComponent(slug)}`}`;
 
   return new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", overflow: "hidden", background: "#050505", color: "#f7f7f2", fontFamily: "Arial, Helvetica, sans-serif" }}>
