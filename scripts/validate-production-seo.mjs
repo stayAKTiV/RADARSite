@@ -1,4 +1,4 @@
-const expected = "https://radarcharts.net";
+const expected = "https://remradar.com";
 const production = process.env.PRODUCTION_DEPLOYMENT === "1" || process.env.DEPLOYMENT_ENV === "production";
 
 if (!production) {

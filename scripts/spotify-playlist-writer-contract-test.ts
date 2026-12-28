@@ -35,7 +35,7 @@ function feedWith(uris: string[]): CutoutFeed {
     schemaVersion: 1,
     generator: "radarcharts",
     generatedAt: "2026-12-09T00:00:00.000Z",
-    siteOrigin: "https://radarcharts.net",
+    siteOrigin: "https://remradar.com",
     revision: "test",
     counts: { publishedTracks: uris.length, tracksWithCutouts: uris.length, tracksMissingCutouts: 0, totalCards: uris.length },
     tracks: uris.map((uri, i) => ({
@@ -45,7 +45,7 @@ function feedWith(uris: string[]): CutoutFeed {
       slug: `track-${i}`,
       title: `Track ${i}`,
       artistName: "Artist",
-      cutoutUrl: `https://radarcharts.net/radarmusic/tracks/track-${i}`,
+      cutoutUrl: `https://remradar.com/radarmusic/tracks/track-${i}`,
       sourceUrls: [],
       relatedArticleSlugs: [],
       cards: [],
@@ -100,7 +100,7 @@ delete process.env.SPOTIFY_CLIENT_ID;
 delete process.env.SPOTIFY_CLIENT_SECRET;
 delete process.env.SPOTIFY_WRITE_REFRESH_TOKEN;
 
-const skipped = await syncCutoutPlaylist(feedWith(uris150), { feedUrl: "https://radarcharts.net/api/spotify/cutouts" });
+const skipped = await syncCutoutPlaylist(feedWith(uris150), { feedUrl: "https://remradar.com/api/spotify/cutouts" });
 assert.ok("skipped" in skipped, "no credentials must return { skipped }");
 assert.equal(fetchCalls, 0, "no credentials must make zero network calls");
 
@@ -128,7 +128,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch;
 
 const result = await syncCutoutPlaylist(feedWith(uris150), {
-  feedUrl: "https://radarcharts.net/api/spotify/cutouts",
+  feedUrl: "https://remradar.com/api/spotify/cutouts",
   existingPlaylistId: PLAYLIST_ID,
 });
 

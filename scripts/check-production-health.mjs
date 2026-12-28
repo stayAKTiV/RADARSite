@@ -1,5 +1,5 @@
 // Detection-only production probe. It never mutates hosting or application state.
-const baseUrl = (process.env.BASE_URL || "https://radarcharts.net").trim();
+const baseUrl = (process.env.BASE_URL || "https://remradar.com").trim();
 const target = new URL("/", baseUrl).toString();
 const timeoutMs = Math.max(1000, Number(process.env.HEALTHCHECK_TIMEOUT_MS || 15000));
 const attempts = Math.max(1, Number(process.env.HEALTHCHECK_ATTEMPTS || 3));

@@ -8,6 +8,6 @@ previews = {}
 crons = ["30 7 * * *", "30 19 * * *"]
 
 [vars]
-RADAR_PLAYLIST_SYNC_URL = "https://radarcharts.net/api/spotify/playlists/sync"
+RADAR_PLAYLIST_SYNC_URL = "https://remradar.com/api/spotify/playlists/sync"
 # Set the secret before deployment:
 # wrangler secret put RADAR_PLAYLIST_SYNC_TOKEN

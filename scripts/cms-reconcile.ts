@@ -2,7 +2,7 @@ import { contentReconciliation, importWordPressArchive, type SourceProvider } fr
 import { hasContentDatabase, readContent } from "../src/lib/content-server";
 
 const args = new Set(process.argv.slice(2));
-const sourceArg = process.argv.find((arg) => arg.startsWith("--source="))?.split("=")[1] || "radarcharts.net";
+const sourceArg = process.argv.find((arg) => arg.startsWith("--source="))?.split("=")[1] || "remradar.com";
 const sourceProvider: SourceProvider = sourceArg.includes("wordpress.com") ? "legacy" : "radarcharts";
 const apply = args.has("--apply");
 if (apply && !args.has("--confirm-production")) throw new Error("Production writes require both --apply and --confirm-production.");

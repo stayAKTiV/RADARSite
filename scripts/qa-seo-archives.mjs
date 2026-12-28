@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 
 const base = (process.env.QA_BASE_URL || "http://127.0.0.1:3202").replace(/\/$/, "");
-const productionHost = "https://radarcharts.net";
+const productionHost = "https://remradar.com";
 const ARTICLES_PER_PAGE = 10;
 const knownCollectionPaths = [
   "/ontheradar",

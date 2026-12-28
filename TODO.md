@@ -2,7 +2,7 @@
 
 ## Make the official site installable as a live web app
 
-- Keep `https://radarcharts.net` as the canonical live origin and load installed shortcuts from the same origin.
+- Keep `https://remradar.com` as the canonical live origin and load installed shortcuts from the same origin.
 - Make the manifest explicitly standalone with a stable app identity, safe orientation, icons, and useful launcher shortcuts.
 - Keep the service worker network-fresh so deployed site and editorial updates are visible instead of serving stale application caches.
 

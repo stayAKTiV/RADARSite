@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildPageMetadata } from "@/lib/seo";
+import { absoluteUrl, buildPageMetadata, SITE_URL } from "@/lib/seo";
 import { FounderLanyard } from "@/components/marketing/FounderLanyard";
 import { FounderPortfolioReveal } from "@/components/marketing/FounderPortfolioReveal";
 import { StructuredData } from "@/components/StructuredData";
@@ -53,13 +53,13 @@ export default function RemRadarPage() {
       <StructuredData data={{
         "@context": "https://schema.org",
         "@type": "Person",
-        "@id": "https://radarcharts.net/rem#cza-of-rem",
+        "@id": absoluteUrl("/rem#cza-of-rem"),
         name: "CZA OF REM",
         alternateName: "Tarzaa Gerald Caesar",
         jobTitle: "Founder",
         affiliation: { "@type": "Organization", name: "Adhoc web team for remRADAR" },
-        worksFor: { "@type": "Organization", name: "REM", url: "https://radarcharts.net" },
-        url: "https://radarcharts.net/rem",
+        worksFor: { "@type": "Organization", name: "REM", url: SITE_URL },
+        url: absoluteUrl("/rem"),
       }} />
       <header className="border-b-2 border-ink px-4 pb-12 pt-16 md:px-8 md:pb-16 md:pt-24">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">

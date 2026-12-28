@@ -142,7 +142,7 @@ function toPublishedRecord(page: NotionPage, dataSource: NotionDataSource, html:
   // normalizeArticleInput starts from a fresh Studio UUID by default; override it
   // for new Notion records so retries always resolve the same CMS identity.
   article.id = existing?.id || deterministicCmsId(draft.pageId);
-  if (!article.canonicalUrl) article.canonicalUrl = `https://radarcharts.net${articlePath(article)}`;
+  if (!article.canonicalUrl) article.canonicalUrl = `https://remradar.com${articlePath(article)}`;
   article.sourceProvider = "notion";
   article.sourceId = draft.pageId;
   article.sourceUrl = draft.notionUrl;

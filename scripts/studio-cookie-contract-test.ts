@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { getSessionCookieOptions, getSessionMaxAge } from "../src/lib/studio-server";
 
-const production = getSessionCookieOptions("radarcharts.net");
+const production = getSessionCookieOptions("remradar.com");
 assert.deepEqual(production, {
   httpOnly: true,
   sameSite: "lax",
@@ -20,7 +20,7 @@ const local = getSessionCookieOptions("localhost");
 assert.equal(local.sameSite, "lax");
 assert.equal(local.secure, false, "plain-HTTP local development must remain usable");
 
-const logout = getSessionCookieOptions("radarcharts.net", 0);
+const logout = getSessionCookieOptions("remradar.com", 0);
 assert.equal(logout.maxAge, 0, "logout should expire only the admin session cookie");
 assert.equal(logout.secure, true);
 assert.equal(logout.path, "/");

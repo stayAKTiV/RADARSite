@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 
-const baseURL = (process.env.BASE_URL || "https://radarcharts.net").replace(/\/$/, "");
+const baseURL = (process.env.BASE_URL || "https://remradar.com").replace(/\/$/, "");
 const snapshot = JSON.parse(await fs.readFile(new URL("../src/data/merged-content.json", import.meta.url), "utf8"));
 
 function categorySlug(value) {

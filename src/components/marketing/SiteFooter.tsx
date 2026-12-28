@@ -8,6 +8,7 @@ import { SiFacebook, SiInstagram, SiThreads, SiTiktok, SiX, SiYoutube } from "re
 import { Link2 } from "lucide-react";
 import { Marquee } from "@/components/motion/Marquee";
 import { LivingSky } from "./LivingSky";
+import { FooterSnowfall } from "./FooterSnowfall";
 import { SocialLogoCarousel } from "./SocialLogoCarousel";
 import { RADARME_URL } from "@/lib/ia-content";
 import { getSiteOverridesServerSnapshot, getSiteOverridesSnapshot, parseSiteOverrides, subscribeToSiteOverrides } from "@/lib/site-overrides";
@@ -22,8 +23,8 @@ const SOCIALS = [
   { href: "https://www.tiktok.com/@radarcharts", label: "TikTok", Icon: SiTiktok },
 ];
 
-const SUBMISSIONS_EMAIL = "submissions@radarcharts.net";
-const MUSIC_EMAIL = "music@radarcharts.net";
+const SUBMISSIONS_EMAIL = "submissions@remradar.com";
+const MUSIC_EMAIL = "music@remradar.com";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -102,6 +103,7 @@ export function SiteFooter() {
   return (
     <footer className="on-dark relative isolate overflow-hidden bg-ink text-paper">
       <LivingSky />
+      <FooterSnowfall />
       <div className="overflow-hidden border-b-2 border-paper py-6">
         <Marquee durationSeconds={24}>
           <span className="mx-8 display text-[clamp(2.5rem,7vw,6rem)] leading-none">remRADAR</span>

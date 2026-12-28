@@ -1,0 +1,48 @@
+/* Footer-only snowfall. Sits above the Living Sky (-1) and below footer
+   content, and never takes pointer input. */
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow i {
+  position: absolute;
+  top: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(247, 252, 255, 0.9);
+  box-shadow: 0 0 6px 1px rgba(214, 240, 255, 0.55);
+  opacity: 0;
+  animation: footer-snow-fall 16s linear infinite;
+  will-change: transform, opacity;
+}
+
+.snow i:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+
+.snow i:nth-child(5n) {
+  width: 5px;
+  height: 5px;
+  filter: blur(0.5px);
+}
+
+@keyframes footer-snow-fall {
+  0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+  12% { opacity: 0.75; }
+  60% { transform: translate3d(14px, 60vh, 0); opacity: 0.7; }
+  100% { transform: translate3d(-10px, 120vh, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow i {
+    animation: none;
+    opacity: 0.3;
+    top: 40%;
+  }
+}
