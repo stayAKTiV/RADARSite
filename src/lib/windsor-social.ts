@@ -58,7 +58,7 @@ async function renderTikTokVideo(input: DispatchInput, fetcher: typeof fetch): P
     const videoUrl = clean(payload.videoUrl || payload.video_url, 2083);
     if (!/^https:\/\//i.test(videoUrl)) return { ok: false, detail: "TikTok renderer did not return a public HTTPS MP4 URL." };
     return videoUrl;
-  } catch (error) {
+  } catch {
     return { ok: false, detail: "TikTok renderer failed before returning a definitive result.", uncertain: true };
   }
 }
