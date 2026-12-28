@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="display text-2xl">7. Your rights and choices</h2>
               <p className="mt-3">You have the right to ask us to access, correct, or delete your personal information, to object to or restrict certain processing, and to withdraw consent where processing is based on it. In Nigeria these rights are protected under the Nigeria Data Protection Act 2023; visitors from the EEA, UK, and other jurisdictions have equivalent rights under applicable law. You may also opt out of analytics by blocking analytics scripts via your browser or a privacy extension, and control cookies through your browser settings.</p>
-              <p className="mt-3">To exercise any right, contact us at <a href="mailto:privacy@remradar.com" className="underline decoration-flare">privacy@remradar.com</a>. We will respond within a reasonable period and may verify your identity before acting on your request.</p>
+              <p className="mt-3">To exercise any right, contact us at <a href="mailto:privacy@radarcharts.net" className="underline decoration-flare">privacy@remradar.com</a>. We will respond within a reasonable period and may verify your identity before acting on your request.</p>
             </section>
 
             <section>
