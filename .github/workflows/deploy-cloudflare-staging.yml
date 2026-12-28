@@ -98,7 +98,15 @@ jobs:
         run: npm run build:vinext
 
       - name: Deploy Worker (radarsite-staging / remradar.com)
-        run: npm run deploy:vinext
+        # `vinext-cloudflare deploy` shells out to `cf deploy --prebuilt` with no
+        # way to pass --force. The Worker is also updated through the Cloudflare
+        # script API (dashboard/API edits), so cf aborts on conflict:
+        #   "You are about to upload a Worker that was last updated via the
+        #    script API ... Aborting the upload operation because of conflicts."
+        # Call cf directly with --force so a CI deploy from main is authoritative.
+        run: |
+          node node_modules/cf/bin/cf deploy --prebuilt --mode production --force \
+            --message="$(git log -1 --format=%B)" --tag="$(git rev-parse --short HEAD)"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
