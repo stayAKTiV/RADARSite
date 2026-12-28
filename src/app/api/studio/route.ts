@@ -11,6 +11,7 @@ import { temporaryNotionImageBlocker } from "@/lib/notion-image-hygiene";
 import { temporaryImageUrlBlocker } from "@/lib/article-image-slots";
 import { getClientAddress, isSameOriginMutation, rateLimit } from "@/lib/request-security";
 import { PUBLIC_SITE_OVERRIDES_CACHE_TAG } from "@/lib/public-site";
+import { routeArticle } from "@/lib/article-routing";
 
 export const dynamic = "force-dynamic";
 const failedLogins = new Map<string, { count: number; resetAt: number }>();
@@ -178,7 +179,16 @@ export async function PUT(request: NextRequest) {
       }
       const next = normalizeContent({ ...current, articles: existing ? current.articles.map((item) => item === existing ? article : item) : [...current.articles, article] }); const written = await writeContentIfUnchanged(snapshot.revision, next);
       if (!written) return json({ error: "The CMS changed while this article was being saved. Reload the latest version and retry.", code: "concurrent_cms_update" }, { status: 409 });
-      revalidateTag(contentCacheTag(), { expire: 0 }); return json({ saved: true, article: articleForEditor(article), summary: summary(article) });
+      revalidateTag(contentCacheTag(), { expire: 0 });
+      let routing: unknown = null;
+      if (article.status === "published" && existing?.status !== "published") {
+        try {
+          routing = await routeArticle(article);
+        } catch (error) {
+          routing = { error: error instanceof Error ? error.message.slice(0, 240) : "Social routing could not start." };
+        }
+      }
+      return json({ saved: true, article: articleForEditor(article), summary: summary(article), routing });
     }
     if (Object.prototype.hasOwnProperty.call(body, "content")) { const content = await writeContent(body.content); revalidateTag(contentCacheTag(), { expire: 0 }); return json({ saved: true, content }); }
     const settings = await writeStudioSettings(body.settings);
