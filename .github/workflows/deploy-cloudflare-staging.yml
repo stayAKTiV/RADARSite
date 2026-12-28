@@ -97,7 +97,7 @@ jobs:
       - name: Build (Vinext / Cloudflare Workers)
         run: npm run build:vinext
 
-      - name: Deploy Worker (radarsite-staging / radarcharts.net)
+      - name: Deploy Worker (radarsite-staging / remradar.com)
         run: npm run deploy:vinext
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

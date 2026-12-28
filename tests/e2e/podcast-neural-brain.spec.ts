@@ -8,7 +8,6 @@ async function assertPodcastBrain(page: import("@playwright/test").Page) {
 
   const response = await page.goto("/radarmusic/podcast");
   expect(response?.status()).toBe(200);
-  await expect(page.locator(".podcastUniverseBackground")).toBeAttached();
   await expect(page.getByRole("heading", { name: "DuMb — the RADARMusic podcast" })).toBeAttached();
 
   const host = page.locator('[data-radar-neural-renderer="threejs"]');
@@ -56,7 +55,7 @@ test.describe("RADARMusic podcast neural brain — desktop", () => {
 
 test.describe("RADARMusic podcast neural brain — mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  test("keeps the 3D brain inside the responsive podcast background", async ({ page }) => {
+  test("keeps the 3D brain inside the responsive podcast hero", async ({ page }) => {
     await assertPodcastBrain(page);
   });
 });
