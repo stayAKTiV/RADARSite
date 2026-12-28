@@ -24,6 +24,7 @@ import { deriveEditorialTaxonomy } from "@/lib/cms-taxonomy";
 import { articleCategories, categorySlug, pageCount } from "@/lib/article-taxonomy";
 import { EDITORIAL_ARCHIVE_PAGE_SIZE, recordsForEditorialType } from "@/lib/editorial-archives";
 import type { CmsRecord, ContentCollections } from "@/lib/content-server";
+import { dispatchWindsorSocial } from "@/lib/windsor-social";
 
 export const ROUTING_CHANNEL_IDS = [
   "site",
@@ -40,12 +41,11 @@ export type CoreChannelId = (typeof ROUTING_CHANNEL_IDS)[number];
  * absent the stop is `deferred`, never `delivered`.
  */
 export const EXTERNAL_CHANNELS = [
-  { id: "newsletter", label: "Newsletter", envKey: "ROUTING_NEWSLETTER_WEBHOOK_URL", secretKey: "ROUTING_NEWSLETTER_WEBHOOK_SECRET" },
-  { id: "x", label: "X / Twitter", envKey: "ROUTING_X_WEBHOOK_URL", secretKey: "ROUTING_X_WEBHOOK_SECRET" },
-  { id: "instagram", label: "Instagram", envKey: "ROUTING_INSTAGRAM_WEBHOOK_URL", secretKey: "ROUTING_INSTAGRAM_WEBHOOK_SECRET" },
-  { id: "facebook", label: "Facebook", envKey: "ROUTING_FACEBOOK_WEBHOOK_URL", secretKey: "ROUTING_FACEBOOK_WEBHOOK_SECRET" },
-  { id: "linkedin", label: "LinkedIn", envKey: "ROUTING_LINKEDIN_WEBHOOK_URL", secretKey: "ROUTING_LINKEDIN_WEBHOOK_SECRET" },
-  { id: "whatsapp", label: "WhatsApp Broadcast", envKey: "ROUTING_WHATSAPP_WEBHOOK_URL", secretKey: "ROUTING_WHATSAPP_WEBHOOK_SECRET" },
+  { id: "instagram", label: "Instagram Story", target: "instagram:create_story" },
+  { id: "facebook-story", label: "Facebook Story", target: "facebook_organic:create_photo_story" },
+  { id: "facebook-page", label: "Facebook Page post", target: "facebook_organic:create_photo_post" },
+  { id: "linkedin", label: "LinkedIn Page post", target: "linkedin_organic:create_image_post" },
+  { id: "tiktok", label: "TikTok video", target: "tiktok_organic:create_video_post" },
 ] as const;
 
 export type ExternalChannelId = (typeof EXTERNAL_CHANNELS)[number]["id"];
@@ -159,17 +159,21 @@ export function resolveArticleItinerary(record: CmsRecord): RoutingItinerary {
   }
 
   for (const external of EXTERNAL_CHANNELS) {
-    const endpoint = text(process.env[external.envKey as keyof typeof process.env] as unknown as string, 2000);
+    const missing: string[] = [];
+    if (process.env.RADAR_SOCIAL_PUBLISHING_ENABLED !== "true") missing.push("RADAR_SOCIAL_PUBLISHING_ENABLED=true");
+    if (!text(process.env.WINDSOR_API_KEY, 4000)) missing.push("WINDSOR_API_KEY (Worker secret)");
+    if (external.id === "tiktok" && (!text(process.env.RADAR_TIKTOK_RENDERER_URL, 2000) || !text(process.env.RADAR_TIKTOK_RENDERER_SECRET, 4000))) {
+      missing.push("RADAR_TIKTOK_RENDERER_URL and RADAR_TIKTOK_RENDERER_SECRET");
+    }
     stops.push({
       channel: external.id,
       label: external.label,
-      // Keep exterior stops after every owned surface: an article should be
-      // complete on our own site before it is announced anywhere else.
+      // Owned surfaces are completed before any external announcement.
       order: 10 + stops.length,
       automatic: false,
-      ...(endpoint ? {} : { requiresConfig: external.envKey }),
-      target: endpoint || "unconfigured",
-      rationale: `${external.label} needs ${external.envKey} before a delivery can be recorded.`,
+      ...(missing.length ? { requiresConfig: missing.join("; ") } : {}),
+      target: external.target,
+      rationale: missing.length ? `Waiting for ${missing.join("; ")}.` : `Publish through the connected Windsor.ai ${external.label} account.`,
     });
   }
 
@@ -178,7 +182,7 @@ export function resolveArticleItinerary(record: CmsRecord): RoutingItinerary {
     slug,
     title: text(record.title || record.name, 300),
     canonicalPath: path,
-    canonicalUrl: text(record.canonicalUrl, 500) || `https://radarcharts.net${path}`,
+    canonicalUrl: text(record.canonicalUrl, 500) || `https://remradar.com${path}`,
     editorialType: taxonomy.editorialType,
     magazineSubtype: taxonomy.magazineSubtype,
     projectSection: taxonomy.projectSection,
@@ -355,43 +359,27 @@ export type RouteReport = {
 
 type Fetcher = typeof fetch;
 
-async function deliverExternal(stop: RouteStop, itinerary: RoutingItinerary, fetcher: Fetcher, dryRun: boolean): Promise<ChannelOutcome> {
+async function deliverExternal(stop: RouteStop, itinerary: RoutingItinerary, record: CmsRecord, fetcher: Fetcher, dryRun: boolean): Promise<ChannelOutcome> {
   if (stop.requiresConfig) {
-    return { channel: stop.channel, status: "deferred", target: stop.target, detail: `Waiting on ${stop.requiresConfig}` };
+    return { channel: stop.channel, status: "deferred", target: stop.target, detail: stop.requiresConfig };
   }
   if (dryRun) {
     return { channel: stop.channel, status: "deferred", target: stop.target, detail: "dry run: not dispatched" };
   }
-  const secret = (() => {
-    const definition = EXTERNAL_CHANNELS.find((item) => item.id === stop.channel);
-    return definition ? text(process.env[definition.secretKey as keyof typeof process.env] as unknown as string, 4000) : "";
-  })();
-  try {
-    const response = await fetcher(stop.target, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...(secret ? { authorization: `Bearer ${secret}` } : {}),
-      },
-      body: JSON.stringify({
-        slug: itinerary.slug,
-        title: itinerary.title,
-        url: itinerary.canonicalUrl,
-        excerpt: "",
-        editorialType: itinerary.editorialType,
-        magazineSubtype: itinerary.magazineSubtype,
-        projectSection: itinerary.projectSection,
-        categories: itinerary.categories,
-        socialCardUrl: `https://radarcharts.net/api/social-card/${encodeURIComponent(itinerary.slug)}`,
-        idempotencyKey: `${itinerary.articleKey}::${stop.channel}`,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response.ok) return { channel: stop.channel, status: "failed", target: stop.target, detail: `Adapter responded HTTP ${response.status}` };
-    return { channel: stop.channel, status: "delivered", target: stop.target, detail: `Adapter accepted the article (HTTP ${response.status})` };
-  } catch (error) {
-    return { channel: stop.channel, status: "failed", target: stop.target, detail: error instanceof Error ? error.message.slice(0, 300) : "adapter unreachable" };
+  const base = "https://remradar.com";
+  const slug = encodeURIComponent(itinerary.slug);
+  const result = await dispatchWindsorSocial({
+    channel: stop.channel as ExternalChannelId,
+    article: record,
+    canonicalUrl: itinerary.canonicalUrl,
+    socialCardUrl: `${base}/api/social-card/${slug}`,
+    storyImageUrl: `${base}/api/social-story/${slug}`,
+    fetcher,
+  });
+  if (result.ok) {
+    return { channel: stop.channel, status: "delivered", target: stop.target, detail: `Windsor accepted the ${stop.label} publication: ${result.receipt}` };
   }
+  return { channel: stop.channel, status: result.uncertain ? "in_flight" : "failed", target: stop.target, detail: result.detail };
 }
 
 export type RouteOptions = {
@@ -435,7 +423,16 @@ export async function routeArticle(record: CmsRecord, options: RouteOptions = {}
 
     let outcome: ChannelOutcome;
     if (isExternal) {
-      outcome = await deliverExternal(stop, itinerary, fetcher, options.dryRun === true);
+      if (existing?.status === "in_flight" && !options.force) {
+        outcomes.push({ channel: stop.channel, status: "in_flight", target: stop.target, detail: "A previous Windsor request has an uncertain outcome. Check the destination before forcing a retry to avoid duplicate publication." });
+        blocked.push(stop.channel);
+        continue;
+      }
+      if (!options.dryRun) {
+        await writeLedgerEntry({ articleKey: itinerary.articleKey, channel: stop.channel, status: "in_flight", target: stop.target, attempts: existing?.attempts || 0 });
+        await recordRouteEvent({ articleKey: itinerary.articleKey, channel: stop.channel, status: "in_flight", detail: "Windsor dispatch started." });
+      }
+      outcome = await deliverExternal(stop, itinerary, record, fetcher, options.dryRun === true);
     } else if (stop.requiresConfig) {
       outcome = { channel: stop.channel, status: "deferred", target: stop.target, detail: `Waiting on ${stop.requiresConfig}` };
     } else {
@@ -516,7 +513,7 @@ async function reachable(fetcher: Fetcher, url: string): Promise<{ ok: boolean; 
  */
 export async function verifyArticleRouting(itinerary: RoutingItinerary, options: VerifyOptions = {}): Promise<VerificationReport> {
   const fetcher = options.fetcher || fetch;
-  const base = (options.baseUrl || "https://radarcharts.net").replace(/\/+$/, "");
+  const base = (options.baseUrl || "https://remradar.com").replace(/\/+$/, "");
   const checks: ChannelCheck[] = [];
 
   for (const stop of itinerary.stops) {
