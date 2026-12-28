@@ -32,7 +32,7 @@ export function DimbBrainOpener() {
           <div className={styles.brain}>
             <NeuralBrain3D
               className="podcast-neural-brain"
-              transparent
+              backgroundColor="#050505"
               brainScale={1.35}
               nodeBrightness={0.9}
               lineBrightness={0.46}

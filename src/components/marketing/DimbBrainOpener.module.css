@@ -107,6 +107,11 @@
   height: 100%;
   outline: none;
   touch-action: pan-y;
+  /* The renderer clears to opaque black. Fading the canvas edge to
+     transparent removes the visible square so the brain sits on the global
+     molecular field instead of inside a box. */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 86%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 86%);
 }
 
 /* A soft pool of light under the brain, so it sits on the field rather than
