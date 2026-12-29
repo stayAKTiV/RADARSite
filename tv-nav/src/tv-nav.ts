@@ -22,10 +22,16 @@
  */
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
-
 export interface TvNavOptions {
   /** Attribute marking a focusable element. Default: `data-tv-focusable`. */
   focusableAttr?: string;
+  /**
+   * Selector for the focusability contract. Elements that opt in with
+   * `data-tv-focusable` are always included; the rest of the selector covers the
+   * site's real interactive elements, so TV navigation works on the production
+   * page without annotating every link and button.
+   */
+  focusableSelector?: string;
   /** Attribute marking a focus container. Default: `data-tv-container`. */
   containerAttr?: string;
   /** Attribute marking a container as a horizontal rail. Default: `data-tv-rail`. */
@@ -84,6 +90,9 @@ export class TvNav {
   constructor(opts: TvNavOptions = {}) {
     this.opts = {
       focusableAttr: opts.focusableAttr ?? 'data-tv-focusable',
+      focusableSelector:
+        opts.focusableSelector ??
+        'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"]',
       containerAttr: opts.containerAttr ?? 'data-tv-container',
       railAttr: opts.railAttr ?? 'data-tv-rail',
       trapAttr: opts.trapAttr ?? 'data-tv-trap',
@@ -118,10 +127,18 @@ export class TvNav {
 
   /** All currently visible focusables, in DOM order. */
   focusables(root: ParentNode = document): HTMLElement[] {
-    const nodes = Array.from(
-      root.querySelectorAll<HTMLElement>(`[${this.opts.focusableAttr}]`),
+    // Opt-in elements (`data-tv-focusable`) plus the site's real interactive
+    // elements — the focusability contract. `inert` subtrees and anything
+    // marked `aria-hidden` are never candidates.
+    const selector = `[${this.opts.focusableAttr}], ${this.opts.focusableSelector}`;
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>(selector));
+    return nodes.filter(
+      (el) =>
+        this.isVisible(el) &&
+        !this.isDisabled(el) &&
+        !el.closest('[inert], [aria-hidden="true"]') &&
+        !el.classList.contains('sr-only'),
     );
-    return nodes.filter((el) => this.isVisible(el) && !this.isDisabled(el));
   }
 
   get focused(): HTMLElement | null {
@@ -140,6 +157,11 @@ export class TvNav {
 
   /** Move focus one step in `dir`. Returns true if focus actually moved. */
   move(dir: Direction): boolean {
+    // Recover if the focused element was removed from the DOM or hidden by a
+    // React re-render: fall back to the first focusable rather than going dead.
+    if (this.current && (!this.current.isConnected || !this.isVisible(this.current))) {
+      this.current = null;
+    }
     const from = this.current ?? this.focusables()[0];
     if (!from) return false;
 
