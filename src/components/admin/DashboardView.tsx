@@ -67,8 +67,10 @@ export function DashboardView({
   const drafts = items.filter((item) => item.status === "draft").length;
   const needsReview = items.filter((item) => item.needsTaxonomyReview).length;
   const recent = items.slice(0, 6);
-  const critical = pending?.summary.critical ?? 0;
-  const warnings = pending?.summary.warning ?? 0;
+  // API fallbacks and test fixtures may omit summary; keep the dashboard resilient.
+  const pendingSummary = pending?.summary ?? { total: 0, critical: 0, warning: 0, info: 0 };
+  const critical = pendingSummary.critical ?? 0;
+  const warnings = pendingSummary.warning ?? 0;
 
   return (
     <div className="space-y-5">
@@ -104,7 +106,7 @@ export function DashboardView({
             <StatCard label="Needs review" value={needsReview} hint="Taxonomy to confirm" tone={needsReview ? "warning" : "neutral"} onClick={() => onGoTo("articles")} />
             <StatCard
               label="Open issues"
-              value={pending ? pending.summary.total : "—"}
+              value={pending ? pendingSummary.total : "—"}
               hint={pending ? `${critical} critical · ${warnings} warning` : "Health check unavailable"}
               tone={critical ? "danger" : warnings ? "warning" : "success"}
               onClick={() => onGoTo("health")}
