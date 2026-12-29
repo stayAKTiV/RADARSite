@@ -19,6 +19,8 @@
  * reports a delivery that did not happen.
  */
 import { databaseConfigured, databaseSql } from "@/lib/database";
+import { isD1DatabaseConfigured } from "@/lib/d1-database";
+import { d1All, d1First, d1Run } from "@/lib/d1-database";
 import { articlePath } from "@/lib/editorial-normalization";
 import { absoluteUrl, canonicalPath } from "@/lib/seo";
 import { deriveEditorialTaxonomy } from "@/lib/cms-taxonomy";
@@ -219,6 +221,12 @@ function ledgerKey(articleKey: string, channel: string) {
 export async function ensureRoutingTables() {
   if (!databaseConfigured()) return;
   if (tablesEnsured) return;
+  if (isD1DatabaseConfigured()) {
+    await d1Run("CREATE TABLE IF NOT EXISTS article_route_ledger (article_key TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT NOT NULL DEFAULT '', target TEXT NOT NULL DEFAULT '', receipt TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, next_attempt_at TEXT NULL, PRIMARY KEY (article_key, channel))");
+    await d1Run("CREATE TABLE IF NOT EXISTS article_route_event (id TEXT PRIMARY KEY, article_key TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+    tablesEnsured = true;
+    return;
+  }
   const sql = databaseSql();
   await sql`CREATE TABLE IF NOT EXISTS article_route_ledger (article_key text NOT NULL, channel text NOT NULL, status text NOT NULL, attempts integer NOT NULL DEFAULT 0, last_error text NOT NULL DEFAULT '', target text NOT NULL DEFAULT '', receipt text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now(), next_attempt_at timestamptz NULL, PRIMARY KEY (article_key, channel))`;
   await sql`CREATE TABLE IF NOT EXISTS article_route_event (id text PRIMARY KEY, article_key text NOT NULL, channel text NOT NULL, status text NOT NULL, detail text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now())`;
@@ -260,6 +268,10 @@ function rowToEntry(row: LedgerRow): LedgerEntry {
 export async function readLedgerEntry(articleKey: string, channel: ChannelId): Promise<LedgerEntry | null> {
   if (!databaseConfigured()) return memoryLedger.get(ledgerKey(articleKey, channel)) || null;
   await ensureRoutingTables();
+  if (isD1DatabaseConfigured()) {
+    const row = await d1First<LedgerRow>("SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ? AND channel = ? LIMIT 1", articleKey, channel);
+    return row ? rowToEntry(row) : null;
+  }
   const sql = databaseSql();
   const rows = await sql`SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ${articleKey} AND channel = ${channel} LIMIT 1` as LedgerRow[];
   return rows[0] ? rowToEntry(rows[0]) : null;
@@ -270,6 +282,10 @@ export async function readArticleLedger(articleKey: string): Promise<LedgerEntry
     return [...memoryLedger.values()].filter((entry) => entry.articleKey === articleKey);
   }
   await ensureRoutingTables();
+  if (isD1DatabaseConfigured()) {
+    const rows = await d1All<LedgerRow>("SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ?", articleKey);
+    return rows.map(rowToEntry);
+  }
   const sql = databaseSql();
   const rows = await sql`SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ${articleKey}` as LedgerRow[];
   return rows.map(rowToEntry);
@@ -304,6 +320,10 @@ export async function writeLedgerEntry(write: LedgerWrite): Promise<LedgerEntry>
     return entry;
   }
   await ensureRoutingTables();
+  if (isD1DatabaseConfigured()) {
+    await d1Run("INSERT INTO article_route_ledger (article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at) VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), ?) ON CONFLICT (article_key, channel) DO UPDATE SET status = excluded.status, attempts = excluded.attempts, last_error = excluded.last_error, target = excluded.target, receipt = excluded.receipt, updated_at = excluded.updated_at, next_attempt_at = excluded.next_attempt_at", entry.articleKey, entry.channel, entry.status, entry.attempts, entry.lastError, entry.target, entry.receipt, entry.nextAttemptAt || null);
+    return entry;
+  }
   const sql = databaseSql();
   await sql`INSERT INTO article_route_ledger (article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at)
     VALUES (${entry.articleKey}, ${entry.channel}, ${entry.status}, ${entry.attempts}, ${entry.lastError}, ${entry.target}, ${entry.receipt}, now(), ${entry.nextAttemptAt ? new Date(entry.nextAttemptAt) : null})
@@ -315,8 +335,12 @@ export async function recordRouteEvent(input: { articleKey: string; channel: str
   if (!databaseConfigured()) return;
   try {
     await ensureRoutingTables();
-    const sql = databaseSql();
     const id = `${input.articleKey}:${input.channel}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+    if (isD1DatabaseConfigured()) {
+      await d1Run("INSERT INTO article_route_event (id, article_key, channel, status, detail) VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING", id, input.articleKey, input.channel, input.status, text(input.detail, 1000));
+      return;
+    }
+    const sql = databaseSql();
     await sql`INSERT INTO article_route_event (id, article_key, channel, status, detail) VALUES (${id}, ${input.articleKey}, ${input.channel}, ${input.status}, ${text(input.detail, 1000)}) ON CONFLICT (id) DO NOTHING`;
   } catch {
     // Audit trail must never be the reason a delivery is reported as failed.

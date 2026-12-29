@@ -5,6 +5,8 @@ import { routeArticle } from "@/lib/article-routing";
 import { readContent } from "@/lib/content-server";
 import type { CmsRecord } from "@/lib/content-server";
 import { databaseConfigured, databaseSql } from "@/lib/database";
+import { isD1DatabaseConfigured } from "@/lib/d1-database";
+import { d1First, d1Run } from "@/lib/d1-database";
 import { normalizeNotionPageId } from "@/lib/notion-editorial-sync";
 import {
   bridgeApproval, fetchNotionDataSource, fetchNotionPage,
@@ -48,9 +50,18 @@ export function verifyNotionSignature(rawBody: string, header: string | null, to
   return timingSafeEqual(digest(expected), digest(supplied));
 }
 
+async function ensureD1EventTable() {
+  await d1Run("CREATE TABLE IF NOT EXISTS notion_webhook_event (id TEXT PRIMARY KEY, page_id TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+}
+
 async function alreadyHandled(eventId: string) {
   if (!eventId || !databaseConfigured()) return false;
   try {
+    if (isD1DatabaseConfigured()) {
+      await ensureD1EventTable();
+      const row = await d1First<{ id: string }>("SELECT id FROM notion_webhook_event WHERE id = ? LIMIT 1", eventId);
+      return Boolean(row);
+    }
     const sql = databaseSql();
     await sql`CREATE TABLE IF NOT EXISTS notion_webhook_event (id text PRIMARY KEY, page_id text NOT NULL DEFAULT '', outcome text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now())`;
     const rows = await sql`SELECT id FROM notion_webhook_event WHERE id = ${eventId} LIMIT 1` as { id: string }[];
@@ -65,6 +76,11 @@ async function alreadyHandled(eventId: string) {
 async function markHandled(eventId: string, pageId: string, outcome: string) {
   if (!eventId || !databaseConfigured()) return;
   try {
+    if (isD1DatabaseConfigured()) {
+      await ensureD1EventTable();
+      await d1Run("INSERT INTO notion_webhook_event (id, page_id, outcome) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET outcome = excluded.outcome", eventId, pageId, outcome.slice(0, 400));
+      return;
+    }
     const sql = databaseSql();
     await sql`INSERT INTO notion_webhook_event (id, page_id, outcome) VALUES (${eventId}, ${pageId}, ${outcome.slice(0, 400)}) ON CONFLICT (id) DO UPDATE SET outcome = EXCLUDED.outcome`;
   } catch {
