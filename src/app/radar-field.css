@@ -30,8 +30,8 @@
 .northpole-sleigh { animation:northpole-sleigh-flight 32s ease-in-out infinite; transform:translate(0,45px); transform-box:fill-box; }
 .northpole-flight { transform-origin:center; }
 .northpole-rudolph-nose { filter:drop-shadow(0 0 5px rgba(255,70,70,.9)); }
-.northpole-santa-wave { transform-origin:58px 42px; animation:northpole-santa-wave 2.8s ease-in-out infinite; }
-.northpole-santa-hand { animation:northpole-hand-glint 2.8s ease-in-out infinite; }
+.northpole-santa-wave { transform-origin:58px 42px; animation:northpole-santa-wave 10s ease-in-out infinite; }
+.northpole-santa-hand { animation:northpole-hand-glint 10s ease-in-out infinite; }
 .northpole-gift-sack { transform-origin:84px 45px; animation:northpole-sack-bounce 3.2s ease-in-out infinite; }
 .northpole-sleigh-body { filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
 .christmas-frost-snow { position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
