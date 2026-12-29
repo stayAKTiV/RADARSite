@@ -33,17 +33,43 @@ mkdir -p "$ROOT/android/app/src/main/assets/public"
 ( cd "$ROOT" && npx cap sync android ) || die "Capacitor sync failed."
 
 # --------------------------------------------------------------- native branding
-# The Android launch window is the first visual users see before the remote
-# remradar.com homepage loads. Use the first active RADARSite hero-library slide
-# instead of Capacitor's generated blue placeholder splash.
+# Android selects orientation-qualified splash resources ahead of generic ones.
+# Populate every qualifier from the same first active RADARSite hero slide.
 FEATURED_HERO="$ROOT/public/images/hero/radar-hero-001.webp"
-SPLASH_DIR="$ROOT/android/app/src/main/res/drawable-nodpi"
 [ -s "$FEATURED_HERO" ] || die "Featured homepage hero is missing: $FEATURED_HERO"
-mkdir -p "$SPLASH_DIR"
+
+SPLASH_RESOURCE_DIRS=(
+  "$ROOT/android/app/src/main/res/drawable-nodpi"
+  "$ROOT/android/app/src/main/res/drawable-land-hdpi"
+  "$ROOT/android/app/src/main/res/drawable-land-mdpi"
+  "$ROOT/android/app/src/main/res/drawable-land-xhdpi"
+  "$ROOT/android/app/src/main/res/drawable-land-xxhdpi"
+  "$ROOT/android/app/src/main/res/drawable-land-xxxhdpi"
+  "$ROOT/android/app/src/main/res/drawable-port-hdpi"
+  "$ROOT/android/app/src/main/res/drawable-port-mdpi"
+  "$ROOT/android/app/src/main/res/drawable-port-xhdpi"
+  "$ROOT/android/app/src/main/res/drawable-port-xxhdpi"
+  "$ROOT/android/app/src/main/res/drawable-port-xxxhdpi"
+)
+
+cleanup_android_splash_assets() {
+  rm -f "$ROOT/android/app/src/main/res/drawable/splash.png"
+  for dir in "${SPLASH_RESOURCE_DIRS[@]}"; do
+    rm -f "$dir/splash.webp"
+  done
+}
+# Always clean generated Android resources, including on a failed build.
+trap cleanup_android_splash_assets EXIT
+
+# Capacitor may regenerate this generic PNG during sync; the tracked placeholder
+# resources were removed from the repository so no orientation can fall back.
 rm -f "$ROOT/android/app/src/main/res/drawable/splash.png"
-cp "$FEATURED_HERO" "$SPLASH_DIR/splash.webp"
-[ -s "$SPLASH_DIR/splash.webp" ] || die "Failed to install featured hero as Android splash artwork."
-log "Android splash artwork set to RADARSite featured hero: radar-hero-001.webp"
+for dir in "${SPLASH_RESOURCE_DIRS[@]}"; do
+  mkdir -p "$dir"
+  cp "$FEATURED_HERO" "$dir/splash.webp"
+  [ -s "$dir/splash.webp" ] || die "Failed to install featured hero in $dir"
+done
+log "Featured RADARSite hero installed for generic, portrait and landscape Android launch resources"
 
 log "Syncing the TV navigation bundle into the shell assets"
 if [ -f "$ROOT/node_modules/.bin/esbuild" ] && [ -d "$ROOT/tv-nav" ]; then
@@ -88,6 +114,11 @@ else
   ./gradlew --no-daemon assembleMobileRelease assembleTvRelease
   TASKS_DONE=1
 fi
+
+# The generated resource files have now been compiled into the APKs.
+# Remove them before manifest dirty-file accounting and before returning.
+cleanup_android_splash_assets
+trap - EXIT
 
 # --------------------------------------------------------------- collect
 log "Collecting artifacts"
