@@ -32,6 +32,19 @@ log "Synchronizing Capacitor Android assets and plugins"
 mkdir -p "$ROOT/android/app/src/main/assets/public"
 ( cd "$ROOT" && npx cap sync android ) || die "Capacitor sync failed."
 
+# --------------------------------------------------------------- native branding
+# The Android launch window is the first visual users see before the remote
+# remradar.com homepage loads. Use the first active RADARSite hero-library slide
+# instead of Capacitor's generated blue placeholder splash.
+FEATURED_HERO="$ROOT/public/images/hero/radar-hero-001.webp"
+SPLASH_DIR="$ROOT/android/app/src/main/res/drawable-nodpi"
+[ -s "$FEATURED_HERO" ] || die "Featured homepage hero is missing: $FEATURED_HERO"
+mkdir -p "$SPLASH_DIR"
+rm -f "$ROOT/android/app/src/main/res/drawable/splash.png"
+cp "$FEATURED_HERO" "$SPLASH_DIR/splash.webp"
+[ -s "$SPLASH_DIR/splash.webp" ] || die "Failed to install featured hero as Android splash artwork."
+log "Android splash artwork set to RADARSite featured hero: radar-hero-001.webp"
+
 log "Syncing the TV navigation bundle into the shell assets"
 if [ -f "$ROOT/node_modules/.bin/esbuild" ] && [ -d "$ROOT/tv-nav" ]; then
   ( cd "$ROOT" && node_modules/.bin/esbuild tv-nav/src/tv-nav.ts --bundle --format=iife \
@@ -91,9 +104,7 @@ log "SHA-256 checksums"
 # Emit a NORMALIZED checksum list: bare filenames, no "./" prefix, sorted by
 # name, so the file is byte-identical regardless of the shell's glob order and
 # can be verified from any directory with `sha256sum -c SHA256SUMS`.
-# `sha256sum ./*.apk` would otherwise write "./radarsite-mobile.apk", which
-# breaks consumers that compare the recorded path to a bare filename.
-( cd "$OUT" && sha256sum ./*.apk | sed 's| \./| |' | LC_ALL=C sort -k2 > SHA256SUMS && cat SHA256SUMS )
+( cd "$OUT" && sha256sum ./*.apk | sed 's| ./| |' | LC_ALL=C sort -k2 > SHA256SUMS && cat SHA256SUMS )
 
 # Machine-readable manifest, with the git state the artifact came from.
 GIT_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
