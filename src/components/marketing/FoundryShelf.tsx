@@ -7,7 +7,7 @@ import { foundryProducts } from "@/lib/foundry-catalog";
 import styles from "./FoundryShelf.module.css";
 
 export function FoundryShelf() {
-  const [selectedSlug, setSelectedSlug] = useState(foundryProducts[0]?.slug ?? "");
+  const [selectedSlug, setSelectedSlug] = useState("");
   const selected = foundryProducts.find((product) => product.slug === selectedSlug);
 
   return (
@@ -62,6 +62,10 @@ export function FoundryShelf() {
           <span>RELEASED HERE.</span>
         </div>
       </div>
+
+      {!selected ? (
+        <p className={styles.selectPrompt}>SELECT A FOLDER-BOOK TO OPEN ITS PRODUCT FILE.</p>
+      ) : null}
 
       {selected ? (
         <div className={styles.selectedPanel} aria-live="polite" aria-atomic="true">
