@@ -74,6 +74,25 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: D-pad engine test (headless Chromium)
+        run: npm run tv-nav:test
+
+      - name: Build the site for the TV runtime test
+        run: npm run build
+
+      - name: TV runtime test (real app, TV user-agent, 720p/1080p/4K)
+        shell: bash
+        run: |
+          npx next start -p 3111 > /tmp/next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:3111/ && break
+            sleep 2
+          done
+          TV_URL=http://127.0.0.1:3111/ npm run tv-nav:runtime-test
+
       - name: Build debug APKs
         run: ./scripts/build-apk.sh --debug-only
 
