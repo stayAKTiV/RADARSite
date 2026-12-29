@@ -5,6 +5,16 @@ const GOOGLE_ANALYTICS_ORIGINS = [
   "https://region1.google-analytics.com",
 ];
 
+// GA4 collection endpoints used by gtag.js (v2 /g/collect). Without these the
+// tag loads but its hits are blocked by connect-src and never reach GA4.
+const GOOGLE_ANALYTICS_COLLECT_ORIGINS = [
+  "https://analytics.google.com",
+  "https://www.google.com",
+  "https://stats.g.doubleclick.net",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+];
+
 const CLOUDFLARE_INSIGHTS_ORIGIN = "https://static.cloudflareinsights.com";
 const YOUTUBE_IFRAME_API_ORIGIN = "https://www.youtube.com";
 
@@ -64,6 +74,7 @@ export function buildCspReportOnlyHeader({
     "https://drive.google.com",
     "https://lh3.googleusercontent.com",
     ...GOOGLE_ANALYTICS_ORIGINS,
+    ...GOOGLE_ANALYTICS_COLLECT_ORIGINS,
     GOOGLE_TAG_MANAGER_ORIGIN,
     METRICOOL_ORIGIN,
   ].join(" ");
@@ -72,6 +83,7 @@ export function buildCspReportOnlyHeader({
     "https://api.unsplash.com",
     "https://*.ingest.de.sentry.io",
     ...GOOGLE_ANALYTICS_ORIGINS,
+    ...GOOGLE_ANALYTICS_COLLECT_ORIGINS,
     GOOGLE_TAG_MANAGER_ORIGIN,
     METRICOOL_ORIGIN,
   ].join(" ");
