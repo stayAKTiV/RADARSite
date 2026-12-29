@@ -84,6 +84,23 @@ export default async function FoundryProductPage({ params }: Props) {
 
       <section className="grid gap-10 border-b-2 border-ink py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
         <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(01 / Product captures)</p>
+          <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">INSIDE THE<br />BUILD.</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[1, 2].map((capture) => (
+            <div key={capture} className="flex min-h-44 flex-col justify-between border-2 border-dashed border-ink/45 bg-secondary p-5">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">SCREEN CAPTURE / {String(capture).padStart(2, "0")}</span>
+              <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+                Verified product screenshots will appear here when captured from the corresponding release build.
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid gap-10 border-b-2 border-ink py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
+        <div>
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(01 / Capabilities)</p>
           <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">WHAT IT<br />CARRIES.</h2>
         </div>
@@ -100,7 +117,7 @@ export default async function FoundryProductPage({ params }: Props) {
 
       <section className="grid gap-10 py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
         <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(02 / Compatibility)</p>
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(03 / Compatibility)</p>
           <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">SUPPORTED<br />SURFACES.</h2>
         </div>
         <div className="flex flex-wrap content-start gap-2">
@@ -112,7 +129,20 @@ export default async function FoundryProductPage({ params }: Props) {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-6">
+      <section className="grid gap-8 border-t-2 border-ink py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(04 / Downloads)</p>
+          <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">GET THE<br />BUILD.</h2>
+        </div>
+        <div className="flex min-h-36 flex-col justify-center border-2 border-ink p-6">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest">No public package attached</p>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Download links will be activated only after a release artifact, checksum, source commit and supported-device verification are published.
+          </p>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t-0 border-ink pt-6">
         <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
           REM / BUILT HERE. RELEASED HERE.
         </p>
