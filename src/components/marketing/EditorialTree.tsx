@@ -239,7 +239,6 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
                     <circle cx="68" cy="28" r="2" fill="#fff"/>
                     <circle cx="78" cy="34" r="3.2" fill="#e54b4b" className="northpole-rudolph-nose"/>
                     <path d="M59 22 Q55 8 49 8 M63 21 Q65 7 72 6 M51 12 l-8 -5 M69 12 l8 -5" fill="none" stroke="#d8c6a9" strokeWidth="3" strokeLinecap="round"/>
-                    <path d="M26 46 l-5 22 M39 46 l2 22 M53 43 l7 23 M16 49 l-3 20" fill="none" stroke="#c4a17e" strokeWidth="4" strokeLinecap="round" className="northpole-reindeer-legs"/>
                     <path d="M12 39 Q2 31 0 38" fill="none" stroke="#f0dfc8" strokeWidth="2" strokeLinecap="round"/>
                     <path d="M26 31 Q38 25 49 31" fill="none" stroke="#e8d7bd" strokeWidth="2"/>
                     <path d="M17 35 Q31 26 44 32" fill="none" stroke="#f2c66d" strokeWidth="2"/>
@@ -250,7 +249,6 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
                     <path d="M69 29 l12 3 -5 7 -10 -1Z" fill="#d5b28c"/>
                     <circle cx="68" cy="28" r="2" fill="#fff"/>
                     <path d="M59 22 Q55 8 49 8 M63 21 Q65 7 72 6 M51 12 l-8 -5 M69 12 l8 -5" fill="none" stroke="#d8c6a9" strokeWidth="3" strokeLinecap="round"/>
-                    <path d="M26 46 l-5 22 M39 46 l2 22 M53 43 l7 23 M16 49 l-3 20" fill="none" stroke="#c4a17e" strokeWidth="4" strokeLinecap="round" className="northpole-reindeer-legs"/>
                     <path d="M12 39 Q2 31 0 38" fill="none" stroke="#f0dfc8" strokeWidth="2" strokeLinecap="round"/>
                     <path d="M17 35 Q31 26 44 32" fill="none" stroke="#f2c66d" strokeWidth="2"/>
                   </g>
@@ -260,7 +258,6 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
                     <path d="M69 29 l12 3 -5 7 -10 -1Z" fill="#d5b28c"/>
                     <circle cx="68" cy="28" r="2" fill="#fff"/>
                     <path d="M59 22 Q55 8 49 8 M63 21 Q65 7 72 6 M51 12 l-8 -5 M69 12 l8 -5" fill="none" stroke="#d8c6a9" strokeWidth="3" strokeLinecap="round"/>
-                    <path d="M26 46 l-5 22 M39 46 l2 22 M53 43 l7 23 M16 49 l-3 20" fill="none" stroke="#c4a17e" strokeWidth="4" strokeLinecap="round" className="northpole-reindeer-legs"/>
                     <path d="M12 39 Q2 31 0 38" fill="none" stroke="#f0dfc8" strokeWidth="2" strokeLinecap="round"/>
                   </g>
                   <path d="M61 41 Q86 28 104 43 M139 48 Q158 37 174 49 M208 53 Q222 40 237 53" fill="none" stroke="#e8c77d" strokeWidth="1.8" strokeDasharray="4 3"/>
