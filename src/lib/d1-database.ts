@@ -41,6 +41,10 @@ export function resetD1DatabaseForTests() {
   cachedDatabase = undefined;
 }
 
+export function setD1DatabaseForTests(database: D1DatabaseLike | null) {
+  cachedDatabase = database;
+}
+
 export async function d1First<T>(query: string, ...values: unknown[]) {
   return (await getD1Database()).prepare(query).bind(...values).first<T>();
 }
