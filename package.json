@@ -11,7 +11,7 @@
     "android:release": "cap sync android && cd android && ./gradlew assembleMobileRelease assembleTvRelease",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "npm run lint && npm run typecheck && npm run podcast:neural-brain:contract-test && npm run domain:contract-test",
+    "test": "npm run lint && npm run typecheck && npm run podcast:neural-brain:contract-test && npm run domain:contract-test && npm run foundry:contract-test",
     "domain:contract-test": "tsx scripts/domain-migration-contract-test.ts",
     "homepage:config-contract-test": "tsx scripts/homepage-config-contract-test.ts",
     "homepage:featured-pipeline-contract-test": "tsx scripts/homepage-featured-pipeline-contract-test.ts",
@@ -68,7 +68,8 @@
     "spotify:playlist-writer-contract-test": "tsx scripts/spotify-playlist-writer-contract-test.ts",
     "studio:bulk-actions-contract-test": "tsx scripts/studio-bulk-actions-contract-test.ts",
     "podcast:neural-brain:contract-test": "node scripts/podcast-neural-brain-contract-test.mjs",
-    "test:podcast-neural-brain:e2e": "playwright test tests/e2e/podcast-neural-brain.spec.ts --project=chromium"
+    "test:podcast-neural-brain:e2e": "playwright test tests/e2e/podcast-neural-brain.spec.ts --project=chromium",
+    "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
