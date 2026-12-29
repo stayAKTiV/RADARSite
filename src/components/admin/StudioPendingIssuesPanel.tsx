@@ -25,7 +25,16 @@ export function StudioPendingIssuesPanel() {
       const response = await fetch("/api/studio/pending-issues", { cache: "no-store" });
       const next = await response.json() as Payload & { error?: string };
       if (!response.ok) throw new Error(next.error || "Pending issue check failed");
-      setPayload(next);
+      setPayload({
+        ...next,
+        summary: {
+          total: next.summary?.total ?? 0,
+          critical: next.summary?.critical ?? 0,
+          warning: next.summary?.warning ?? 0,
+          info: next.summary?.info ?? 0,
+        },
+        issues: Array.isArray(next.issues) ? next.issues : [],
+      });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Pending issue check failed");
     } finally {
