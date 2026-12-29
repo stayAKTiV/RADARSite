@@ -54,3 +54,7 @@ See `.env.local.example` for the full list. Key groups:
 
 - Production builds intentionally skip database access (`RADAR_SKIP_DATABASE=1`); database-backed behavior is validated by the contract-test scripts.
 - Many root-level `*.md` files are one-time migration/audit reports kept for historical reference.
+
+## REM Foundry
+
+The public REM application shelf is available at `/foundry`. It presents RADARSite, RADARMatrix, Cineman, RADARMe, and dUMb as interactive 3D folder-books with individual product files. Release links are shown only when a public destination is verified; private or unreleased products do not expose invented downloads. See [docs/REM_FOUNDRY.md](docs/REM_FOUNDRY.md) for the catalogue and release-integrity rules.
