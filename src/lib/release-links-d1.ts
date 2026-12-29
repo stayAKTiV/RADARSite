@@ -54,4 +54,49 @@ export async function d1GetReleaseLink(slug: string): Promise<ReleaseLink | null
   return row ? normalizeRelease(row) : null;
 }
 
-export async function d1UpsertReleaseLink(release: ReleaseLink)”èAÉ½µ¥Í”ñI•±•…Í•1¥¹¬øì(€…Ý…¥Ð•¹ÍÕÉ•ÅI•±•…Í•Q…‰±•Ì ¤ì(€…Ý…¥ÐÅIÕ¸ (€€€%9MIP%9Q<É•±•…Í•}±¥¹­Ì€¡¥°Í±Õœ°Ñ¥Ñ±”°…ÉÑ¥ÍÐ°É•±•…Í•}‘…Ñ”°½Ù•É}¥µ…”°Í½ÕÉ•}ÕÉ°°Í½ÕÉ•}Ñ¥Ñ±”°Á±…Ñ™½Éµ}±¥¹­Ì°ÍÑ…ÑÕÌ°ÕÁ‘…Ñ•‘}…Ð°…ÉÑ¥ÍÑ}­•ä°‘•Ñ•Ñ•‘}‰ä¤Y1UL€ ü°€ü°€ü°€ü°€ü°€ü°€ü°€ü°€ü°€ü°€‘í9=]ô°€ü°€ü¤=8=91%P€¡Í±Õœ¤<UAQMPÑ¥Ñ±”€ô•á±Õ‘•¹Ñ¥Ñ±”°…ÉÑ¥ÍÐ€ô•á±Õ‘•¹…ÉÑ¥ÍÐ°É•±•…Í•}‘…Ñ”€ô•á±Õ‘•¹É•±•…Í•}‘…Ñ”°½Ù•É}¥µ…”€ô•á±Õ‘•¹½Ù•É}¥µ…”°Í½ÕÉ•}ÕÉ°€ô•á±Õ‘•¹Í½ÕÉ•}ÕÉ°°Í½ÕÉ•}Ñ¥Ñ±”€ô•á±Õ‘•¹Í½ÕÉ•}Ñ¥Ñ±”°Á±…Ñ™½Éµ}±¥¹­Ì€ô•á±Õ‘•¹Á±…Ñ™½Éµ}±¥¹­Ì°ÍÑ…ÑÕÌ€ô•á±Õ‘•¹ÍÑ…ÑÕÌ°ÕÁ‘…Ñ•‘}…Ð€ô•á±Õ‘•¹ÕÁ‘…Ñ•‘}…Ð°…ÉÑ¥ÍÑ}­•ä€ô•á±Õ‘•¹…ÉÑ¥ÍÑ}­•ä°‘•Ñ•Ñ•‘}‰ä€ô•á±Õ‘•¹‘•Ñ•Ñ•‘}‰å€°(€€€É•±•…Í”¹¥°(€€€É•±•…Í”¹Í±Õœ°(€€€É•±•…Í”¹Ñ¥Ñ±”°(€€€É•±•…Í”¹…ÉÑ¥ÍÐ°(€€€É•±•…Í”¹É•±•…Í•…Ñ”°(€€€É•±•…Í”¹½Ù•É%µ…”°(€€€É•±•…Í”¹Í½ÕÉ•UÉ°°(€€€É•±•…Í”¹Í½ÕÉ•Q¥Ñ±”°(€€€)M=8¹ÍÑÉ¥¹¥™ä¡É•±•…Í”¹Á±…Ñ™½Éµ1¥¹­Ìñðmt¤°(€€€É•±•…Í”¹ÍÑ…ÑÕÌ°(€€€É•±•…Í”¹…ÉÑ¥ÍÑ-•äñð¹Õ±°°(€€€É•±•…Í”¹‘•Ñ•Ñ•‘	äñð¹Õ±°°(€€¤ì(€É•ÑÕÉ¸É•±•…Í”ì)ô()•áÁ½ÉÐ…Íå¹Œ™Õ¹Ñ¥½¸Å1¥ÍÑÉÑ¥ÍÑAÉ½™¥±•Ì ¤èAÉ½µ¥Í”ñÉÑ¥ÍÑAÉ½™¥±•mtøì(€…Ý…¥Ð•¹ÍÕÉ•ÅI•±•…Í•Q…‰±•Ì ¤ì(€É•ÑÕÉ¸…Ý…¥ÐÅ±°ñÉÑ¥ÍÑAÉ½™¥±”ø¡M1P€‘íIQ%MQ}=1U59MôI=4…ÉÑ¥ÍÑ}ÁÉ½™¥±•Ì]!IÍÑ…ÑÕÌ€ô€…Ñ¥Ù”œ=IH	d…ÉÑ¥ÍÑ}¹…µ”°Á±…Ñ™½Éµ€¤ì)ô()•áÁ½ÉÐ…Íå¹Œ™Õ¹Ñ¥½¸ÅUÁÍ•ÉÑÉÑ¥ÍÑAÉ½™¥±”¡ÁÉ½™¥±”èÉÑ¥ÍÑAÉ½™¥±”¤èAÉ½µ¥Í”ñÉÑ¥ÍÑAÉ½™¥±”øì(€…Ý…¥Ð•¹ÍÕÉ•ÅI•±•…Í•Q…‰±•Ì ¤ì(€…Ý…¥ÐÅIÕ¸ (€€€%9MIP%9Q<…ÉÑ¥ÍÑ}ÁÉ½™¥±•Ì€¡¥°…ÉÑ¥ÍÑ}­•ä°…ÉÑ¥ÍÑ}¹…µ”°Á±…Ñ™½É´°ÁÉ½™¥±•}ÕÉ°°ÁÉ½™¥±•}¥°µ½¹¥Ñ½É}ÕÉ°°ÍÑ…ÑÕÌ°±…ÍÑ}Í••¹}Í¥¹…ÑÕÉ”°ÕÁ‘…Ñ•‘}…Ð¤Y1UL€ ü°€ü°€ü°€ü°€ü°€ü°€ü°€ü°€ü°€‘í9=]ô¤=8=91%P€¡…ÉÑ¥ÍÑ}­•ä°Á±…Ñ™½É´¤<UAQMP…ÉÑ¥ÍÑ}¹…µ”€ô•á±Õ‘•¹…ÉÑ¥ÍÑ}¹…µ”°ÁÉ½™¥±•}ÕÉ°€ô•á±Õ‘•¹ÁÉ½™¥±•}ÕÉ°°ÁÉ½™¥±•}¥€ô•á±Õ‘•¹ÁÉ½™¥±•}¥°µ½¹¥Ñ½É}ÕÉ°€ô•á±Õ‘•¹µ½¹¥Ñ½É}ÕÉ°°ÍÑ…ÑÕÌ€ô•á±Õ‘•¹ÍÑ…ÑÕÌ°±…ÍÑ}Í••¹}Í¥¹…ÑÕÉ”€ô•á±Õ‘•¹±…ÍÑ}Í••¹}Í¥¹…ÑÕÉ”°ÕÁ‘…Ñ•‘}…Ð€ô•á±Õ‘•¹ÕÁ‘…Ñ•‘}…Ñ€°(€€€ÁÉ½™¥±”¹¥°(€€€ÁÉ½™¥±”¹…ÉÑ¥ÍÑ-•ä°(€€€ÁÉ½™¥±”¹…ÉÑ¥ÍÑ9…µ”°(€€€ÁÉ½™¥±”¹Á±…Ñ™½É´°(€€€ÁÉ½™¥±”¹ÁÉ½™¥±•UÉ°°(€€€ÁÉ½™¥±”¹ÁÉ½™¥±•%°(€€€ÁÉ½™¥±”¹µ½¹¥Ñ½ÉUÉ°°(€€€ÁÉ½™¥±”¹ÍÑ…ÑÕÌ°(€€€ÁÉ½™¥±”¹±…ÍÑM••¹M¥¹…ÑÕÉ”°(€€¤ì(€É•ÑÕÉ¸ì€¸¸¹ÁÉ½™¥±”°ÕÁ‘…Ñ•‘Ðè¹•Ü…Ñ” ¤¹Ñ½%M=MÑÉ¥¹œ ¤ôì)ô()•áÁ½ÉÐ…Íå¹Œ™Õ¹Ñ¥½¸ÅUÁ‘…Ñ•ÉÑ¥ÍÑAÉ½™¥±•M¥¹…ÑÕÉ”¡¥èÍÑÉ¥¹œ°Í¥¹…ÑÕÉ”èÍÑÉ¥¹œ¤èAÉ½µ¥Í”ñÙ½¥øì(€…Ý…¥Ð•¹ÍÕÉ•ÅI•±•…Í•Q…‰±•Ì ¤ì(€…Ý…¥ÐÅIÕ¸¡UAQ…ÉÑ¥ÍÑ}ÁÉ½™¥±•ÌMP±…ÍÑ}Í••¹}Í¥¹…ÑÕÉ”€ô€ü°ÕÁ‘…Ñ•‘}…Ð€ô€‘í9=]ô]!I¥€ô€ý€°Í¥¹…ÑÕÉ”°¥¤ì)ô
+export async function d1UpsertReleaseLink(release: ReleaseLink): Promise<ReleaseLink> {
+  await ensureD1ReleaseTables();
+  await d1Run(
+    `INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}, ?, ?) ON CONFLICT (slug) DO UPDATE SET title = excluded.title, artist = excluded.artist, release_date = excluded.release_date, cover_image = excluded.cover_image, source_url = excluded.source_url, source_title = excluded.source_title, platform_links = excluded.platform_links, status = excluded.status, updated_at = excluded.updated_at, artist_key = excluded.artist_key, detected_by = excluded.detected_by`,
+    release.id,
+    release.slug,
+    release.title,
+    release.artist,
+    release.releaseDate,
+    release.coverImage,
+    release.sourceUrl,
+    release.sourceTitle,
+    JSON.stringify(release.platformLinks || []),
+    release.status,
+    release.artistKey || null,
+    release.detectedBy || null,
+  );
+  return release;
+}
+
+export async function d1ListArtistProfiles(): Promise<ArtistProfile[]> {
+  await ensureD1ReleaseTables();
+  return await d1All<ArtistProfile>(`SELECT ${ARTIST_COLUMNS} FROM artist_profiles WHERE status = 'active' ORDER BY artist_name, platform`);
+}
+
+export async function d1UpsertArtistProfile(profile: ArtistProfile): Promise<ArtistProfile> {
+  await ensureD1ReleaseTables();
+  await d1Run(
+    `INSERT INTO artist_profiles (id, artist_key, artist_name, platform, profile_url, profile_id, monitor_url, status, last_seen_signature, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}) ON CONFLICT (artist_key, platform) DO UPDATE SET artist_name = excluded.artist_name, profile_url = excluded.profile_url, profile_id = excluded.profile_id, monitor_url = excluded.monitor_url, status = excluded.status, last_seen_signature = excluded.last_seen_signature, updated_at = excluded.updated_at`,
+    profile.id,
+    profile.artistKey,
+    profile.artistName,
+    profile.platform,
+    profile.profileUrl,
+    profile.profileId,
+    profile.monitorUrl,
+    profile.status,
+    profile.lastSeenSignature,
+  );
+  return { ...profile, updatedAt: new Date().toISOString() };
+}
+
+export async function d1UpdateArtistProfileSignature(id: string, signature: string): Promise<void> {
+  await ensureD1ReleaseTables();
+  await d1Run(`UPDATE artist_profiles SET last_seen_signature = ?, updated_at = ${NOW} WHERE id = ?`, signature, id);
+}
