@@ -62,13 +62,19 @@ export function DashboardView({
     return () => window.clearTimeout(timer);
   }, [load, refreshKey]);
 
+  const issueSummary = pending?.summary ?? {
+    total: pending?.issues?.length ?? 0,
+    critical: pending?.issues?.filter((issue) => issue.severity === "critical").length ?? 0,
+    warning: pending?.issues?.filter((issue) => issue.severity === "warning").length ?? 0,
+    info: pending?.issues?.filter((issue) => issue.severity === "info").length ?? 0,
+  };
   const items: ArticleListItem[] = library?.items || [];
   const published = items.filter((item) => item.status === "published").length;
   const drafts = items.filter((item) => item.status === "draft").length;
   const needsReview = items.filter((item) => item.needsTaxonomyReview).length;
   const recent = items.slice(0, 6);
-  const critical = pending?.summary.critical ?? 0;
-  const warnings = pending?.summary.warning ?? 0;
+  const critical = issueSummary.critical;
+  const warnings = issueSummary.warning;
 
   return (
     <div className="space-y-5">
@@ -104,7 +110,7 @@ export function DashboardView({
             <StatCard label="Needs review" value={needsReview} hint="Taxonomy to confirm" tone={needsReview ? "warning" : "neutral"} onClick={() => onGoTo("articles")} />
             <StatCard
               label="Open issues"
-              value={pending ? pending.summary.total : "—"}
+              value={pending ? issueSummary.total : "—"}
               hint={pending ? `${critical} critical · ${warnings} warning` : "Health check unavailable"}
               tone={critical ? "danger" : warnings ? "warning" : "success"}
               onClick={() => onGoTo("health")}
