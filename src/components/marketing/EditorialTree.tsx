@@ -230,10 +230,67 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
                 <path d="M892 121 L930 91 968 121" fill="none" stroke="#f3fbff" strokeWidth="5" />
                 <rect x="923" y="127" width="12" height="22" fill="#e7b96d" />
               </g>
-              <g className="northpole-sleigh">
-                <path d="M0 0 q10 9 22 0 l-5 8 h-23 M6 -8 q-4 -8 -9 -3 q-4 4 0 8" fill="none" stroke="#f5fbff" strokeWidth="2.3" strokeLinecap="round" />
-                <path d="M-9 3 Q5 10 23 3 l-4 5 h-26" fill="none" stroke="#c8d8e5" strokeWidth="2" />
-                <circle cx="-3" cy="-5" r="2.2" fill="#d8efff" />
+              <g className="northpole-sleigh" aria-hidden="true">
+                <g className="northpole-flight">
+                  <g className="northpole-reindeer northpole-reindeer--lead" transform="translate(0 5) scale(.78)">
+                    <path d="M13 39 Q28 25 48 31 L63 39 57 47 31 48 18 58 10 55 19 43Z" fill="#9a7556" stroke="#f0dfc8" strokeWidth="2"/>
+                    <path d="M45 34 Q52 20 63 20 L72 27 67 39 55 43Z" fill="#b18a65" stroke="#f0dfc8" strokeWidth="2"/>
+                    <path d="M69 29 l12 3 -5 7 -10 -1Z" fill="#d5b28c"/>
+                    <circle cx="68" cy="28" r="2" fill="#fff"/>
+                    <circle cx="78" cy="34" r="3.2" fill="#e54b4b" className="northpole-rudolph-nose"/>
+                    <path d="M59 22 Q55 8 49 8 M63 21 Q65 7 72 6 M51 12 l-8 -5 M69 12 l8 -5" fill="none" stroke="#d8c6a9" strokeWidth="3" strokeLinecap="round"/>
+                    <path d="M26 46 l-5 22 M39 46 l2 22 M53 43 l7 23 M16 49 l-3 20" fill="none" stroke="#c4a17e" strokeWidth="4" strokeLinecap="round" className="northpole-reindeer-legs"/>
+                    <path d="M12 39 Q2 31 0 38" fill="none" stroke="#f0dfc8" strokeWidth="2" strokeLinecap="round"/>
+                    <path d="M26 31 Q38 25 49 31" fill="none" stroke="#e8d7bd" strokeWidth="2"/>
+                    <path d="M17 35 Q31 26 44 32" fill="none" stroke="#f2c66d" strokeWidth="2"/>
+                  </g>
+                  <g className="northpole-reindeer northpole-reindeer--middle" transform="translate(82 13) scale(.68)">
+                    <path d="M13 39 Q28 25 48 31 L63 39 57 47 31 48 18 58 10 55 19 43Z" fill="#9a7556" stroke="#f0dfc8" strokeWidth="2"/>
+                    <path d="M45 34 Q52 20 63 20 L72 27 67 39 55 43Z" fill="#b18a65" stroke="#f0dfc8" strokeWidth="2"/>
+                    <path d="M69 29 l12 3 -5 7 -10 -1Z" fill="#d5b28c"/>
+                    <circle cx="68" cy="28" r="2" fill="#fff"/>
+                    <path d="M59 22 Q55 8 49 8 M63 21 Q65 7 72 6 M51 12 l-8 -5 M69 12 l8 -5" fill="none" stroke="#d8c6a9" strokeWidth="3" strokeLinecap="round"/>
+                    <path d="M26 46 l-5 22 M39 46 l2 22 M53 43 l7 23 M16 49 l-3 20" fill="none" stroke="#c4a17e" strokeWidth="4" strokeLinecap="round" className="northpole-reindeer-legs"/>
+                    <path d="M12 39 Q2 31 0 38" fill="none" stroke="#f0dfc8" strokeWidth="2" strokeLinecap="round"/>
+                    <path d="M17 35 Q31 26 44 32" fill="none" stroke="#f2c66d" strokeWidth="2"/>
+                  </g>
+                  <g className="northpole-reindeer northpole-reindeer--rear" transform="translate(155 20) scale(.58)">
+                    <path d="M13 39 Q28 25 48 31 L63 39 57 47 31 48 18 58 10 55 19 43Z" fill="#9a7556" stroke="#f0dfc8" strokeWidth="2"/>
+                    <path d="M45 34 Q52 20 63 20 L72 27 67 39 55 43Z" fill="#b18a65" stroke="#f0dfc8" strokeWidth="2"/>
+                    <path d="M69 29 l12 3 -5 7 -10 -1Z" fill="#d5b28c"/>
+                    <circle cx="68" cy="28" r="2" fill="#fff"/>
+                    <path d="M59 22 Q55 8 49 8 M63 21 Q65 7 72 6 M51 12 l-8 -5 M69 12 l8 -5" fill="none" stroke="#d8c6a9" strokeWidth="3" strokeLinecap="round"/>
+                    <path d="M26 46 l-5 22 M39 46 l2 22 M53 43 l7 23 M16 49 l-3 20" fill="none" stroke="#c4a17e" strokeWidth="4" strokeLinecap="round" className="northpole-reindeer-legs"/>
+                    <path d="M12 39 Q2 31 0 38" fill="none" stroke="#f0dfc8" strokeWidth="2" strokeLinecap="round"/>
+                  </g>
+                  <path d="M61 41 Q86 28 104 43 M139 48 Q158 37 174 49 M208 53 Q222 40 237 53" fill="none" stroke="#e8c77d" strokeWidth="1.8" strokeDasharray="4 3"/>
+                  <g className="northpole-sleigh-body" transform="translate(238 0)">
+                    <path d="M5 55 Q37 65 79 53 L70 65 Q34 76 -1 63Z" fill="#b72f38" stroke="#f5d7bd" strokeWidth="2"/>
+                    <path d="M0 65 Q28 77 76 65 Q62 80 18 78 Q3 76 -4 69" fill="none" stroke="#e9c77b" strokeWidth="3" strokeLinecap="round"/>
+                    <path d="M18 53 L24 37 Q43 28 61 39 L68 55Z" fill="#d83c43" stroke="#f5d7bd" strokeWidth="2"/>
+                    <path d="M22 38 Q40 24 60 38" fill="none" stroke="#f7e9d5" strokeWidth="5"/>
+                    <path d="M30 39 Q36 28 45 31 L52 42Z" fill="#f4d7ba"/>
+                    <circle cx="43" cy="35" r="8" fill="#e9b68e"/>
+                    <path d="M34 34 Q32 19 46 19 Q59 20 55 35 Q49 28 34 34Z" fill="#c72f3d"/>
+                    <path d="M36 39 Q42 44 50 39 Q48 52 40 49Z" fill="#fff7e9"/>
+                    <path d="M47 40 Q55 43 52 50 Q45 52 44 45Z" fill="#fff7e9"/>
+                    <path d="M50 27 Q64 22 68 34 L59 31Z" fill="#c72f3d"/>
+                    <path className="northpole-santa-wave" d="M58 42 Q72 34 72 24" fill="none" stroke="#e9b68e" strokeWidth="5" strokeLinecap="round"/>
+                    <circle cx="73" cy="22" r="4" fill="#fff0dc" className="northpole-santa-hand"/>
+                    <path d="M16 48 Q7 41 4 48" fill="none" stroke="#f7e9d5" strokeWidth="3" strokeLinecap="round"/>
+                    <g className="northpole-gift-sack">
+                      <path d="M67 27 Q74 9 91 15 Q108 22 101 49 Q88 61 73 48Z" fill="#7c9b65" stroke="#e7d7b8" strokeWidth="2"/>
+                      <path d="M72 19 Q83 24 98 18 M82 17 Q82 10 91 12 Q98 14 97 20" fill="none" stroke="#e7d7b8" strokeWidth="3" strokeLinecap="round"/>
+                      <path d="M85 28 l4 5 4 -5 M89 33 v9" fill="none" stroke="#f2d18a" strokeWidth="2"/>
+                    </g>
+                    <circle cx="20" cy="58" r="3" fill="#f2d18a"/>
+                  </g>
+                  <g fill="#f5fbff" opacity=".9">
+                    <path d="M-12 18 l3 7 3 -7 7 -3 -7 -3 -3 -7 -3 7 -7 3Z"/>
+                    <path d="M200 12 l2 5 2 -5 5 -2 -5 -2 -2 -5 -2 5 -5 2Z"/>
+                    <circle cx="224" cy="25" r="2"/>
+                  </g>
+                </g>
               </g>
             </svg>
             <div className="christmas-frost-snow">
