@@ -2,29 +2,29 @@
   position: relative;
   min-height: min(88svh, 58rem);
   overflow: hidden;
-  /* Fixed dark: this hero is a photographic surface under a dark scrim, so it
-     must not follow --paper. In light theme --paper made it near-white while
-     the scrim and the #a8e51f accent stayed dark, giving 1.41:1 text. */
   background: #050505;
   color: #f7f7f2;
 }
 .media {
   position: absolute;
   inset: 0;
-  background: #050505 url("/media/stayaktiv/minz-xcape-fest-hero-poster.webp") center / cover no-repeat;
+  overflow: hidden;
+  background: #050505;
 }
-.video {
-  display: block;
-  width: 100%;
-  height: 100%;
+.heroImage {
   object-fit: cover;
-  object-position: center center;
+  object-position: center 42%;
+  animation: heroImageReveal .8s ease both;
+}
+@keyframes heroImageReveal {
+  from { opacity: .55; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
 }
 .scrim {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(5,5,5,.2), rgba(5,5,5,.08) 38%, rgba(5,5,5,.88));
+  background: linear-gradient(180deg, rgba(5,5,5,.22), rgba(5,5,5,.08) 38%, rgba(5,5,5,.9));
 }
 .copy {
   position: absolute;
@@ -47,10 +47,7 @@
   letter-spacing: -.1em;
   text-transform: uppercase;
 }
-.copy h1 span {
-  display: inline-block;
-  color: #a8e51f;
-}
+.copy h1 span { display: inline-block; color: #a8e51f; }
 .copy > p:last-child {
   max-width: 32rem;
   margin-top: 1.5rem;
@@ -66,30 +63,42 @@
   z-index: 3;
   max-width: 14rem;
   text-align: right;
-  color: rgba(247,247,242,.75);
+  color: rgba(247,247,242,.85);
 }
+.heroControls {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  color: #f7f7f2;
+  font: 700 .65rem/1 var(--font-mono), monospace;
+  letter-spacing: .12em;
+}
+.heroControls button {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border: 1px solid rgba(247,247,242,.65);
+  color: #a8e51f;
+  font-size: 1.1rem;
+}
+.heroControls button:hover,
+.heroControls button:focus-visible { border-color: #a8e51f; background: rgba(5,5,5,.5); }
 @media (min-width: 768px) {
   .copy { right: 2rem; bottom: 5rem; left: 2rem; }
   .signature { right: 2rem; top: 6rem; }
+  .heroControls { right: 2rem; bottom: 2rem; }
 }
-@media (max-width: 767px) {
-  .media { background-image: url("/media/stayaktiv/minz-xcape-fest-hero-poster-mobile.webp"); }
-}
-
-/* stayAKTiV mark overlay (top-left of the hero) with a voltage current-flow
-   sweep. The streak layers are masked to the mark's own alpha channel, so the
-   current appears to travel through the logo strokes, not across the photo.
-   The mark itself flickers in sync like a live conductor. */
 .logoFlow {
   position: absolute;
   top: 2.25rem;
   left: 1.25rem;
   z-index: 3;
   width: clamp(8.5rem, 34vw, 13rem);
-  /* Match the committed mark (418 x 445) so the glow layers stay registered
-     to the letterforms at every breakpoint. The mark is served from our own
-     public assets rather than the R2 route: the bucket copy was a 186px
-     thumbnail, so Next upscaled it and the logo rendered soft/blurry. */
   aspect-ratio: 418 / 445;
   pointer-events: none;
 }
@@ -106,14 +115,7 @@
 .logoCurrentUnder {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(168, 229, 31, .55) 42%,
-    rgba(255, 255, 255, .95) 50%,
-    rgba(168, 229, 31, .55) 58%,
-    transparent 70%
-  );
+  background-image: linear-gradient(115deg, transparent 30%, rgba(168,229,31,.55) 42%, rgba(255,255,255,.95) 50%, rgba(168,229,31,.55) 58%, transparent 70%);
   background-size: 260% 100%;
   background-repeat: no-repeat;
   -webkit-mask-image: url("/stayaktiv/stayaktiv-mark.webp");
@@ -129,34 +131,21 @@
 }
 .logoCurrentUnder {
   opacity: .55;
-  background-image: linear-gradient(
-    115deg,
-    transparent 35%,
-    rgba(168, 229, 31, .45) 50%,
-    transparent 65%
-  );
+  background-image: linear-gradient(115deg, transparent 35%, rgba(168,229,31,.45) 50%, transparent 65%);
   animation-duration: 3.4s;
   animation-delay: -1.2s;
 }
-@keyframes currentFlow {
-  from { background-position: 100% 0; }
-  to { background-position: 0% 0; }
-}
+@keyframes currentFlow { from { background-position: 100% 0; } to { background-position: 0% 0; } }
 @keyframes voltageFlicker {
-  0%, 100% { filter: drop-shadow(0 0 5px rgba(168, 229, 31, .28)); }
-  8% { filter: drop-shadow(0 0 9px rgba(168, 229, 31, .5)) brightness(1.12); }
-  9% { filter: drop-shadow(0 0 4px rgba(168, 229, 31, .2)); }
-  12% { filter: drop-shadow(0 0 11px rgba(168, 229, 31, .6)) brightness(1.18); }
-  14% { filter: drop-shadow(0 0 5px rgba(168, 229, 31, .3)); }
-  55% { filter: drop-shadow(0 0 6px rgba(168, 229, 31, .32)); }
-  60% { filter: drop-shadow(0 0 10px rgba(168, 229, 31, .55)) brightness(1.1); }
-  63% { filter: drop-shadow(0 0 5px rgba(168, 229, 31, .26)); }
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(168,229,31,.28)); }
+  8% { filter: drop-shadow(0 0 9px rgba(168,229,31,.5)) brightness(1.12); }
+  9% { filter: drop-shadow(0 0 4px rgba(168,229,31,.2)); }
+  12% { filter: drop-shadow(0 0 11px rgba(168,229,31,.6)) brightness(1.18); }
+  14% { filter: drop-shadow(0 0 5px rgba(168,229,31,.3)); }
+  55% { filter: drop-shadow(0 0 6px rgba(168,229,31,.32)); }
+  60% { filter: drop-shadow(0 0 10px rgba(168,229,31,.55)) brightness(1.1); }
+  63% { filter: drop-shadow(0 0 5px rgba(168,229,31,.26)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* Do not leave a blank hero when motion is reduced. Keep the photographic
-     fallback visible; the mobile background rule above remains effective. */
-  .video { opacity: 0; }
-  .logoBase { animation: none; }
-  .logoCurrent,
-  .logoCurrentUnder { display: none; }
+  .heroImage, .logoBase, .logoCurrent, .logoCurrentUnder { animation: none; }
 }
