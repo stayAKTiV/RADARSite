@@ -218,7 +218,7 @@ export function EditorialTree({ posts }: EditorialTreeProps) {
                 {Array.from({ length: 19 }, (_, i) => {
                   const x = i * 67 + 12;
                   const h = 28 + (i * 19) % 38;
-                  return <path key={i} d={`M${x} 156 l-13 ${-h * .42} h8 l-12 ${-h * .35} h10 l-8 ${-h * .23} h30 l-8 ${h * .23} h10 l-12 ${h * .35} h8 l-13 ${h * .42} z`} />;
+                  return <path key={i} d={`M${x} ${156 - h} l-8 ${h * .28} h5 l-11 ${h * .28} h7 l-13 ${h * .34} h40 l-13 ${-h * .34} h7 l-11 ${-h * .28} h5 Z`} />;
                 })}
               </g>
               <g className="northpole-village">
