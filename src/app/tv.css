@@ -1,0 +1,66 @@
+/*
+ * RADARSite — Android TV shell styles.
+ *
+ * Everything here is gated on `html[data-tv-mode="true"]`, an attribute that is
+ * only installed by TVNavigation inside the TV WebView (the shell appends
+ * "RADAR-TV" to the user-agent). Phones, tablets and desktop never match, so
+ * these rules cannot regress the normal site.
+ *
+ * Goals: keep remote targets away from overscan, make the active target obvious
+ * from across a room, and scale the focus ring with the viewport (720p -> 4K).
+ */
+
+html[data-tv-mode="true"] {
+  scroll-padding: 8vh 5vw;
+  scroll-behavior: auto; /* instant, predictable scroll when the remote moves */
+}
+
+html[data-tv-mode="true"] body {
+  padding-inline: max(5vw, env(safe-area-inset-left)) max(5vw, env(safe-area-inset-right));
+  padding-block: max(3vh, env(safe-area-inset-top)) max(3vh, env(safe-area-inset-bottom));
+  overflow-x: hidden; /* a rail must never push the page sideways */
+}
+
+/* The focused target: a high-contrast ring plus a halo. Uses outline (not
+   border) so the box model — and therefore layout — does not shift when focus
+   moves, and the halo is a box-shadow painted outside the element so it is not
+   clipped by an ancestor's overflow. */
+html[data-tv-mode="true"] [data-tv-focused="true"],
+html[data-tv-mode="true"] :focus-visible {
+  outline: max(3px, 0.32vmin) solid var(--flare);
+  outline-offset: max(4px, 0.6vmin);
+  box-shadow: 0 0 0 max(8px, 1.2vmin) color-mix(in srgb, var(--flare) 24%, transparent);
+  scroll-margin: 8vh 5vw;
+  border-radius: max(4px, 0.5vmin);
+}
+
+/* A focused card gets a slight lift for TV viewing distance, without scaling
+   enough to overlap its neighbours. */
+html[data-tv-mode="true"] a[data-tv-focused="true"],
+html[data-tv-mode="true"] button[data-tv-focused="true"],
+html[data-tv-mode="true"] [role="button"][data-tv-focused="true"] {
+  transform: translateY(-2px);
+  transition: transform 120ms var(--ease-out);
+}
+
+/* TV scaling: the layout is fluid, but at 4K the type floor is raised and at
+   720p the overscan margin is tightened so more content fits. */
+@media (min-width: 2560px) {
+  html[data-tv-mode="true"] {
+    font-size: 118%;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 1100px) {
+  html[data-tv-mode="true"] body {
+    padding-inline: max(4vw, env(safe-area-inset-left)) max(4vw, env(safe-area-inset-right));
+    padding-block: max(2.5vh, env(safe-area-inset-top)) max(2.5vh, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tv-mode="true"] * {
+    transition: none !important;
+    animation-duration: 0.001ms !important;
+  }
+}
