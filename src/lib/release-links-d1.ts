@@ -54,49 +54,4 @@ export async function d1GetReleaseLink(slug: string): Promise<ReleaseLink | null
   return row ? normalizeRelease(row) : null;
 }
 
-export async function d1UpsertReleaseLink(release: ReleaseLink): Promise<ReleaseLink> {
-  await ensureD1ReleaseTables();
-  await d1Run(
-    `INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}, ?, ?) ON CONFLICT (slug) DO UPDATE SET title = excluded.title, artist = excluded.artist, release_date = excluded.release_date, cover_image = excluded.cover_image, source_url = excluded.source_url, source_title = excluded.source_title, platform_links = excluded.platform_links, status = excluded.status, updated_at = excluded.updated_at, artist_key = excluded.artist_key, detected_by = excluded.detected_by`,
-    release.id,
-    release.slug,
-    release.title,
-    release.artist,
-    release.releaseDate,
-    release.coverImage,
-    release.sourceUrl,
-    release.sourceTitle,
-    JSON.stringify(release.platformLinks || []),
-    release.status,
-    release.artistKey || null,
-    release.detectedBy || null,
-  );
-  return release;
-}
-
-export async function d1ListArtistProfiles(): Promise<ArtistProfile[]> {
-  await ensureD1ReleaseTables();
-  return await d1All<ArtistProfile>(`SELECT ${ARTIST_COLUMNS} FROM artist_profiles WHERE status = 'active' ORDER BY artist_name, platform`);
-}
-
-export async function d1UpsertArtistProfile(profile: ArtistProfile): Promise<ArtistProfile> {
-  await ensureD1ReleaseTables();
-  await d1Run(
-    `INSERT INTO artist_profiles (id, artist_key, artist_name, platform, profile_url, profile_id, monitor_url, status, last_seen_signature, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}) ON CONFLICT (artist_key, platform) DO UPDATE SET artist_name = excluded.artist_name, profile_url = excluded.profile_url, profile_id = excluded.profile_id, monitor_url = excluded.monitor_url, status = excluded.status, last_seen_signature = excluded.last_seen_signature, updated_at = excluded.updated_at`,
-    profile.id,
-    profile.artistKey,
-    profile.artistName,
-    profile.platform,
-    profile.profileUrl,
-    profile.profileId,
-    profile.monitorUrl,
-    profile.status,
-    profile.lastSeenSignature,
-  );
-  return { ...profile, updatedAt: new Date().toISOString() };
-}
-
-export async function d1UpdateArtistProfileSignature(id: string, signature: string): Promise<void> {
-  await ensureD1ReleaseTables();
-  await d1Run(`UPDATE artist_profiles SET last_seen_signature = ?, updated_at = ${NOW} WHERE id = ?`, signature, id);
-}
+export async function d1UpsertReleaseLink(release: ReleaseLink)îËÅA…Ωµ•ÕîÒIï±ïÖÕï1•π¨¯ÅÏ(ÄÅÖ›Ö•–ÅïπÕ’…ï≈Iï±ïÖÕïQÖâ±ïÃ†§Ï(ÄÅÖ›Ö•–Åê≈I’∏†(ÄÄÄÅÅ%9MIPÅ%9Q<Å…ï±ïÖÕï}±•π≠ÃÄ°•ê∞ÅÕ±’ú∞Å—•—±î∞ÅÖ…—•Õ–∞Å…ï±ïÖÕï}ëÖ—î∞ÅçΩŸï…}•µÖùî∞ÅÕΩ’…çï}’…∞∞ÅÕΩ’…çï}—•—±î∞Å¡±Ö—ôΩ…µ}±•π≠Ã∞ÅÕ—Ö—’Ã∞Å’¡ëÖ—ïë}Ö–∞ÅÖ…—•Õ—}≠ï‰∞Åëï—ïç—ïë}â‰§ÅY1ULÄ†¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞ÄëÌ9=]Ù∞Ä¸∞Ä¸§Å=8Å=91%PÄ°Õ±’ú§Å<ÅUAQÅMPÅ—•—±îÄÙÅï·ç±’ëïêπ—•—±î∞ÅÖ…—•Õ–ÄÙÅï·ç±’ëïêπÖ…—•Õ–∞Å…ï±ïÖÕï}ëÖ—îÄÙÅï·ç±’ëïêπ…ï±ïÖÕï}ëÖ—î∞ÅçΩŸï…}•µÖùîÄÙÅï·ç±’ëïêπçΩŸï…}•µÖùî∞ÅÕΩ’…çï}’…∞ÄÙÅï·ç±’ëïêπÕΩ’…çï}’…∞∞ÅÕΩ’…çï}—•—±îÄÙÅï·ç±’ëïêπÕΩ’…çï}—•—±î∞Å¡±Ö—ôΩ…µ}±•π≠ÃÄÙÅï·ç±’ëïêπ¡±Ö—ôΩ…µ}±•π≠Ã∞ÅÕ—Ö—’ÃÄÙÅï·ç±’ëïêπÕ—Ö—’Ã∞Å’¡ëÖ—ïë}Ö–ÄÙÅï·ç±’ëïêπ’¡ëÖ—ïë}Ö–∞ÅÖ…—•Õ—}≠ï‰ÄÙÅï·ç±’ëïêπÖ…—•Õ—}≠ï‰∞Åëï—ïç—ïë}â‰ÄÙÅï·ç±’ëïêπëï—ïç—ïë}âÂÄ∞(ÄÄÄÅ…ï±ïÖÕîπ•ê∞(ÄÄÄÅ…ï±ïÖÕîπÕ±’ú∞(ÄÄÄÅ…ï±ïÖÕîπ—•—±î∞(ÄÄÄÅ…ï±ïÖÕîπÖ…—•Õ–∞(ÄÄÄÅ…ï±ïÖÕîπ…ï±ïÖÕïÖ—î∞(ÄÄÄÅ…ï±ïÖÕîπçΩŸï…%µÖùî∞(ÄÄÄÅ…ï±ïÖÕîπÕΩ’…çïU…∞∞(ÄÄÄÅ…ï±ïÖÕîπÕΩ’…çïQ•—±î∞(ÄÄÄÅ)M=8πÕ—…•πù•ô‰°…ï±ïÖÕîπ¡±Ö—ôΩ…µ1•π≠ÃÅÒÅmt§∞(ÄÄÄÅ…ï±ïÖÕîπÕ—Ö—’Ã∞(ÄÄÄÅ…ï±ïÖÕîπÖ…—•Õ—-ï‰ÅÒÅπ’±∞∞(ÄÄÄÅ…ï±ïÖÕîπëï—ïç—ïë	‰ÅÒÅπ’±∞∞(ÄÄ§Ï(ÄÅ…ï—’…∏Å…ï±ïÖÕîÏ)Ù()ï·¡Ω…–ÅÖÕÂπåÅô’πç—•Ω∏Åê≈1•Õ—…—•Õ—A…Ωô•±ïÃ†§ËÅA…Ωµ•ÕîÒ…—•Õ—A…Ωô•±ïmt¯ÅÏ(ÄÅÖ›Ö•–ÅïπÕ’…ï≈Iï±ïÖÕïQÖâ±ïÃ†§Ï(ÄÅ…ï—’…∏ÅÖ›Ö•–Åê≈±∞Ò…—•Õ—A…Ωô•±î¯°ÅM1PÄëÌIQ%MQ}=1U59MÙÅI=4ÅÖ…—•Õ—}¡…Ωô•±ïÃÅ]!IÅÕ—Ö—’ÃÄÙÄùÖç—•ŸîúÅ=IHÅ	dÅÖ…—•Õ—}πÖµî∞Å¡±Ö—ôΩ…µÄ§Ï)Ù()ï·¡Ω…–ÅÖÕÂπåÅô’πç—•Ω∏Åê≈U¡Õï…—…—•Õ—A…Ωô•±î°¡…Ωô•±îËÅ…—•Õ—A…Ωô•±î§ËÅA…Ωµ•ÕîÒ…—•Õ—A…Ωô•±î¯ÅÏ(ÄÅÖ›Ö•–ÅïπÕ’…ï≈Iï±ïÖÕïQÖâ±ïÃ†§Ï(ÄÅÖ›Ö•–Åê≈I’∏†(ÄÄÄÅÅ%9MIPÅ%9Q<ÅÖ…—•Õ—}¡…Ωô•±ïÃÄ°•ê∞ÅÖ…—•Õ—}≠ï‰∞ÅÖ…—•Õ—}πÖµî∞Å¡±Ö—ôΩ…¥∞Å¡…Ωô•±ï}’…∞∞Å¡…Ωô•±ï}•ê∞ÅµΩπ•—Ω…}’…∞∞ÅÕ—Ö—’Ã∞Å±ÖÕ—}Õïïπ}Õ•ùπÖ—’…î∞Å’¡ëÖ—ïë}Ö–§ÅY1ULÄ†¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞Ä¸∞ÄëÌ9=]Ù§Å=8Å=91%PÄ°Ö…—•Õ—}≠ï‰∞Å¡±Ö—ôΩ…¥§Å<ÅUAQÅMPÅÖ…—•Õ—}πÖµîÄÙÅï·ç±’ëïêπÖ…—•Õ—}πÖµî∞Å¡…Ωô•±ï}’…∞ÄÙÅï·ç±’ëïêπ¡…Ωô•±ï}’…∞∞Å¡…Ωô•±ï}•êÄÙÅï·ç±’ëïêπ¡…Ωô•±ï}•ê∞ÅµΩπ•—Ω…}’…∞ÄÙÅï·ç±’ëïêπµΩπ•—Ω…}’…∞∞ÅÕ—Ö—’ÃÄÙÅï·ç±’ëïêπÕ—Ö—’Ã∞Å±ÖÕ—}Õïïπ}Õ•ùπÖ—’…îÄÙÅï·ç±’ëïêπ±ÖÕ—}Õïïπ}Õ•ùπÖ—’…î∞Å’¡ëÖ—ïë}Ö–ÄÙÅï·ç±’ëïêπ’¡ëÖ—ïë}Ö—Ä∞(ÄÄÄÅ¡…Ωô•±îπ•ê∞(ÄÄÄÅ¡…Ωô•±îπÖ…—•Õ—-ï‰∞(ÄÄÄÅ¡…Ωô•±îπÖ…—•Õ—9Öµî∞(ÄÄÄÅ¡…Ωô•±îπ¡±Ö—ôΩ…¥∞(ÄÄÄÅ¡…Ωô•±îπ¡…Ωô•±ïU…∞∞(ÄÄÄÅ¡…Ωô•±îπ¡…Ωô•±ï%ê∞(ÄÄÄÅ¡…Ωô•±îπµΩπ•—Ω…U…∞∞(ÄÄÄÅ¡…Ωô•±îπÕ—Ö—’Ã∞(ÄÄÄÅ¡…Ωô•±îπ±ÖÕ—MïïπM•ùπÖ—’…î∞(ÄÄ§Ï(ÄÅ…ï—’…∏ÅÏÄ∏∏π¡…Ωô•±î∞Å’¡ëÖ—ïë–ËÅπï‹ÅÖ—î†§π—Ω%M=M—…•πú†§ÅÙÏ)Ù()ï·¡Ω…–ÅÖÕÂπåÅô’πç—•Ω∏Åê≈U¡ëÖ—ï…—•Õ—A…Ωô•±ïM•ùπÖ—’…î°•êËÅÕ—…•πú∞ÅÕ•ùπÖ—’…îËÅÕ—…•πú§ËÅA…Ωµ•ÕîÒŸΩ•ê¯ÅÏ(ÄÅÖ›Ö•–ÅïπÕ’…ï≈Iï±ïÖÕïQÖâ±ïÃ†§Ï(ÄÅÖ›Ö•–Åê≈I’∏°ÅUAQÅÖ…—•Õ—}¡…Ωô•±ïÃÅMPÅ±ÖÕ—}Õïïπ}Õ•ùπÖ—’…îÄÙÄ¸∞Å’¡ëÖ—ïë}Ö–ÄÙÄëÌ9=]ÙÅ]!IÅ•êÄÙÄ˝Ä∞ÅÕ•ùπÖ—’…î∞Å•ê§Ï)Ù
