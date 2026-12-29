@@ -53,6 +53,7 @@ const groups = [
     children: [
       { href: "/about", label: "About RADARCharts" },
       { href: "/about/ecosystem", label: "Ecosystem" },
+      { href: "/foundry", label: "REM Foundry" },
     ],
   },
 ];
