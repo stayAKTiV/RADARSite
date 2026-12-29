@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 concurrency:
@@ -11,13 +12,13 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-android-tv:
-    name: Build Android TV APK
+  build-android:
+    name: Build Android APKs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     steps:
       - name: Check out source
@@ -74,15 +75,50 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Restore release signing identity
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RADARSITE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RADARSITE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RADARSITE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RADARSITE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret for ${name}."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/radarsite-release.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=radarsite-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          chmod 600 android/radarsite-release.jks android/keystore.properties
+
+      - name: Build signed release APKs
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./scripts/build-apk.sh
+
       - name: Build debug APKs
+        if: "!startsWith(github.ref, 'refs/tags/v')"
         run: ./scripts/build-apk.sh --debug-only
 
       - name: Confirm Android TV APK exists
         shell: bash
         run: |
-          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name '*-tv-debug.apk' | wc -l)
-          if [ "$tv_apk_count" -ne 1 ]; then
-            echo "::error::Expected exactly one TV debug APK, found $tv_apk_count"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            pattern='*-tv-release.apk'
+          else
+            pattern='*-tv-debug.apk'
+          fi
+          apk_count=$(find evidence/build-output -maxdepth 1 -type f -name "$pattern" | wc -l)
+          if [ "$apk_count" -ne 1 ]; then
+            echo "::error::Expected exactly one Android TV APK matching $pattern, found $apk_count"
             find evidence/build-output -maxdepth 1 -type f -print
             exit 1
           fi
@@ -90,10 +126,20 @@ jobs:
       - name: Upload Android TV APK and build evidence
         uses: actions/upload-artifact@v7
         with:
-          name: radarcharts-android-tv-debug-${{ github.sha }}
+          name: radarsite-android-tv-${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'debug' }}-${{ github.sha }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
           path: |
-            evidence/build-output/*-tv-debug.apk
+            evidence/build-output/*-tv-*.apk
+            evidence/build-output/SHA256SUMS
+            evidence/build-output/build-manifest.json
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            evidence/build-output/*-tv-release.apk
             evidence/build-output/SHA256SUMS
             evidence/build-output/build-manifest.json
