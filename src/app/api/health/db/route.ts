@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { classifyDatabaseError, databaseProvider, databaseSql, resolveNeonConnection } from "@/lib/database";
+import { d1All, isD1DatabaseConfigured } from "@/lib/d1-database";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,16 @@ export async function GET(request: NextRequest) {
   const expected = process.env.RADAR_RELEASE_DETECTOR_TOKEN;
   const internal = Boolean(expected && request.headers.get("authorization") === `Bearer ${expected}`);
   if (!session && !internal) return json({ error: "Admin authentication required" }, { status: 401 });
+
+  if (isD1DatabaseConfigured()) {
+    const startedAtD1 = Date.now();
+    try {
+      const rows = await d1All<{ ok: number; server_time: string }>("SELECT 1 AS ok, CURRENT_TIMESTAMP AS server_time");
+      return json({ ok: true, stage: "query", provider: "d1", latencyMs: Date.now() - startedAtD1, database: "d1:radarsite-studio", serverTime: rows[0]?.server_time ?? null });
+    } catch (error) {
+      return json({ ok: false, stage: "query", provider: "d1", latencyMs: Date.now() - startedAtD1, error: error instanceof Error ? error.message : String(error) }, { status: 503 });
+    }
+  }
 
   const url = process.env.DATABASE_URL;
   if (!url) return json({ ok: false, stage: "config", error: "DATABASE_URL is not configured" }, { status: 503 });

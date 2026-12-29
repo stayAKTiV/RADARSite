@@ -1,4 +1,6 @@
 import { databaseSql } from "@/lib/database";
+import { isD1DatabaseConfigured } from "@/lib/d1-database";
+import { d1GetReleaseLink, d1ListArtistProfiles, d1ListReleaseLinks, d1UpdateArtistProfileSignature, d1UpsertArtistProfile, d1UpsertReleaseLink } from "@/lib/release-links-d1";
 import fallbackReleaseLinks from "@/data/release-links.json";
 
 export type ReleasePlatform = { name: string; href: string; tone: string; verification?: "source" | "metadata"; kind?: "presave" | "stream" };
@@ -31,7 +33,7 @@ const PLATFORM_DEFINITIONS = [
 ] as const;
 
 function fallbackItems() { return fallbackReleaseLinks as ReleaseLink[]; }
-function databaseEnabled() { return Boolean(process.env.DATABASE_URL); }
+function databaseEnabled() { return isD1DatabaseConfigured() || Boolean(process.env.DATABASE_URL); }
 function sql() { return databaseSql(); }
 function text(value: unknown, max = 2000) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 export function slugify(value: string) { return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 160) || "release"; }
@@ -54,6 +56,7 @@ export function mergeVerifiedPlatformLinks(existing: ReleasePlatform[], discover
 }
 
 export async function ensureReleaseLinksTable() {
+  if (isD1DatabaseConfigured()) return;
   await sql()`CREATE TABLE IF NOT EXISTS release_links (id text PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, artist text NOT NULL, release_date text NOT NULL, cover_image text NOT NULL, source_url text NOT NULL, source_title text NOT NULL, platform_links jsonb NOT NULL DEFAULT '[]'::jsonb, status text NOT NULL DEFAULT 'published', updated_at timestamptz NOT NULL DEFAULT now(), artist_key text, detected_by text)`;
   await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS artist_key text`;
   await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS detected_by text`;
@@ -62,6 +65,12 @@ export async function ensureReleaseLinksTable() {
 
 export async function listReleaseLinks(): Promise<ReleaseLink[]> {
   if (!databaseEnabled()) return fallbackItems();
+  if (isD1DatabaseConfigured()) {
+    try {
+      const rows = await d1ListReleaseLinks();
+      return rows.length ? rows : fallbackItems();
+    } catch { return fallbackItems(); }
+  }
   try {
     await ensureReleaseLinksTable();
     const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy" FROM release_links ORDER BY updated_at DESC` as unknown as ReleaseLink[];
@@ -75,6 +84,13 @@ export async function getReleaseLink(slug: string): Promise<ReleaseLink | null> 
     const fallback = fallbackItems().find((item) => item.slug === normalized) || null;
     return fallback ? refreshReleaseLink(fallback) : null;
   }
+  if (isD1DatabaseConfigured()) {
+    try {
+      const row = await d1GetReleaseLink(normalized);
+      const release = row || fallbackItems().find((item) => item.slug === normalized) || null;
+      return release ? refreshReleaseLink(release) : null;
+    } catch { return fallbackItems().find((item) => item.slug === normalized) || null; }
+  }
   try {
     await ensureReleaseLinksTable();
     const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy" FROM release_links WHERE slug = ${normalized} AND status = 'published' LIMIT 1` as unknown as ReleaseLink[];
@@ -86,7 +102,8 @@ export async function getReleaseLink(slug: string): Promise<ReleaseLink | null> 
 
 export async function upsertReleaseLink(input: ReleaseLink): Promise<ReleaseLink> {
   const release = { ...input, slug: slugify(input.slug || input.title), platformLinks: uniquePlatforms(input.platformLinks), updatedAt: new Date().toISOString() };
-  if (!databaseEnabled()) throw new Error("DATABASE_URL is not configured; release links cannot be saved from this environment.");
+  if (!databaseEnabled()) throw new Error("No database is configured; release links cannot be saved from this environment.");
+  if (isD1DatabaseConfigured()) return await d1UpsertReleaseLink(release);
   await ensureReleaseLinksTable();
   await sql()`INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by) VALUES (${release.id}, ${release.slug}, ${release.title}, ${release.artist}, ${release.releaseDate}, ${release.coverImage}, ${release.sourceUrl}, ${release.sourceTitle}, ${JSON.stringify(release.platformLinks)}::jsonb, ${release.status}, now(), ${release.artistKey || null}, ${release.detectedBy || null}) ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, artist = EXCLUDED.artist, release_date = EXCLUDED.release_date, cover_image = EXCLUDED.cover_image, source_url = EXCLUDED.source_url, source_title = EXCLUDED.source_title, platform_links = EXCLUDED.platform_links, status = EXCLUDED.status, updated_at = now(), artist_key = EXCLUDED.artist_key, detected_by = EXCLUDED.detected_by`;
   return release;
@@ -149,17 +166,19 @@ async function refreshReleaseLinkNow(release: ReleaseLink): Promise<ReleaseLink>
 
 export async function listArtistProfiles(): Promise<ArtistProfile[]> {
   if (!databaseEnabled()) return [];
+  if (isD1DatabaseConfigured()) return await d1ListArtistProfiles();
   await ensureReleaseLinksTable();
   return await sql()`SELECT id, artist_key AS "artistKey", artist_name AS "artistName", platform, profile_url AS "profileUrl", profile_id AS "profileId", monitor_url AS "monitorUrl", status, last_seen_signature AS "lastSeenSignature", updated_at AS "updatedAt" FROM artist_profiles WHERE status = 'active' ORDER BY artist_name, platform` as unknown as ArtistProfile[];
 }
 export async function upsertArtistProfile(input: Omit<ArtistProfile, "updatedAt">): Promise<ArtistProfile> {
-  if (!databaseEnabled()) throw new Error("DATABASE_URL is not configured; artist profiles cannot be saved from this environment.");
-  await ensureReleaseLinksTable();
+  if (!databaseEnabled()) throw new Error("No database is configured; artist profiles cannot be saved from this environment.");
   const profile = { ...input, artistKey: slugify(input.artistKey || input.artistName) };
+  if (isD1DatabaseConfigured()) return await d1UpsertArtistProfile({ ...profile, updatedAt: new Date().toISOString() });
+  await ensureReleaseLinksTable();
   await sql()`INSERT INTO artist_profiles (id, artist_key, artist_name, platform, profile_url, profile_id, monitor_url, status, last_seen_signature, updated_at) VALUES (${profile.id}, ${profile.artistKey}, ${profile.artistName}, ${profile.platform}, ${profile.profileUrl}, ${profile.profileId}, ${profile.monitorUrl}, ${profile.status}, ${profile.lastSeenSignature}, now()) ON CONFLICT (artist_key, platform) DO UPDATE SET artist_name = EXCLUDED.artist_name, profile_url = EXCLUDED.profile_url, profile_id = EXCLUDED.profile_id, monitor_url = EXCLUDED.monitor_url, status = EXCLUDED.status, last_seen_signature = EXCLUDED.last_seen_signature, updated_at = now()`;
   return { ...profile, updatedAt: new Date().toISOString() };
 }
-export async function updateArtistProfileSignature(id: string, signature: string) { if (!databaseEnabled()) return; await sql()`UPDATE artist_profiles SET last_seen_signature = ${signature}, updated_at = now() WHERE id = ${id}`; }
+export async function updateArtistProfileSignature(id: string, signature: string) { if (!databaseEnabled()) return; if (isD1DatabaseConfigured()) { await d1UpdateArtistProfileSignature(id, signature); return; } await sql()`UPDATE artist_profiles SET last_seen_signature = ${signature}, updated_at = now() WHERE id = ${id}`; }
 
 function stripHtml(value: string) { return value.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim(); }
 function absoluteUrl(value: string, base: URL) { try { return new URL(value, base).toString(); } catch { return ""; } }
