@@ -33,6 +33,13 @@ export function StudioPendingIssuesPanel() {
     }
   }, []);
 
+  const summary = payload?.summary ?? {
+    total: payload?.issues?.length ?? 0,
+    critical: payload?.issues?.filter((issue) => issue.severity === "critical").length ?? 0,
+    warning: payload?.issues?.filter((issue) => issue.severity === "warning").length ?? 0,
+    info: payload?.issues?.filter((issue) => issue.severity === "info").length ?? 0,
+  };
+
   useEffect(() => { const timer = window.setTimeout(() => { void check(); }, 0); return () => window.clearTimeout(timer); }, [check]);
 
   return <section className="border-b border-neutral-800 bg-neutral-950 px-5 py-5 text-neutral-100 sm:px-8" aria-labelledby="studio-health-heading">
@@ -43,7 +50,7 @@ export function StudioPendingIssuesPanel() {
       </div>
       {error && <p role="alert" className="mt-4 border border-red-800 bg-red-950/30 p-3 font-mono text-[10px] uppercase leading-relaxed text-red-300">{error}</p>}
       {payload && !error && <>
-        <div className="mt-5 grid gap-2 sm:grid-cols-4"><div className="border border-neutral-800 p-3"><p className="font-mono text-[9px] uppercase text-neutral-500">Releases checked</p><strong className="mt-1 block text-2xl">{payload.releasesChecked}</strong></div><div className="border border-red-900 p-3"><p className="font-mono text-[9px] uppercase text-red-400">Critical</p><strong className="mt-1 block text-2xl text-red-300">{payload.summary.critical}</strong></div><div className="border border-yellow-900 p-3"><p className="font-mono text-[9px] uppercase text-yellow-400">Warnings</p><strong className="mt-1 block text-2xl text-yellow-300">{payload.summary.warning}</strong></div><div className="border border-neutral-800 p-3"><p className="font-mono text-[9px] uppercase text-neutral-500">Total pending</p><strong className="mt-1 block text-2xl">{payload.summary.total}</strong></div></div>
+        <div className="mt-5 grid gap-2 sm:grid-cols-4"><div className="border border-neutral-800 p-3"><p className="font-mono text-[9px] uppercase text-neutral-500">Releases checked</p><strong className="mt-1 block text-2xl">{payload.releasesChecked}</strong></div><div className="border border-red-900 p-3"><p className="font-mono text-[9px] uppercase text-red-400">Critical</p><strong className="mt-1 block text-2xl text-red-300">{summary.critical}</strong></div><div className="border border-yellow-900 p-3"><p className="font-mono text-[9px] uppercase text-yellow-400">Warnings</p><strong className="mt-1 block text-2xl text-yellow-300">{summary.warning}</strong></div><div className="border border-neutral-800 p-3"><p className="font-mono text-[9px] uppercase text-neutral-500">Total pending</p><strong className="mt-1 block text-2xl">{summary.total}</strong></div></div>
         {payload.issues.length === 0 ? <p className="mt-4 border border-emerald-800 bg-emerald-950/20 p-3 font-mono text-[10px] uppercase text-emerald-300">No pending issues found in the checked release records.</p> : <div className="mt-4 space-y-2">{payload.issues.map((issue, index) => <article key={`${issue.code}-${issue.entityId}-${index}`} className={`border p-3 ${severityClass[issue.severity]}`}><div className="flex flex-wrap items-center justify-between gap-2"><strong className="font-mono text-[10px] uppercase tracking-widest">{issue.title}</strong><span className="font-mono text-[9px] uppercase">{issue.severity}</span></div><p className="mt-2 text-sm font-semibold">{issue.entityLabel}</p><p className="mt-1 font-mono text-[10px] uppercase leading-relaxed opacity-80">Evidence: {issue.evidence}</p><p className="mt-1 font-mono text-[10px] uppercase leading-relaxed">Next: {issue.suggestedAction}</p></article>)}</div>}
         <p className="mt-4 font-mono text-[9px] uppercase text-neutral-600">Last checked {new Date(payload.checkedAt).toLocaleString()}.</p>
       </>}
