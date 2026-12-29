@@ -27,15 +27,12 @@
 .northpole-aurora-ribbon { transform-origin:center; animation:northpole-ribbon-wave 12s ease-in-out infinite alternate; }
 .northpole-aurora-ribbon--second { animation-duration:17s; animation-direction:alternate-reverse; }
 .northpole-forest { transform-origin:center bottom; animation:northpole-tree-sway 8s ease-in-out infinite alternate; }
-.northpole-sleigh { animation:northpole-sleigh-flight 19s linear infinite; transform:translate(0,45px); transform-box:fill-box; }
+.northpole-sleigh { animation:northpole-sleigh-flight 32s ease-in-out infinite; transform:translate(0,45px); transform-box:fill-box; }
 .northpole-flight { transform-origin:center; }
-.northpole-reindeer-legs { animation:northpole-hoof-run .42s ease-in-out infinite alternate; transform-origin:top; }
-.northpole-reindeer--middle .northpole-reindeer-legs { animation-delay:-.16s; }
-.northpole-reindeer--rear .northpole-reindeer-legs { animation-delay:-.28s; }
 .northpole-rudolph-nose { filter:drop-shadow(0 0 5px rgba(255,70,70,.9)); }
-.northpole-santa-wave { transform-origin:58px 42px; animation:northpole-santa-wave 1.15s ease-in-out infinite; }
-.northpole-santa-hand { animation:northpole-hand-glint 1.15s ease-in-out infinite; }
-.northpole-gift-sack { transform-origin:84px 45px; animation:northpole-sack-bounce 1.4s ease-in-out infinite; }
+.northpole-santa-wave { transform-origin:58px 42px; animation:northpole-santa-wave 2.8s ease-in-out infinite; }
+.northpole-santa-hand { animation:northpole-hand-glint 2.8s ease-in-out infinite; }
+.northpole-gift-sack { transform-origin:84px 45px; animation:northpole-sack-bounce 3.2s ease-in-out infinite; }
 .northpole-sleigh-body { filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
 .christmas-frost-snow { position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
 .christmas-frost-snow i {
@@ -62,15 +59,12 @@
 @keyframes northpole-ribbon-wave { from { transform:translate3d(-12px,-5px,0) skewY(-2deg); } to { transform:translate3d(16px,8px,0) skewY(2deg); } }
 @keyframes northpole-tree-sway { from { transform:rotate(-.4deg); } to { transform:rotate(.4deg); } }
 @keyframes northpole-sleigh-flight {
-  0% { transform:translate(-390px,37px) scale(.78); }
-  12% { transform:translate(-180px,29px) scale(.78); }
-  50% { transform:translate(510px,21px) scale(.78); }
-  88% { transform:translate(1110px,30px) scale(.78); }
-  100% { transform:translate(1510px,37px) scale(.78); }
-}
-@keyframes northpole-hoof-run {
-  from { transform:rotate(-13deg) translateY(-1px); }
-  to { transform:rotate(15deg) translateY(1px); }
+  /* A calm pass, then a full off-screen pause before the next appearance. */
+  0%, 4% { transform:translate(-390px,39px) scale(.78); }
+  16% { transform:translate(-180px,34px) scale(.78); }
+  32% { transform:translate(510px,29px) scale(.78); }
+  48% { transform:translate(1110px,34px) scale(.78); }
+  52%, 100% { transform:translate(1510px,39px) scale(.78); }
 }
 @keyframes northpole-santa-wave {
   0%,100% { transform:rotate(-8deg); }
