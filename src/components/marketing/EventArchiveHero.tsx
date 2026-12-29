@@ -1,95 +1,34 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import galleryImages from "@/app/(marketing)/stayaktiv/gallery-manifest.json";
 import styles from "./EventArchiveHero.module.css";
 
-const mobileVideo = "/media/stayaktiv/minz-xcape-fest-hero-mobile.mp4";
-const desktopVideo = "/media/stayaktiv/minz-xcape-fest-hero-desktop.mp4";
-const poster = "/media/stayaktiv/minz-xcape-fest-hero-poster.webp";
-const mobilePoster = "/media/stayaktiv/minz-xcape-fest-hero-poster-mobile.webp";
-
 export function EventArchiveHero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const setPlaybackState = (state: "loading" | "playing" | "blocked" | "error") => {
-      video.dataset.playbackState = state;
-    };
-
-    // The attributes cover the normal autoplay path. Setting the properties
-    // before calling play() also covers Safari/WebKit, which can inspect the
-    // element before React's markup attributes have been reflected.
-    const attemptPlayback = () => {
-      video.muted = true;
-      video.defaultMuted = true;
-      if (!video.paused) return;
-      if (video.ended) video.currentTime = 0;
-      setPlaybackState("loading");
-      void video.play()
-        .then(() => setPlaybackState("playing"))
-        .catch(() => {
-          // A browser may defer autoplay while the document is backgrounded.
-          // The visibility and media readiness listeners below retry without
-          // interrupting the poster fallback.
-          setPlaybackState("blocked");
-        });
-    };
-
-    const syncViewportPoster = () => {
-      const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      video.poster = isMobile ? mobilePoster : poster;
-      video.load();
-      attemptPlayback();
-    };
-
-    const mediaQuery = window.matchMedia("(max-width: 767px)");
-    const handleViewportChange = () => syncViewportPoster();
-    const handleMediaError = () => setPlaybackState("error");
-
-    setPlaybackState("loading");
-    syncViewportPoster();
-    video.addEventListener("canplay", attemptPlayback);
-    video.addEventListener("loadeddata", attemptPlayback);
-    video.addEventListener("error", handleMediaError);
-    video.addEventListener("stalled", handleMediaError);
-    document.addEventListener("visibilitychange", attemptPlayback);
-    mediaQuery.addEventListener("change", handleViewportChange);
-
-    return () => {
-      video.removeEventListener("canplay", attemptPlayback);
-      video.removeEventListener("loadeddata", attemptPlayback);
-      video.removeEventListener("error", handleMediaError);
-      video.removeEventListener("stalled", handleMediaError);
-      document.removeEventListener("visibilitychange", attemptPlayback);
-      mediaQuery.removeEventListener("change", handleViewportChange);
-    };
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % galleryImages.length);
+    }, 5600);
+    return () => window.clearInterval(timer);
   }, []);
 
+  const activeImage = galleryImages[activeIndex];
+
   return (
-    <section className={styles.hero} aria-labelledby="stayaktiv-archive-title">
-      <div className={styles.media}>
-        <video
-          ref={videoRef}
-          className={styles.video}
-          data-testid="stayaktiv-hero-video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster={poster}
-          aria-hidden="true"
-          disablePictureInPicture
-          disableRemotePlayback
-          controlsList="nodownload noplaybackrate"
-        >
-          <source src={mobileVideo} type="video/mp4" media="(max-width: 767px)" />
-          <source src={desktopVideo} type="video/mp4" />
-        </video>
+    <section className={styles.hero} aria-labelledby="stayaktiv-archive-title" data-testid="stayaktiv-image-hero">
+      <div className={styles.media} aria-live="off">
+        <Image
+          key={activeImage.src}
+          src={activeImage.src}
+          alt={activeImage.alt}
+          fill
+          priority
+          sizes="100vw"
+          className={styles.heroImage}
+        />
       </div>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.logoFlow} aria-hidden="true">
@@ -111,6 +50,11 @@ export function EventArchiveHero() {
         <p>Live rooms, listening sessions, and the next places where culture moves.</p>
       </div>
       <p className={styles.signature}>A live events lane by RADARCharts / Abuja to the world.</p>
+      <div className={styles.heroControls} aria-label="Hero image controls">
+        <button type="button" onClick={() => setActiveIndex((current) => (current - 1 + galleryImages.length) % galleryImages.length)} aria-label="Previous hero image">←</button>
+        <span aria-live="polite">{String(activeIndex + 1).padStart(2, "0")} / {String(galleryImages.length).padStart(2, "0")}</span>
+        <button type="button" onClick={() => setActiveIndex((current) => (current + 1) % galleryImages.length)} aria-label="Next hero image">→</button>
+      </div>
     </section>
   );
 }
