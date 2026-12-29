@@ -2,7 +2,33 @@
 
 Official site: https://remradar.com
 
-This repository contains the RADARSite web experience — a Next.js (App Router) site for remRADAR, built with TypeScript and Tailwind CSS, using Neon Postgres for content storage, Cloudflare R2 for media, and Sentry for monitoring.
+RADARSite is the web experience for RADARCharts by REM — built with TypeScript and Tailwind CSS, using Neon Postgres for content storage, Cloudflare R2 for media, and Sentry for monitoring.
+
+## Android TV app
+
+RADARSite also ships an Android TV application. The TV APK opens the RADARSite experience in a native Android shell, with TV navigation support.
+
+**Download the latest signed Android TV release:**  
+[GitHub Releases — RADARSite Android TV](https://github.com/stayAKTiV/RADARSite/releases/latest)
+
+Each tagged release publishes the signed `*-tv-release.apk` together with a SHA-256 checksum file and build manifest. Download the APK asset from the latest release page; verify it with the published `SHA256SUMS` file before installation.
+
+### Release process
+
+A version tag matching `v*` (for example, `v1.0.1`) triggers the Android release workflow. It builds the mobile and TV release variants, then attaches the Android TV APK and build evidence to a GitHub Release.
+
+Release signing is required. The repository does not store the signing keystore or passwords. Configure these GitHub Actions repository secrets before creating a release tag:
+
+| Secret | Value |
+| --- | --- |
+| `RADARSITE_KEYSTORE_BASE64` | Base64-encoded contents of the release `.jks` keystore |
+| `RADARSITE_KEYSTORE_PASSWORD` | Keystore password |
+| `RADARSITE_KEY_ALIAS` | Signing key alias |
+| `RADARSITE_KEY_PASSWORD` | Signing key password |
+
+Keep the original keystore and its credentials in a secure, backed-up password manager. **Never regenerate or replace the signing identity for an existing app**: future updates must use the same key. Do not commit the keystore, `keystore.properties`, or signing credentials.
+
+Pull requests and ordinary `main` pushes continue to produce debug APK artifacts for testing; version tags produce signed release APKs.
 
 ## Getting started
 
