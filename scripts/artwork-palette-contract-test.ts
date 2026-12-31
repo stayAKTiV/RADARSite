@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { dominantHueFromPixels } from "@/lib/artwork-palette";
+import { dominantHueFromPixels, getArtworkPaletteSource } from "@/lib/artwork-palette";
 
 function pixels(...rgb: Array<[number, number, number]>): Uint8ClampedArray {
   const data = new Uint8ClampedArray(rgb.length * 4);
@@ -30,3 +30,26 @@ assert.equal(greyOnly, null);
 assert.equal(dominantHueFromPixels(new Uint8ClampedArray(0)), null);
 
 console.log("Artwork palette contract passed: dominant-hue scoring, saturation weighting, transparent and grayscale guards.");
+
+const localArtwork = new URL(getArtworkPaletteSource("/releases/look-up-cover.webp", "https://remradar.com"));
+assert.equal(localArtwork.origin, "https://remradar.com");
+assert.equal(localArtwork.pathname, "/_next/image");
+assert.equal(localArtwork.searchParams.get("url"), "/releases/look-up-cover.webp");
+
+const spotifyArtworkUrl = "https://i.scdn.co/image/ab67616d0000b273example";
+const proxiedSpotifyArtwork = new URL(getArtworkPaletteSource(spotifyArtworkUrl, "https://remradar.com"));
+assert.equal(proxiedSpotifyArtwork.origin, "https://remradar.com");
+assert.equal(proxiedSpotifyArtwork.searchParams.get("url"), spotifyArtworkUrl);
+
+const alreadyOptimized = "https://remradar.com/_next/image?url=%2Freleases%2Fomolops-cover.webp&w=640&q=75";
+assert.equal(getArtworkPaletteSource(alreadyOptimized, "https://remradar.com"), alreadyOptimized);
+
+const blueArtworkWithRedAccent = dominantHueFromPixels(pixels(
+  ...Array.from({ length: 180 }, () => [30, 90, 220] as [number, number, number]),
+  ...Array.from({ length: 12 }, () => [235, 28, 43] as [number, number, number]),
+));
+assert.ok(blueArtworkWithRedAccent);
+assert.ok(blueArtworkWithRedAccent.hue > 205 && blueArtworkWithRedAccent.hue < 245,
+  `expected dominant blue artwork colour to beat a small red accent, got ${blueArtworkWithRedAccent.hue}`);
+
+console.log("Artwork palette source contract passed: same-origin sampling and per-cover dominant colour.");

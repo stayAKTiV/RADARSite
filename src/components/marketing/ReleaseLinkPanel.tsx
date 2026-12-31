@@ -28,21 +28,23 @@ function PlatformGlyph({ name }: { name: string }) {
 export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: ReleaseLink; linkState?: "presave" | "live" }) {
   const target = useMemo(() => releaseDate(release.releaseDate), [release.releaseDate]);
   const [remaining, setRemaining] = useState(() => getRemaining(target));
-  const [paletteVars, setPaletteVars] = useState<PaletteVars>({ ...DEFAULT_PALETTE_VARS });
+  const [paletteResult, setPaletteResult] = useState<{ artworkUrl: string; vars: PaletteVars } | null>(null);
+  const paletteVars = paletteResult?.artworkUrl === release.coverImage ? paletteResult.vars : DEFAULT_PALETTE_VARS;
   const dateLabel = useMemo(() => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Africa/Lagos" }).format(target).toUpperCase(), [target]);
   useEffect(() => { const timer = window.setInterval(() => setRemaining(getRemaining(target)), 1000); return () => window.clearInterval(timer); }, [target]);
   useEffect(() => {
     let active = true;
+    const artworkUrl = release.coverImage;
     const timer = window.setTimeout(() => {
       void extractArtworkPalette(release.coverImage).then((palette) => {
         if (!active || !palette) return;
         const saturation = Math.min(palette.saturation, 92);
-        setPaletteVars({
+        setPaletteResult({ artworkUrl, vars: {
           "--accent": `hsl(${palette.hue}, ${saturation}%, 62%)`,
           "--accent-bright": `hsl(${palette.hue}, ${saturation}%, 76%)`,
           "--release-h": String(palette.hue),
           "--release-sat": `${Math.min(saturation, 88)}%`,
-        });
+        } });
       });
     }, 0);
     return () => { active = false; window.clearTimeout(timer); };

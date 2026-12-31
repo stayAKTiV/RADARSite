@@ -3,10 +3,10 @@ export type ArtworkPalette = { hue: number; saturation: number; lightness: numbe
 const paletteCache = new Map<string, Promise<ArtworkPalette | null>>();
 
 export function dominantHueFromPixels(data: Uint8ClampedArray): ArtworkPalette | null {
-  let bestHue = -1;
-  let bestScore = -1;
-  let bestLightness = 0;
-  let bestSaturation = 0;
+  const bins = Array.from({ length: 36 }, () => ({
+    weight: 0, hueX: 0, hueY: 0, saturation: 0, lightness: 0,
+  }));
+
   for (let index = 0; index < data.length; index += 4) {
     if (data[index + 3] < 200) continue;
     const red = data[index] / 255;
@@ -16,23 +16,46 @@ export function dominantHueFromPixels(data: Uint8ClampedArray): ArtworkPalette |
     const min = Math.min(red, green, blue);
     const lightness = (max + min) / 2;
     const spread = max - min;
-    if (spread <= 0) continue;
+    if (spread < 0.075 || lightness < 0.06 || lightness > 0.96) continue;
+
     const saturation = spread / Math.max(max, 0.0001);
-    const score = (saturation * 0.25 + spread) * (0.55 + lightness * 0.25);
-    if (score <= bestScore) continue;
-    bestScore = score;
-    let hue;
+    let hue: number;
     if (max === red) hue = ((green - blue) / spread + (green < blue ? 6 : 0)) * 60;
     else if (max === green) hue = ((blue - red) / spread + 2) * 60;
     else hue = ((red - green) / spread + 4) * 60;
-    bestHue = hue;
-    bestLightness = Math.min(58, Math.max(18, lightness * 46));
-    bestSaturation = Math.min(85, saturation * 92) + 8;
+
+    const bin = bins[Math.floor(hue / 10) % 36];
+    const weight = saturation * (0.55 + Math.min(lightness, 1 - lightness) * 0.9);
+    const radians = hue * Math.PI / 180;
+    bin.weight += weight;
+    bin.hueX += Math.cos(radians) * weight;
+    bin.hueY += Math.sin(radians) * weight;
+    bin.saturation += saturation * weight;
+    bin.lightness += lightness * weight;
   }
-  if (bestHue < 0) return null;
-  const hue = Math.round(bestHue);
-  const light = Math.round(bestLightness);
-  return { hue, saturation: Math.round(bestSaturation), lightness: light };
+
+  const dominant = bins.reduce((best, bin) => bin.weight > best.weight ? bin : best, bins[0]);
+  if (dominant.weight <= 0) return null;
+  const hue = (Math.round((Math.atan2(dominant.hueY, dominant.hueX) * 180 / Math.PI + 360) % 360) + 360) % 360;
+  const saturation = Math.min(92, Math.max(24, (dominant.saturation / dominant.weight) * 100));
+  const lightness = Math.min(58, Math.max(18, (dominant.lightness / dominant.weight) * 46));
+  return { hue, saturation: Math.round(saturation), lightness: Math.round(lightness) };
+}
+
+/**
+ * Use Next's same-origin image optimizer for palette sampling. Remote Spotify
+ * and distributor artwork often omits CORS headers, which taints a canvas and
+ * makes every panel fall back to the same default accent colour.
+ */
+export function getArtworkPaletteSource(artworkUrl: string, origin: string): string {
+  if (/^(?:data|blob):/i.test(artworkUrl)) return artworkUrl;
+  const parsed = new URL(artworkUrl, origin);
+  if (parsed.origin === origin && parsed.pathname === "/_next/image") return parsed.toString();
+  const optimized = new URL("/_next/image", origin);
+  optimized.searchParams.set("url", artworkUrl);
+  optimized.searchParams.set("w", "64");
+  optimized.searchParams.set("q", "75");
+  return optimized.toString();
 }
 
 export function extractArtworkPalette(artworkUrl?: string): Promise<ArtworkPalette | null> {
@@ -57,7 +80,7 @@ export function extractArtworkPalette(artworkUrl?: string): Promise<ArtworkPalet
         finish(null);
       }
     };
-    image.src = artworkUrl;
+    try { image.src = getArtworkPaletteSource(artworkUrl, window.location.origin); } catch { finish(null); }
   });
   paletteCache.set(artworkUrl, palette);
   return palette;
