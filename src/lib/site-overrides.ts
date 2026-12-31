@@ -58,7 +58,7 @@ const defaultEcosystemNav: EcosystemNavItem[] = [
 ];
 
 export const defaultSiteOverrides: SiteOverrides = {
-  media: {}, logoText: "remRADAR", logoImage: "/radar-logo.webp", tickerIcon: "✨", tickerIconImage: "/radar-logo.webp", heroHeadline: [], heroSubheadline: "", tickerItems: [], featuredSlugs: [],
+  media: {}, logoText: "remRADAR", logoImage: "/radar-moon-logo.png", tickerIcon: "✨", tickerIconImage: "/radar-moon-logo.png", heroHeadline: [], heroSubheadline: "", tickerItems: [], featuredSlugs: [],
   seoTitle: "RADARCharts by REM", seoDescription: "RADARCharts by REM — protecting the music as remRADAR. Discover Nigerian and African music, artists, releases, stories, and culture.", socialImage: "", canonicalOverride: "", socialTitle: "RADARCharts by REM", socialDescription: "Protecting the music as remRADAR — Nigerian and African music discovery, artists, releases, stories, and culture.", siteName: "RADARCharts by REM", xHandle: "@radarcharts", socialAccounts: {},
   socialLinks: [
     { label: "Instagram", href: "https://www.instagram.com/remradar/", enabled: true }, { label: "X", href: "https://x.com/RADARCharts", enabled: true }, { label: "Facebook", href: "https://www.facebook.com/radarcharts/", enabled: true }, { label: "Threads", href: "https://www.threads.com/@remradar", enabled: true }, { label: "LinkedIn", href: "https://www.linkedin.com/company/radarcharts/", enabled: true }, { label: "YouTube", href: "https://www.youtube.com/@remradar", enabled: true }, { label: "TikTok", href: "https://www.tiktok.com/@radarcharts", enabled: true },
