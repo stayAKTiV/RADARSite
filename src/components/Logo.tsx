@@ -57,7 +57,7 @@ export function Logo({
       aria-label="remRADAR — home"
       className={cn("group/logo flex items-center gap-2.5", className)}
     >
-          <LogoMark imageSrc={parseSiteOverrides(overrides).logoImage || "/radar-logo.webp"} />
+          <LogoMark imageSrc={parseSiteOverrides(overrides).logoImage || "/radar-moon-logo.png"} />
       {showWordmark && (
         <span className="font-display text-lg font-extrabold leading-none tracking-tight">
           {logoText}
