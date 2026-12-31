@@ -1,154 +1,101 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, LockKeyhole, Package } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Download, LockKeyhole, Package, Share2 } from "lucide-react";
 import { foundryProducts, getFoundryProduct } from "@/lib/foundry-catalog";
 import { buildPageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
-
-export function generateStaticParams() {
-  return foundryProducts.map(({ slug }) => ({ slug }));
-}
+export function generateStaticParams() { return foundryProducts.map(({ slug }) => ({ slug })); }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getFoundryProduct(slug);
   if (!product) return buildPageMetadata({ title: "Product not found", path: "/foundry" });
-  return buildPageMetadata({
-    title: `${product.name} — REM Foundry`,
-    description: product.description,
-    path: `/foundry/${product.slug}`,
-  });
+  return buildPageMetadata({ title: `${product.name} — REM Foundry`, description: product.description, path: `/foundry/${product.slug}` });
 }
 
 export default async function FoundryProductPage({ params }: Props) {
   const { slug } = await params;
   const product = getFoundryProduct(slug);
   if (!product) notFound();
-
-  const isLive = product.status === "LIVE" && Boolean(product.destination);
+  const canOpen = Boolean(product.destination);
+  const canDownload = Boolean(product.packageUrl);
+  const ageRating = "Not yet rated";
+  const category = product.platforms.includes("Android TV") ? "TV & Entertainment" : product.category;
 
   return (
-    <article className="min-h-screen px-4 pb-24 pt-28 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink pb-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-        <span>REM FOUNDRY / PRODUCT FILE</span>
-        <Link href="/foundry" className="inline-flex items-center gap-2 hover:text-flare">
-          <ArrowLeft size={14} aria-hidden="true" /> BACK TO THE SHELF
-        </Link>
-      </div>
-
-      <header className="grid gap-10 border-b-2 border-ink py-12 md:grid-cols-[1.1fr_.9fr] md:py-20">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            {product.category}
-          </p>
-          <h1 className="mt-5 display text-[clamp(3.5rem,12vw,10rem)] leading-[0.78] tracking-[-0.085em]">
-            {product.name}<span className="text-flare">.</span>
-          </h1>
-          <p className="mt-8 max-w-2xl text-xl leading-relaxed md:text-2xl">{product.tagline}</p>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            {product.description}
-          </p>
+    <article className="min-h-screen px-4 pb-24 pt-24 md:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-5 flex items-center justify-between gap-4 text-xs font-mono uppercase tracking-[.14em] text-muted-foreground">
+          <span>REM FOUNDRY / APP DETAIL</span>
+          <Link href="/foundry" className="inline-flex items-center gap-2 hover:text-flare"><ArrowLeft size={14} /> All applications</Link>
         </div>
 
-        <aside className="flex min-h-[19rem] flex-col justify-between border-2 border-ink bg-secondary p-6 md:p-8">
-          <div className="flex items-center justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
-            <span>RELEASE RECORD</span>
-            <span>{product.status}</span>
+        {product.heroImage ? (
+          <div className="relative isolate mb-7 h-[230px] overflow-hidden rounded-2xl bg-secondary sm:h-[340px] md:h-[440px]">
+            <Image src={product.heroImage} alt={`${product.name} featured artwork`} fill priority unoptimized sizes="100vw" className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+            <div className="absolute bottom-5 left-5 text-xs font-mono font-semibold uppercase tracking-[.18em] text-white/80">A REM application</div>
           </div>
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Current build</p>
-            <p className="mt-3 display text-4xl leading-none md:text-5xl">{product.version}</p>
+        ) : (
+          <div className="mb-7 flex h-[230px] items-end rounded-2xl bg-[radial-gradient(ellipse_at_70%_30%,#555_0%,#202020_36%,#080808_78%)] p-6 sm:h-[340px] md:h-[440px]">
+            <p className="font-mono text-xs uppercase tracking-[.2em] text-white/65">A REM application / {product.category}</p>
           </div>
-          <p className="border-t border-ink/40 pt-4 text-sm leading-relaxed text-muted-foreground">
-            {product.releaseNote}
-          </p>
-          {isLive ? (
-            <a
-              href={product.destination}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex items-center justify-between gap-4 border-2 border-ink bg-ink px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-paper hover:bg-transparent hover:text-ink"
-            >
-              {product.destinationLabel || "Open product"} <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          ) : (
-            <div className="mt-6 inline-flex items-center gap-3 border-2 border-ink/40 px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              {product.status === "PRIVATE PREVIEW" ? <LockKeyhole size={15} /> : <Package size={15} />}
-              {product.status === "PRIVATE PREVIEW" ? "Authorised access only" : "Public release pending"}
-            </div>
-          )}
-        </aside>
-      </header>
+        )}
 
-      <section className="grid gap-10 border-b-2 border-ink py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(01 / Product captures)</p>
-          <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">INSIDE THE<br />BUILD.</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[1, 2].map((capture) => (
-            <div key={capture} className="flex min-h-44 flex-col justify-between border-2 border-dashed border-ink/45 bg-secondary p-5">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">SCREEN CAPTURE / {String(capture).padStart(2, "0")}</span>
-              <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                Verified product screenshots will appear here when captured from the corresponding release build.
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="flex flex-col gap-5 border-b border-ink/20 pb-7 sm:flex-row sm:items-center">
+          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[1.35rem] border border-ink/10 bg-secondary shadow-xl sm:h-28 sm:w-28">
+            {product.iconImage ? <Image src={product.iconImage} alt={`${product.name} app icon`} fill unoptimized sizes="112px" className="object-cover" /> : <span className="flex h-full items-center justify-center display text-4xl">{product.name.slice(0, 1)}</span>}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="display text-4xl leading-none tracking-tight sm:text-5xl">{product.name}</h1>
+            <p className="mt-2 text-base text-muted-foreground sm:text-lg">{product.subtitle}</p>
+            <p className="mt-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">{product.status}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {canOpen ? <a href={product.destination} target="_blank" rel="noreferrer" className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-flare px-6 py-3 text-sm font-semibold text-white hover:opacity-90">Open <ArrowUpRight size={15} /></a> :
+              canDownload ? <a href={product.packageUrl} className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-flare px-6 py-3 text-sm font-semibold text-white">Get <Download size={15} /></a> :
+              <span className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-muted-foreground"><Package size={15} /> Coming soon</span>}
+            <button type="button" aria-label="Share product" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 hover:bg-secondary"><Share2 size={17} /></button>
+          </div>
+        </section>
 
-      <section className="grid gap-10 border-b-2 border-ink py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(01 / Capabilities)</p>
-          <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">WHAT IT<br />CARRIES.</h2>
-        </div>
-        <ul className="border-t-2 border-ink">
-          {product.features.map((feature, index) => (
-            <li key={feature} className="flex items-start gap-4 border-b border-ink/50 py-5">
-              <span className="font-mono text-xs font-bold text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-              <span className="text-base leading-relaxed md:text-lg">{feature}</span>
-              <CheckCircle2 className="ml-auto mt-1 shrink-0" size={16} aria-hidden="true" />
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-label="App information" className="grid grid-cols-3 divide-x divide-ink/15 border-b border-ink/20 py-5 text-center">
+          <div className="px-2"><p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Ratings</p><p className="mt-2 text-sm font-semibold">Not yet rated</p><p className="mt-1 text-xs text-muted-foreground">No reviews yet</p></div>
+          <div className="px-2"><p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Age rating</p><p className="mt-2 text-sm font-semibold">{ageRating}</p><p className="mt-1 text-xs text-muted-foreground">Pending assessment</p></div>
+          <div className="px-2"><p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Category</p><p className="mt-2 text-sm font-semibold">{category}</p><p className="mt-1 text-xs text-muted-foreground">{product.platforms.join(" · ")}</p></div>
+        </section>
 
-      <section className="grid gap-10 py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(03 / Compatibility)</p>
-          <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">SUPPORTED<br />SURFACES.</h2>
-        </div>
-        <div className="flex flex-wrap content-start gap-2">
-          {product.platforms.map((platform) => (
-            <span key={platform} className="border-2 border-ink px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest">
-              {platform}
-            </span>
-          ))}
-        </div>
-      </section>
+        <section className="grid gap-8 border-b border-ink/20 py-8 md:grid-cols-[.65fr_1.35fr]">
+          <h2 className="display text-2xl sm:text-3xl">About this app</h2>
+          <div><p className="text-base leading-8 text-muted-foreground sm:text-lg">{product.description}</p>
+            <div className="mt-5 flex flex-wrap gap-2">{product.platforms.map((platform) => <span key={platform} className="rounded-full border border-ink/20 px-3 py-1.5 text-xs font-medium">{platform}</span>)}</div>
+          </div>
+        </section>
 
-      <section className="grid gap-8 border-t-2 border-ink py-12 md:grid-cols-[.7fr_1.3fr] md:py-16">
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(04 / Downloads)</p>
-          <h2 className="mt-4 display text-4xl leading-[.88] md:text-6xl">GET THE<br />BUILD.</h2>
-        </div>
-        <div className="flex min-h-36 flex-col justify-center border-2 border-ink p-6">
-          <p className="font-mono text-xs font-bold uppercase tracking-widest">No public package attached</p>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Download links will be activated only after a release artifact, checksum, source commit and supported-device verification are published.
-          </p>
-        </div>
-      </section>
+        <section className="border-b border-ink/20 py-8">
+          <div className="mb-5 flex items-end justify-between gap-4"><h2 className="display text-2xl sm:text-3xl">Preview</h2><span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Featured images</span></div>
+          {product.galleryImages.length ? <div className="flex snap-x gap-4 overflow-x-auto pb-3">{product.galleryImages.map((src, index) => <div key={src} className="relative aspect-[4/5] w-[min(72vw,300px)] shrink-0 snap-start overflow-hidden rounded-xl bg-secondary"><Image src={src} alt={`${product.name} featured image ${index + 1}`} fill unoptimized sizes="300px" className="object-cover" /></div>)}</div> : <div className="rounded-xl border border-dashed border-ink/30 bg-secondary/40 p-6 text-sm text-muted-foreground">Repository screenshots have not yet been added to this product gallery. The hero and icon will use the official repository assets once the social image is confirmed.</div>}
+        </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t-0 border-ink pt-6">
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          REM / BUILT HERE. RELEASED HERE.
-        </p>
-        <Link href="/foundry" className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest hover:text-flare">
-          Return to product shelf <ArrowLeft size={14} aria-hidden="true" />
-        </Link>
+        <section className="grid gap-8 border-b border-ink/20 py-8 md:grid-cols-[.65fr_1.35fr]">
+          <h2 className="display text-2xl sm:text-3xl">What’s included</h2>
+          <ul className="divide-y divide-ink/10">{product.features.map((feature) => <li key={feature} className="flex items-start gap-3 py-4 text-sm leading-6 sm:text-base"><CheckCircle2 size={17} className="mt-1 shrink-0 text-flare" />{feature}</li>)}</ul>
+        </section>
+
+        <section className="grid gap-8 border-b border-ink/20 py-8 md:grid-cols-[.65fr_1.35fr]">
+          <h2 className="display text-2xl sm:text-3xl">Release & downloads</h2>
+          <div className="rounded-xl bg-secondary p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3"><span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Current release</span><span className="rounded-full border border-ink/15 px-3 py-1 text-[10px] font-mono uppercase">{product.status}</span></div>
+            <p className="mt-4 text-sm leading-7 text-muted-foreground">{product.releaseNote}</p>
+            {canDownload ? <a href={product.packageUrl} className="mt-5 inline-flex items-center gap-2 rounded-full bg-flare px-5 py-3 text-sm font-semibold text-white"><Download size={16} />{product.packageLabel || "Download app"}</a> : <div className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole size={15} /> No verified release package published yet</div>}
+            <p className="mt-4 text-[11px] text-muted-foreground">Repository: <a className="underline underline-offset-4" href={`https://github.com/${product.repository}`} target="_blank" rel="noreferrer">{product.repository}</a></p>
+          </div>
+        </section>
+
+        <div className="pt-6 text-center text-[10px] font-mono uppercase tracking-[.2em] text-muted-foreground">REM / BUILT HERE. RELEASED HERE.</div>
       </div>
     </article>
   );
