@@ -46,7 +46,7 @@ assert.ok(renderer.includes("if (!running || !visible) return;"));
 assert.ok(geometry.includes('brainMeshVertices') && geometry.includes('brainWireVertices'));
 
 // The global molecular background is mounted once at the application root.
-assert.match(rootLayout, /<RadarMolecularBackground\\s*\\/>/);
+assert.match(rootLayout, /<RadarMolecularBackground\s*\/>/);
 assert.doesNotMatch(shell, /RadarMolecularBackground/);
 assert.doesNotMatch(shell, /DimbCosmicBackground/);
 assert.match(backgroundStyles, /position:\s*fixed/);
