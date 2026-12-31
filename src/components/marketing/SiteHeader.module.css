@@ -54,18 +54,19 @@
 .brandAvatar::after,
 .overlayAvatar::after {
   position: absolute;
-  inset: -18%;
+  inset: -34%;
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
     rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 252, 240, 0.55) 28deg,
-    rgba(255, 255, 255, 0) 62deg,
+    rgba(255, 250, 232, 0.9) 26deg,
+    rgba(255, 255, 255, 0) 70deg,
     rgba(255, 255, 255, 0) 360deg
   );
-  mask-image: radial-gradient(circle, transparent 58%, #000 66%, #000 78%, transparent 86%);
-  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 66%, #000 78%, transparent 86%);
+  mask-image: radial-gradient(circle, transparent 46%, #000 58%, #000 76%, transparent 92%);
+  -webkit-mask-image: radial-gradient(circle, transparent 46%, #000 58%, #000 76%, transparent 92%);
   mix-blend-mode: screen;
+  filter: blur(1.5px);
   content: "";
   pointer-events: none;
   animation: moonFlareSpin 9s linear infinite;
@@ -74,11 +75,11 @@
 @keyframes moonBreathe {
   0%, 100% {
     transform: scale(1);
-    filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.45)) drop-shadow(0 0 12px rgba(255, 240, 200, 0.22));
+    filter: drop-shadow(0 0 6px rgba(255, 248, 226, 0.7)) drop-shadow(0 0 16px rgba(255, 240, 200, 0.45)) drop-shadow(0 0 30px rgba(255, 232, 180, 0.22));
   }
   50% {
-    transform: scale(1.04);
-    filter: drop-shadow(0 0 9px rgba(255, 246, 220, 0.75)) drop-shadow(0 0 20px rgba(255, 240, 200, 0.4)) brightness(1.1);
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 10px rgba(255, 250, 232, 0.95)) drop-shadow(0 0 26px rgba(255, 240, 200, 0.7)) drop-shadow(0 0 46px rgba(255, 232, 180, 0.4)) brightness(1.12);
   }
 }
 
