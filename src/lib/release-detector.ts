@@ -1,4 +1,4 @@
-import { listArtistProfiles, listReleaseLinks, refreshReleaseLink, scrapeReleaseSource, updateArtistProfileSignature, upsertReleaseLink, type ArtistProfile, type ReleaseLink } from "@/lib/release-links";
+import { listArtistProfiles, listReleaseLinks, refreshReleaseLink, scrapeReleaseSource, updateArtistProfileSignature, upsertReleaseLink, mergeVerifiedPlatformLinks, type ArtistProfile, type ReleaseLink } from "@/lib/release-links";
 
 const MAX_PROFILE_BYTES = 2_000_000;
 const MAX_CANDIDATES = 12;
@@ -39,7 +39,7 @@ export async function runReleaseDetector(): Promise<DetectorResult> {
       await updateArtistProfileSignature(profile.id, snapshot.signature);
       result.candidatesFound += snapshot.candidates.length;
       for (const sourceUrl of snapshot.candidates) {
-        try { const scraped = await scrapeReleaseSource(sourceUrl); const release = await upsertReleaseLink({ ...scraped, artist: scraped.artist || profile.artistName, artistKey: profile.artistKey, detectedBy: `${profile.platform}:${profile.profileUrl}` }); result.releasesUpdated.push(release); } catch (error) { result.errors.push({ profile: `${profile.artistName} / ${profile.platform}`, error: error instanceof Error ? error.message : "Release scrape failed" }); }
+        try { const scraped = await scrapeReleaseSource(sourceUrl); const existing = releaseLinks.find((item) => item.slug === scraped.slug || item.sourceUrl === scraped.sourceUrl); const release = await upsertReleaseLink({ ...scraped, id: existing?.id || scraped.id, slug: existing?.slug || scraped.slug, artist: scraped.artist || profile.artistName, description: existing?.description || "", featuredArtists: existing?.featuredArtists || [], panelBackground: existing?.panelBackground || "", platformLinks: existing?.platformLinks?.length ? mergeVerifiedPlatformLinks(existing.platformLinks, scraped.platformLinks) : scraped.platformLinks, status: existing?.status || scraped.status, artistKey: profile.artistKey, detectedBy: `${profile.platform}:${profile.profileUrl}` }); result.releasesUpdated.push(release); } catch (error) { result.errors.push({ profile: `${profile.artistName} / ${profile.platform}`, error: error instanceof Error ? error.message : "Release scrape failed" }); }
       }
     } catch (error) { result.errors.push({ profile: `${profile.artistName} / ${profile.platform}`, error: error instanceof Error ? error.message : "Profile monitor failed" }); }
   }

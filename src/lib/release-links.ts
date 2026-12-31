@@ -17,6 +17,9 @@ export type ReleaseLink = {
    * this the browser fetched the full-size cover a second time.
    */
   backdropImage?: string;
+  description?: string;
+  featuredArtists?: string[];
+  panelBackground?: string;
   sourceUrl: string;
   sourceTitle: string;
   platformLinks: ReleasePlatform[];
@@ -60,6 +63,9 @@ export async function ensureReleaseLinksTable() {
   await sql()`CREATE TABLE IF NOT EXISTS release_links (id text PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, artist text NOT NULL, release_date text NOT NULL, cover_image text NOT NULL, source_url text NOT NULL, source_title text NOT NULL, platform_links jsonb NOT NULL DEFAULT '[]'::jsonb, status text NOT NULL DEFAULT 'published', updated_at timestamptz NOT NULL DEFAULT now(), artist_key text, detected_by text)`;
   await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS artist_key text`;
   await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS detected_by text`;
+  await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS description text NOT NULL DEFAULT ''`;
+  await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS featured_artists jsonb NOT NULL DEFAULT '[]'::jsonb`;
+  await sql()`ALTER TABLE release_links ADD COLUMN IF NOT EXISTS panel_background text NOT NULL DEFAULT ''`;
   await sql()`CREATE TABLE IF NOT EXISTS artist_profiles (id text PRIMARY KEY, artist_key text NOT NULL, artist_name text NOT NULL, platform text NOT NULL, profile_url text NOT NULL, profile_id text NOT NULL DEFAULT '', monitor_url text NOT NULL, status text NOT NULL DEFAULT 'active', last_seen_signature text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE (artist_key, platform))`;
 }
 
@@ -73,7 +79,7 @@ export async function listReleaseLinks(): Promise<ReleaseLink[]> {
   }
   try {
     await ensureReleaseLinksTable();
-    const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy" FROM release_links ORDER BY updated_at DESC` as unknown as ReleaseLink[];
+    const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy", description, featured_artists AS "featuredArtists", panel_background AS "panelBackground" FROM release_links ORDER BY updated_at DESC` as unknown as ReleaseLink[];
     return rows.length ? rows.map((row) => ({ ...row, platformLinks: uniquePlatforms(Array.isArray(row.platformLinks) ? row.platformLinks : []) })) : fallbackItems();
   } catch { return fallbackItems(); }
 }
@@ -93,7 +99,7 @@ export async function getReleaseLink(slug: string): Promise<ReleaseLink | null> 
   }
   try {
     await ensureReleaseLinksTable();
-    const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy" FROM release_links WHERE slug = ${normalized} AND status = 'published' LIMIT 1` as unknown as ReleaseLink[];
+    const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy", description, featured_artists AS "featuredArtists", panel_background AS "panelBackground" FROM release_links WHERE slug = ${normalized} AND status = 'published' LIMIT 1` as unknown as ReleaseLink[];
     const row = rows[0];
     const release = row ? { ...row, platformLinks: uniquePlatforms(Array.isArray(row.platformLinks) ? row.platformLinks : []) } : fallbackItems().find((item) => item.slug === normalized) || null;
     return release ? refreshReleaseLink(release) : null;
@@ -105,7 +111,7 @@ export async function upsertReleaseLink(input: ReleaseLink): Promise<ReleaseLink
   if (!databaseEnabled()) throw new Error("No database is configured; release links cannot be saved from this environment.");
   if (isD1DatabaseConfigured()) return await d1UpsertReleaseLink(release);
   await ensureReleaseLinksTable();
-  await sql()`INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by) VALUES (${release.id}, ${release.slug}, ${release.title}, ${release.artist}, ${release.releaseDate}, ${release.coverImage}, ${release.sourceUrl}, ${release.sourceTitle}, ${JSON.stringify(release.platformLinks)}::jsonb, ${release.status}, now(), ${release.artistKey || null}, ${release.detectedBy || null}) ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, artist = EXCLUDED.artist, release_date = EXCLUDED.release_date, cover_image = EXCLUDED.cover_image, source_url = EXCLUDED.source_url, source_title = EXCLUDED.source_title, platform_links = EXCLUDED.platform_links, status = EXCLUDED.status, updated_at = now(), artist_key = EXCLUDED.artist_key, detected_by = EXCLUDED.detected_by`;
+  await sql()`INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by, description, featured_artists, panel_background) VALUES (${release.id}, ${release.slug}, ${release.title}, ${release.artist}, ${release.releaseDate}, ${release.coverImage}, ${release.sourceUrl}, ${release.sourceTitle}, ${JSON.stringify(release.platformLinks)}::jsonb, ${release.status}, now(), ${release.artistKey || null}, ${release.detectedBy || null}, ${release.description || ""}, ${JSON.stringify(release.featuredArtists || [])}::jsonb, ${release.panelBackground || ""}) ON CONFLICT (id) DO UPDATE SET slug = EXCLUDED.slug, title = EXCLUDED.title, artist = EXCLUDED.artist, release_date = EXCLUDED.release_date, cover_image = EXCLUDED.cover_image, source_url = EXCLUDED.source_url, source_title = EXCLUDED.source_title, platform_links = EXCLUDED.platform_links, status = EXCLUDED.status, updated_at = now(), artist_key = EXCLUDED.artist_key, detected_by = EXCLUDED.detected_by, description = EXCLUDED.description, featured_artists = EXCLUDED.featured_artists, panel_background = EXCLUDED.panel_background`;
   return release;
 }
 
@@ -149,6 +155,9 @@ async function refreshReleaseLinkNow(release: ReleaseLink): Promise<ReleaseLink>
     const refreshed = {
       ...release,
       ...scraped,
+      description: release.description || scraped.description || "",
+      featuredArtists: release.featuredArtists || scraped.featuredArtists || [],
+      panelBackground: release.panelBackground || scraped.panelBackground || "",
       id: release.id,
       slug: release.slug,
       sourceUrl: release.sourceUrl,

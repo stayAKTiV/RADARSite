@@ -11,7 +11,7 @@ import { d1All, d1First, d1Run } from "@/lib/d1-database";
 import type { ArtistProfile, ReleaseLink, ReleasePlatform } from "@/lib/release-links";
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
-const RELEASE_COLUMNS = 'id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy"';
+const RELEASE_COLUMNS = 'id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy", description, featured_artists AS "featuredArtists", panel_background AS "panelBackground"';
 const ARTIST_COLUMNS = 'id, artist_key AS "artistKey", artist_name AS "artistName", platform, profile_url AS "profileUrl", profile_id AS "profileId", monitor_url AS "monitorUrl", status, last_seen_signature AS "lastSeenSignature", updated_at AS "updatedAt"';
 
 let tablesReady: Promise<void> | null = null;
@@ -20,6 +20,11 @@ export async function ensureD1ReleaseTables(): Promise<void> {
   if (!tablesReady) {
     tablesReady = (async () => {
       await d1Run("CREATE TABLE IF NOT EXISTS release_links (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, artist TEXT NOT NULL, release_date TEXT NOT NULL, cover_image TEXT NOT NULL, source_url TEXT NOT NULL, source_title TEXT NOT NULL, platform_links TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'published', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, artist_key TEXT, detected_by TEXT)");
+      const releaseColumns = await d1All<{ name: string }>("PRAGMA table_info(release_links)");
+      const releaseColumnNames = new Set(releaseColumns.map((column) => column.name));
+      if (!releaseColumnNames.has("description")) await d1Run("ALTER TABLE release_links ADD COLUMN description TEXT NOT NULL DEFAULT ''");
+      if (!releaseColumnNames.has("featured_artists")) await d1Run("ALTER TABLE release_links ADD COLUMN featured_artists TEXT NOT NULL DEFAULT '[]'");
+      if (!releaseColumnNames.has("panel_background")) await d1Run("ALTER TABLE release_links ADD COLUMN panel_background TEXT NOT NULL DEFAULT ''");
       await d1Run("CREATE TABLE IF NOT EXISTS artist_profiles (id TEXT PRIMARY KEY, artist_key TEXT NOT NULL, artist_name TEXT NOT NULL, platform TEXT NOT NULL, profile_url TEXT NOT NULL, profile_id TEXT NOT NULL DEFAULT '', monitor_url TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', last_seen_signature TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (artist_key, platform))");
     })().catch((error) => {
       tablesReady = null;
@@ -39,7 +44,9 @@ function parsePlatformLinks(value: unknown): ReleasePlatform[] {
 }
 
 function normalizeRelease(row: Record<string, unknown>): ReleaseLink {
-  return { ...(row as unknown as ReleaseLink), platformLinks: parsePlatformLinks(row.platformLinks) };
+  let featuredArtists: unknown = row.featuredArtists;
+  if (typeof featuredArtists === "string") { try { featuredArtists = JSON.parse(featuredArtists); } catch { featuredArtists = []; } }
+  return { ...(row as unknown as ReleaseLink), description: typeof row.description === "string" ? row.description : "", featuredArtists: Array.isArray(featuredArtists) ? featuredArtists.filter((item): item is string => typeof item === "string") : [], panelBackground: typeof row.panelBackground === "string" ? row.panelBackground : "", platformLinks: parsePlatformLinks(row.platformLinks) };
 }
 
 export async function d1ListReleaseLinks(): Promise<ReleaseLink[]> {
@@ -57,7 +64,7 @@ export async function d1GetReleaseLink(slug: string): Promise<ReleaseLink | null
 export async function d1UpsertReleaseLink(release: ReleaseLink): Promise<ReleaseLink> {
   await ensureD1ReleaseTables();
   await d1Run(
-    `INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}, ?, ?) ON CONFLICT (slug) DO UPDATE SET title = excluded.title, artist = excluded.artist, release_date = excluded.release_date, cover_image = excluded.cover_image, source_url = excluded.source_url, source_title = excluded.source_title, platform_links = excluded.platform_links, status = excluded.status, updated_at = excluded.updated_at, artist_key = excluded.artist_key, detected_by = excluded.detected_by`,
+    `INSERT INTO release_links (id, slug, title, artist, release_date, cover_image, source_url, source_title, platform_links, status, updated_at, artist_key, detected_by, description, featured_artists, panel_background) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET slug = excluded.slug, title = excluded.title, artist = excluded.artist, release_date = excluded.release_date, cover_image = excluded.cover_image, source_url = excluded.source_url, source_title = excluded.source_title, platform_links = excluded.platform_links, status = excluded.status, updated_at = excluded.updated_at, artist_key = excluded.artist_key, detected_by = excluded.detected_by, description = excluded.description, featured_artists = excluded.featured_artists, panel_background = excluded.panel_background`,
     release.id,
     release.slug,
     release.title,
@@ -70,6 +77,9 @@ export async function d1UpsertReleaseLink(release: ReleaseLink): Promise<Release
     release.status,
     release.artistKey || null,
     release.detectedBy || null,
+    release.description || "",
+    JSON.stringify(release.featuredArtists || []),
+    release.panelBackground || "",
   );
   return release;
 }

@@ -47,7 +47,7 @@ export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: 
     }, 0);
     return () => { active = false; window.clearTimeout(timer); };
   }, [release.coverImage]);
-  const title = release.title.toUpperCase(); const artist = release.artist.toUpperCase(); const date = releaseDate(release.releaseDate);
+  const title = release.title.toUpperCase(); const artist = [release.artist, ...(release.featuredArtists || [])].join(" FEAT. ").toUpperCase(); const date = releaseDate(release.releaseDate);
   // The presave/stream decision is made on the server by resolveReleaseLinkState(), which
   // probes the Spotify source and reads where it actually lands. A floored day count is not
   // a release signal: it reads 0 for the whole final 24h, which used to flip the label to
@@ -61,7 +61,7 @@ export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: 
   // the optimised <img>. Prefer the release's own small backdrop variant; fall back to the
   // optimiser at a small width. q must be one of next.config's `qualities` ([75, 100]) or
   // the optimiser answers 400.
-  const backdropArt = release.backdropImage || `/_next/image?url=${encodeURIComponent(release.coverImage)}&w=384&q=75`;
+  const backdropArt = release.panelBackground || release.backdropImage || `/_next/image?url=${encodeURIComponent(release.coverImage)}&w=384&q=75`;
   return <main className={styles.page} style={{ "--release-art": `url(${backdropArt})`, ...paletteVars } as React.CSSProperties}>
     <div className={styles.backdrop} aria-hidden="true" />
     <section className={styles.frame} aria-labelledby="release-title">
@@ -77,6 +77,7 @@ export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: 
         </div>
       </div>
       <div className={styles.preSaveRow}><span className={styles.preSave}>{released ? "STREAM NOW" : "PRE-SAVE"}</span>{!released && <a className={styles.calendarLink} href={`/api/release-links/${release.slug}/calendar`}>ADD TO CALENDAR</a>}<span className={styles.releaseDate}>RELEASES {dateLabel}</span></div>
+      {release.description && <p style={{ maxWidth: 680, margin: "1.25rem auto", padding: "0 1.25rem", color: "rgba(255,255,255,.78)", fontSize: "0.95rem", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{release.description}</p>}
       <div className={styles.platformPanel}><p className={styles.platformHeading}>STREAM / SAVE</p><div className={styles.platformList}>{visiblePlatforms.map((platform) => <div className={`${styles.platformRow} ${styles[platform.tone] || ""}`} key={`${platform.name}-${platform.href}`}><span className={styles.platformName}><span className={`${styles.platformMark} ${styles[platform.tone] || ""}`} aria-hidden="true"><PlatformGlyph name={platform.name} /></span><span className={styles.platformLabel}>{platform.name}</span></span><a className={styles.listen} href={platform.href} target="_blank" rel="noreferrer">{platform.kind === "presave" ? "Pre-save" : "Listen"}</a></div>)}</div>{visiblePlatforms.length === 0 && <p className={styles.emptyLinks}>Verified listening links will appear here when the source confirms the live release.</p>}<p className={styles.footerLabel}>Distributed by The RADARMusic</p></div>
     </section>
     <BrandTicker className={styles.brandTicker} />
