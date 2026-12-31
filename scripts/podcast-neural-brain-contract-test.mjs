@@ -50,9 +50,9 @@ assert.ok(geometry.includes('brainMeshVertices') && geometry.includes('brainWire
 assert.match(rootLayout, /<RadarMolecularBackground\s*\/>/);
 assert.doesNotMatch(shell, /RadarMolecularBackground/);
 assert.match(rootLayout, /bg-transparent/);
-assert.match(rootLayout, /relative z-\\[1\\]/);
-assert.match(navigationStyles, /background:\\s*color-mix\\(in srgb, var\\(--paper\\) 82%, transparent\\)/);
-assert.match(navigationStyles, /backdrop-filter:\\s*blur\\(18px\\)/);
+assert.match(rootLayout, /relative z-\[1\]/);
+assert.match(navigationStyles, /background:\s*color-mix\(in srgb, var\(--paper\) 82%, transparent\)/);
+assert.match(navigationStyles, /backdrop-filter:\s*blur\(18px\)/);
 assert.doesNotMatch(shell, /DimbCosmicBackground/);
 assert.match(backgroundStyles, /position:\s*fixed/);
 assert.match(backgroundStyles, /pointer-events:\s*none/);
