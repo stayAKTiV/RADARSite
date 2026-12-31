@@ -5,7 +5,7 @@ REM Foundry is the application discovery and release storefront for Royal Empire
 ## Routes
 - Storefront: `/foundry`
 - Application detail: `/foundry/{slug}`
-- Production destination: `https://remradar.com/foundry`
+- Production destination: `https://foundry.remradar.com`
 
 ## Initial application catalogue
 1. **remRADAR** — RADARCharts mobile-facing web/PWA experience (RADARSite repository).
@@ -37,6 +37,16 @@ No package download is active unless a verified release artifact is attached. A 
 - iPMan: `public/og-image.png`, `public/icon-512.png`.
 
 Repository assets are referenced from their raw GitHub URLs. Add verified screenshots to `galleryImages` when they are present in the corresponding repository.
+
+## Cloudflare deployment
+
+- Production hostname: `https://foundry.remradar.com`.
+- Runtime: dedicated Cloudflare Worker named `rem-foundry`, built with the repository's existing Vinext + Cloudflare Vite integration.
+- Worker assets are served through Cloudflare Workers Static Assets; application/server routes execute in the Worker runtime.
+- The Foundry deployment is isolated from the main `radarsite-staging` Worker. The deployment workflow sets `REM_FOUNDRY_DEPLOY=1` at build and deploy time to select the dedicated Worker name.
+- GitHub Actions workflow: `.github/workflows/deploy-foundry-cloudflare.yml` (manual production dispatch from `main`). It reuses the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets and attaches the custom domain after deployment.
+- Cloudflare zone: `remradar.com`. The workflow attaches `foundry.remradar.com` to `rem-foundry`; Cloudflare provisions DNS/TLS for the Worker custom domain.
+- Do not change the primary `remradar.com` Worker, its routes, or its deployment workflow.
 
 ## Architecture
 - Catalogue: `src/lib/foundry-catalog.ts`
