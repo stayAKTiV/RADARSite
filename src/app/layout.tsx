@@ -40,7 +40,7 @@ export const metadata: Metadata = {
       "facebook-domain-verification": "jjstvw3kqp2ozxgeq3p3o151ys9cyy",
     },
   },
-  openGraph: { type: "website", locale: "en_NG", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION, url: SITE_URL, images: [{ url: `${SITE_URL}${DEFAULT_SOCIAL_IMAGE}`, width: 1200, height: 630, type: "image/png", alt: "RADARCharts global music and culture card" }] },
+  openGraph: { type: "website", locale: "en_NG", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION, url: SITE_URL, images: [{ url: `${SITE_URL}${DEFAULT_SOCIAL_IMAGE}`, width: 1200, height: 630, type: "image/jpeg", alt: "RADARCharts global music and culture card" }] },
   twitter: { card: "summary_large_image", site: "@radarcharts", creator: "@radarcharts", images: [`${SITE_URL}${DEFAULT_SOCIAL_IMAGE}`] },
   icons: {
     icon: [

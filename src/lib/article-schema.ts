@@ -32,7 +32,7 @@ export function buildArticleJsonLd(record: CmsRecord) {
           name: authorProfile.name,
           url: absoluteUrl(authorProfile.profilePath),
         },
-    publisher: { "@type": "Organization", name: "RADARCharts by REM", url: SITE_URL, logo: { "@type": "ImageObject", url: absoluteUrl("/radar-logo.webp") } },
+    publisher: { "@type": "Organization", name: "RADARCharts by REM", url: SITE_URL, logo: { "@type": "ImageObject", url: absoluteUrl("/radar-moon-logo.png") } },
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     url: canonical,
     ...(image ? { image: [{ "@type": "ImageObject", url: absoluteUrl(image), caption: record.featuredImageAlt || record.title || record.name || "RADAR editorial image" }] } : {}),

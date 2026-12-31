@@ -34,7 +34,7 @@ export function articleStructuredData(input: CmsRecord, canonicalUrl: string, im
       "@type": "Organization",
       name: "RADARCharts by REM",
       url: publicSiteUrl(),
-      logo: { "@type": "ImageObject", url: absolutePublicUrl("/radar-logo.webp") },
+      logo: { "@type": "ImageObject", url: absolutePublicUrl("/radar-moon-logo.png") },
     },
     inLanguage: "en",
   };
@@ -82,5 +82,5 @@ export function breadcrumbStructuredData(items: Array<{ name: string; url: strin
 }
 
 export function serializeJsonLd(data: Record<string, unknown>) {
-  return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (character) => ({ "<": "\\u003c", ">": "\\u003e", "&": "\\u0026", " ": "\\u2028", " ": "\\u2029" })[character] || character);
+  return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (character) => ({ "<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029" })[character] || character);
 }
