@@ -42,7 +42,7 @@ const readCachedPublicSiteOverrides = unstable_cache(
   { revalidate: 3600, tags: [PUBLIC_SITE_OVERRIDES_CACHE_TAG] },
 );
 
-export function safeSocialImageUrl(value: string | undefined, fallback = "/social/radar-moon-card.jpg") {
+export function safeSocialImageUrl(value: string | undefined, fallback = "/social/radar-global-card.png") {
   const candidate = value?.trim() || fallback;
   try {
     const parsed = new URL(candidate, publicSiteUrl());
