@@ -97,7 +97,7 @@ export function SiteHeader() {
   const overrides = parseSiteOverrides(snapshot);
   const radarMeUrl = overrides.radarMeUrl || RADARME_URL;
   const socials = overrides.socialLinks.filter((link) => link.enabled);
-  const logoImage = overrides.logoImage || "/radar-logo.webp";
+  const logoImage = overrides.logoImage || "/radar-moon-logo.png";
   const logoText = overrides.logoText || "remRADAR";
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
