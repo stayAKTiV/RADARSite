@@ -1,56 +1,48 @@
 # REM Foundry
 
-REM Foundry is the product shelf and release directory for applications built across Royal Empire Management and RADARCharts by REM.
+REM Foundry is the application discovery and release storefront for Royal Empire Management and RADARCharts by REM.
 
-## Public route
-
+## Routes
 - Storefront: `/foundry`
-- Product files: `/foundry/{slug}`
-- Production domain: `https://remradar.com/foundry`
+- Application detail: `/foundry/{slug}`
+- Production destination: `https://remradar.com/foundry`
 
-## First catalogue
+## Initial application catalogue
+1. **remRADAR** — RADARCharts mobile-facing web/PWA experience (RADARSite repository).
+2. **RADARMe** — Artist Success Operating System; mobile-first PWA prototype.
+3. **reCODE** — Mobile-IDE Compiler; Android phone companion with device-native JavaScript runtime.
+4. **iPMan** — Live global television experience; Android TV target and web application.
 
-The initial catalogue is deliberately limited to the five products approved for the first shelf:
+The catalogue is intentionally application-only. General projects, private agent infrastructure and non-app products are not included in this first shelf. New applications can be added by adding a catalogue record.
 
-1. RADARSite
-2. RADARMatrix
-3. Cineman
-4. RADARMe
-5. dUMb
+## App detail experience
+Each application has an App Store-inspired product page:
+- Repository social/hero artwork where available.
+- Official repository app icon.
+- Name and short subtitle.
+- Ratings, age-rating and category information frame. No user ratings or age classification are invented.
+- Repository-backed featured image gallery.
+- README-grounded product description and feature list.
+- Platform labels and release/download area.
 
-The shelf is a CSS 3D book/folder interaction. Selecting an item flips the object to reveal its reverse cover and updates the selected-build panel. The product file is a separate route with a release record, capabilities and supported surfaces.
+Missing social images or screenshots remain visibly unpopulated until verified repository assets are supplied. Never substitute unrelated artwork or fabricate a screenshot.
 
 ## Release integrity
+No package download is active unless a verified release artifact is attached. A release record should include version, build date, source commit, target platform/device matrix, artifact URL, SHA-256 checksum, release notes and verification status. GitHub Releases for RADARMe, reCODE and iPMan were empty at the time of this update, so their package links remain inactive. remRADAR links to the live web experience; it does not imply a native APK exists.
 
-The catalogue is not allowed to invent a version, package, compatibility claim or download URL. Only a product with a verified public destination is given an active outbound link. RADARMatrix is explicitly marked private preview; other products remain in development until their release artifacts and device checks are verified.
+## Asset sources
+- RADARSite: `public/android-chrome-512x512.png` app icon.
+- RADARMe: `public/backgrounds/main-bg.webp`, `public/icons/icon-512.png`.
+- reCODE: `assets/branding/recode-splash*.png`, `assets/branding/recode-app-icon.png`.
+- iPMan: `public/og-image.png`, `public/icon-512.png`.
 
-A future release record should include:
-
-- Product name and stable slug
-- Semantic version or explicit release label
-- Build date and source commit
-- Supported platform/device matrix
-- Download URL and artifact checksum
-- Release notes and verification status
-- Screenshots captured from the actual build
-
-Do not publish a download button until the corresponding artifact has been uploaded and its checksum and compatibility evidence have been checked.
-
-## Visual assets
-
-The first implementation uses authored 3D cover artwork rather than fabricated product screenshots. Add product screenshots only from verified current builds. This keeps the product directory honest while the release capture pipeline is completed.
+Repository assets are referenced from their raw GitHub URLs. Add verified screenshots to `galleryImages` when they are present in the corresponding repository.
 
 ## Architecture
+- Catalogue: `src/lib/foundry-catalog.ts`
+- Shelf: `src/components/marketing/FoundryShelf.tsx`
+- Product detail: `src/app/(marketing)/foundry/[slug]/page.tsx`
+- Contract test: `scripts/foundry-catalog-contract-test.ts`
+- Browser tests: `tests/e2e/foundry.spec.ts`
 
-- Product metadata: `src/lib/foundry-catalog.ts`
-- Shelf interaction: `src/components/marketing/FoundryShelf.tsx`
-- Shelf styling and 3D reveal: `src/components/marketing/FoundryShelf.module.css`
-- Storefront: `src/app/(marketing)/foundry/page.tsx`
-- Product files: `src/app/(marketing)/foundry/[slug]/page.tsx`
-- Contract check: `scripts/foundry-catalog-contract-test.ts`
-
-The shelf is implemented with CSS 3D transforms and React state. The existing Framer-related files in RADARSite are chart-specific shims/components, not a reusable bookshelf, so this implementation does not introduce an unrelated animation dependency.
-
-## Security and operations
-
-The storefront is public and read-only. It does not expose private repositories, credentials, Matrix admin controls, or private release packages. Founder-only tools remain behind their own authentication boundaries. Release publication and deployment are separate actions requiring verified artifacts and owner approval.
+The storefront is public and read-only. Private repositories, credentials, founder admin controls and private release packages must not be exposed. Release publication and deployment remain separate actions requiring verified artifacts and owner approval.
