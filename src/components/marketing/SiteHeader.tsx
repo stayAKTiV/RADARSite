@@ -232,7 +232,7 @@ export function SiteHeader() {
   } as CSSProperties;
 
   return (
-    <header className="sticky inset-x-0 top-0 z-50 border-b-2 border-ink bg-paper">
+    <header className="sticky inset-x-0 top-0 z-50 border-b-2 border-ink bg-paper backdrop-blur-xl">
       <div className={styles.headerRow}>
         <div inert={menuOpen} aria-hidden={menuOpen} className="flex min-w-0 items-stretch">
           <Link
