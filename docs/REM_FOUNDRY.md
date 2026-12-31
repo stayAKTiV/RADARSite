@@ -31,8 +31,8 @@ Missing social images or screenshots remain visibly unpopulated until verified r
 No package download is active unless a verified release artifact is attached. A release record should include version, build date, source commit, target platform/device matrix, artifact URL, SHA-256 checksum, release notes and verification status. GitHub Releases for RADARMe, reCODE and iPMan were empty at the time of this update, so their package links remain inactive. remRADAR links to the live web experience; it does not imply a native APK exists.
 
 ## Asset sources
-- RADARSite: `public/android-chrome-512x512.png` app icon.
-- RADARMe: `public/backgrounds/main-bg.webp`, `public/icons/icon-512.png`.
+- remRADAR / RADARSite: `public/social/radarcharts-share.jpg` hero artwork and `public/radar-moon-logo.png` app icon.
+- RADARMe: `public/media/radar-assets/radarme-featured.jpg`, `public/media/radar-assets/artist-spotlight.jpg`, `public/media/radar-assets/magazine-interview.jpg`, `public/media/brand/app-icon-512.png`.
 - reCODE: `assets/branding/recode-splash*.png`, `assets/branding/recode-app-icon.png`.
 - iPMan: `public/og-image.png`, `public/icon-512.png`.
 
