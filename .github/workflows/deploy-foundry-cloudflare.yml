@@ -1,0 +1,90 @@
+name: Deploy REM Foundry (Cloudflare Workers)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-rem-foundry-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required Cloudflare secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate required social-card derivatives
+        run: |
+          set -euo pipefail
+          npm run social-cards:generate
+          count=$(find public/social/cards -maxdepth 1 -type f -name '*.jpg' 2>/dev/null | wc -l)
+          echo "Generated social cards: $count"
+          test "$count" -gt 0 || { echo "::error::Social-card derivative generation produced no files"; exit 1; }
+
+      - name: Run Foundry catalogue contract test
+        run: npm run foundry:contract-test
+
+      - name: Build dedicated Foundry Worker
+        run: npm run build:vinext
+        env:
+          REM_FOUNDRY_DEPLOY: "1"
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+
+      - name: Deploy rem-foundry Worker
+        run: node node_modules/cf/bin/cf deploy --prebuilt --mode production --force --message="REM Foundry production deployment ${GITHUB_SHA}" --tag="${GITHUB_SHA::7}"
+        env:
+          REM_FOUNDRY_DEPLOY: "1"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Attach foundry.remradar.com custom domain
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/domains"
+          existing=$(curl -fsS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "$api")
+          if echo "$existing" | jq -e '.result[]? | select(.hostname == "foundry.remradar.com" and .service == "rem-foundry" and .enabled == true)' >/dev/null; then
+            echo "Foundry custom domain is already attached to rem-foundry."
+          else
+            payload=$(jq -n '{hostname:"foundry.remradar.com",service:"rem-foundry",enabled:true,previews_enabled:false}')
+            response=$(curl -fsS -X PUT "$api" -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H "Content-Type: application/json" --data "$payload")
+            echo "$response" | jq -e '.success == true' >/dev/null || { echo "$response"; exit 1; }
+          fi
+
+      - name: Verify Foundry hostname
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            code=$(curl -sS -L -o /tmp/foundry.html -w '%{http_code}' https://foundry.remradar.com/ || true)
+            echo "Attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ] && grep -qi "FOUNDRY" /tmp/foundry.html; then
+              echo "Foundry hostname serves the application."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Foundry hostname did not return the expected storefront. Inspect Worker logs and hostname routing."
+          exit 1
