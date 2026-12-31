@@ -1,22 +1,13 @@
 import assert from "node:assert/strict";
 import { foundryProducts, getFoundryProduct } from "../src/lib/foundry-catalog";
 
-assert.equal(foundryProducts.length, 5, "Foundry should list the five approved launch products");
-assert.deepEqual(
-  foundryProducts.map((product) => product.slug),
-  ["radarsite", "radarmatrix", "cineman", "radarme", "dumb"],
-  "Foundry product order and slugs should remain stable",
-);
-assert.equal(getFoundryProduct("radarsite")?.destination, "https://remradar.com");
-assert.equal(getFoundryProduct("radarmatrix")?.status, "PRIVATE PREVIEW");
+assert.deepEqual(foundryProducts.map((product) => product.slug), ["remradar", "radarme", "recode", "ipman"]);
+assert.equal(getFoundryProduct("recode")?.subtitle, "A mobile-IDE Compiler");
+assert.equal(getFoundryProduct("ipman")?.platforms.includes("Android TV"), true);
+assert.equal(getFoundryProduct("radarme")?.status, "IN DEVELOPMENT");
 assert.equal(getFoundryProduct("unknown-product"), undefined);
-assert.ok(
-  foundryProducts.every((product) => product.features.length >= 3 && product.platforms.length >= 1),
-  "Every product file needs capabilities and supported surfaces",
-);
-assert.ok(
-  foundryProducts.filter((product) => product.status !== "LIVE").every((product) => !product.destination),
-  "Unverified products must not expose invented public download destinations",
-);
-
-console.log("REM Foundry catalogue contract passed.");
+assert.ok(foundryProducts.every((product) => product.features.length >= 3 && product.platforms.length >= 1));
+assert.ok(foundryProducts.every((product) => product.repository && product.galleryImages));
+assert.ok(foundryProducts.filter((product) => product.status !== "LIVE").every((product) => !product.packageUrl));
+assert.equal(getFoundryProduct("remradar")?.destination, "https://remradar.com");
+console.log("REM Foundry application catalogue contract passed.");
