@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-paper">
       <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-paper md:flex">
         <Link href="/dashboard" className="group/logo flex h-16 items-center gap-3 border-b-2 border-ink px-6">
-          <LogoMark />
+          <LogoMark imageSrc="/radar-moon-logo.png" />
           <span className="display text-lg">RADARCharts</span>
         </Link>
         <p className="border-b-2 border-ink px-6 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
