@@ -19,7 +19,7 @@
 }
 .books {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
   gap: clamp(.55rem, 2vw, 1.5rem);
 }
