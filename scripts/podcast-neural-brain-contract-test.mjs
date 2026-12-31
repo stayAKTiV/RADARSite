@@ -9,6 +9,7 @@ const geometry = read("../src/components/marketing/neural-brain/brainData.js");
 const page = read("../src/app/(marketing)/radarmusic/podcast/page.tsx");
 const shell = read("../src/components/marketing/MarketingLayoutShell.tsx");
 const rootLayout = read("../src/app/layout.tsx");
+const navigationStyles = read("../src/components/marketing/SiteHeader.module.css");
 const background = read("../src/components/marketing/RadarMolecularBackground.tsx");
 const backgroundStyles = read("../src/components/marketing/RadarMolecularBackground.module.css");
 
@@ -48,6 +49,10 @@ assert.ok(geometry.includes('brainMeshVertices') && geometry.includes('brainWire
 // The global molecular background is mounted once at the application root.
 assert.match(rootLayout, /<RadarMolecularBackground\s*\/>/);
 assert.doesNotMatch(shell, /RadarMolecularBackground/);
+assert.match(rootLayout, /bg-transparent/);
+assert.match(rootLayout, /relative z-\\[1\\]/);
+assert.match(navigationStyles, /background:\\s*color-mix\\(in srgb, var\\(--paper\\) 82%, transparent\\)/);
+assert.match(navigationStyles, /backdrop-filter:\\s*blur\\(18px\\)/);
 assert.doesNotMatch(shell, /DimbCosmicBackground/);
 assert.match(backgroundStyles, /position:\s*fixed/);
 assert.match(backgroundStyles, /pointer-events:\s*none/);
