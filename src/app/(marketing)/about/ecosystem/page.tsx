@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -33,6 +34,18 @@ export default function EcosystemPage() {
           RADARCharts by REM is a connected music ecosystem. Choose a lane and follow the work.
         </p>
       </header>
+      <figure className="mb-10 md:mb-14">
+        <div className="relative aspect-[5/4] w-full overflow-hidden border-2 border-ink">
+          <Image
+            src="/images/about/ecosystem-signal.jpg"
+            alt="Two artists in conversation at a red table with microphones, recording a RADARCharts session."
+            fill
+            sizes="(min-width: 768px) 90vw, 100vw"
+            className="object-cover"
+            priority
+          />
+        </div>
+      </figure>
       <section className="border-y-2 border-ink" aria-label="RADARCharts ecosystem lanes">
         {lanes.map(([number, label, description]) => (
           <div key={number} className="grid gap-4 border-b-2 border-ink p-5 last:border-b-0 md:grid-cols-[0.12fr_0.32fr_0.56fr] md:items-center md:p-7">
