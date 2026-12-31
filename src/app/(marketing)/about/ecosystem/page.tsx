@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -38,6 +39,19 @@ export default function EcosystemPage() {
           releases, stories, projects, and events into one signal.
         </p>
       </header>
+
+      <figure className="mb-10 md:mb-14">
+        <div className="relative aspect-[5/4] w-full overflow-hidden border-2 border-ink">
+          <Image
+            src="/images/about/240de1f53vd22a7df07d327fd4c9c8bd.jpeg"
+            alt="Two artists seated at a red table with microphones during a RADARCharts conversation."
+            fill
+            sizes="(min-width: 768px) 90vw, 100vw"
+            className="object-cover"
+            priority
+          />
+        </div>
+      </figure>
 
       <section
         className="border-y-2 border-ink"
