@@ -8,6 +8,7 @@ const renderer = read("../src/components/marketing/neural-brain/NeuralBrain3D.ts
 const geometry = read("../src/components/marketing/neural-brain/brainData.js");
 const page = read("../src/app/(marketing)/radarmusic/podcast/page.tsx");
 const shell = read("../src/components/marketing/MarketingLayoutShell.tsx");
+const rootLayout = read("../src/app/layout.tsx");
 const background = read("../src/components/marketing/RadarMolecularBackground.tsx");
 const backgroundStyles = read("../src/components/marketing/RadarMolecularBackground.module.css");
 
@@ -44,8 +45,9 @@ assert.ok(renderer.includes("cancelAnimationFrame(frame)"));
 assert.ok(renderer.includes("if (!running || !visible) return;"));
 assert.ok(geometry.includes('brainMeshVertices') && geometry.includes('brainWireVertices'));
 
-// The global molecular background is a separate system, mounted once in the shell.
-assert.match(shell, /<RadarMolecularBackground\s*\/>/);
+// The global molecular background is mounted once at the application root.
+assert.match(rootLayout, /<RadarMolecularBackground\\s*\\/>/);
+assert.doesNotMatch(shell, /RadarMolecularBackground/);
 assert.doesNotMatch(shell, /DimbCosmicBackground/);
 assert.match(backgroundStyles, /position:\s*fixed/);
 assert.match(backgroundStyles, /pointer-events:\s*none/);
@@ -57,4 +59,4 @@ assert.match(page, /<DimbBrainOpener\s*\/>/);
 assert.match(page, /<DimbPodcast\s*\/>/);
 assert.match(page, /path: "\/radarmusic\/podcast"/);
 
-console.log('podcast neural brain contract passed: Matrix Three.js renderer in the hero, global molecular background separate, lifecycle and page structure intact');
+console.log('podcast neural brain contract passed: Matrix Three.js renderer in the hero, root-mounted global molecular background separate, lifecycle and page structure intact');
