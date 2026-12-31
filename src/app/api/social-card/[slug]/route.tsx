@@ -16,9 +16,9 @@ function safeImageUrl(source: string | undefined) {
   const candidate = getEffectiveImageUrl(source || "").effectiveUrl;
   try {
     const url = new URL(candidate, publicSiteUrl());
-    return url.protocol === "https:" ? url.toString() : `${publicSiteUrl()}/radar-logo.webp`;
+    return url.protocol === "https:" ? url.toString() : `${publicSiteUrl()}/radar-moon-logo.png`;
   } catch {
-    return `${publicSiteUrl()}/radar-logo.webp`;
+    return `${publicSiteUrl()}/radar-moon-logo.png`;
   }
 }
 
@@ -136,7 +136,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const excerptSource = record.excerpt || record.metaDescription || "";
   const excerpt = excerptSource.length > 110 ? `${excerptSource.slice(0, 109).trimEnd()}\u2026` : excerptSource;
   const imageUrl = cardImageUrl(decodedSlug, record.imageUrl || record.featuredImage);
-  const logoUrl = `${publicSiteUrl()}/radar-logo.webp`;
+  const logoUrl = `${publicSiteUrl()}/radar-moon-logo.png`;
   const byline = editorialAuthorProfile(record).byline;
   const [imageSource, logoSource, stayAktivSource] = await Promise.all([
     imageSourceForRenderer(imageUrl),
@@ -167,7 +167,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", padding: "54px 64px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-            <img src={logoSource} alt="RADARCharts" width="210" height="60" style={{ width: "210px", height: "60px", objectFit: "contain" }} />
+            <img src={logoSource} alt="RADARCharts" width="60" height="60" style={{ width: "60px", height: "60px", objectFit: "contain" }} />
           </div>
           <div style={{ display: "flex", color: "#f4f1ea", fontSize: 18, fontWeight: 700, letterSpacing: "2px" }}>RADARCHARTS.NET</div>
         </div>
