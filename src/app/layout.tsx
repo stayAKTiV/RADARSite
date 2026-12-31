@@ -7,6 +7,7 @@ import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistratio
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { MetricoolTracker } from "@/components/MetricoolTracker";
 import { TVNavigation } from "@/components/TVNavigation";
+import { RadarMolecularBackground } from "@/components/marketing/RadarMolecularBackground";
 import { StructuredData, organizationStructuredData, websiteStructuredDataGraph } from "@/components/StructuredData";
 import { DEFAULT_SOCIAL_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -67,7 +68,9 @@ export default function RootLayout({
       lang="en"
       className={`${archivo.variable} ${spaceMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="flex min-h-full flex-col bg-transparent text-foreground">
+        <RadarMolecularBackground />
+        <div className="relative z-[1] flex min-h-full flex-1 flex-col">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-flare focus:px-4 focus:py-3 focus:font-mono focus:text-xs focus:font-bold focus:text-flare-foreground">Skip to content</a>
         <StructuredData data={organizationStructuredData} />
         <StructuredData data={websiteStructuredDataGraph} />
@@ -77,6 +80,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <MetricoolTracker />
         {children}
+        </div>
       </body>
     </html>
   );
