@@ -1,115 +1,59 @@
 export type FoundryStatus = "LIVE" | "PRIVATE PREVIEW" | "IN DEVELOPMENT";
+export type FoundryPlatform = "Android phone" | "Android TV" | "Web" | "PWA";
 
 export type FoundryProduct = {
-  slug: string;
-  name: string;
-  category: string;
-  tagline: string;
-  description: string;
-  status: FoundryStatus;
-  version: string;
-  platforms: string[];
-  features: string[];
-  releaseNote: string;
-  destination?: string;
-  destinationLabel?: string;
+  slug: string; name: string; subtitle: string; category: string; description: string;
+  status: FoundryStatus; platforms: FoundryPlatform[]; repository: string;
+  heroImage?: string; iconImage?: string; galleryImages: string[]; features: string[];
+  releaseNote: string; destination?: string; destinationLabel?: string;
+  packageUrl?: string; packageLabel?: string; version?: string;
 };
+const raw = (owner: string, repo: string, path: string) =>
+  `https://raw.githubusercontent.com/${owner}/${repo}/main/${path}`;
 
 export const foundryProducts: FoundryProduct[] = [
   {
-    slug: "radarsite",
-    name: "RADARSite",
-    category: "The flagship signal",
-    tagline: "The public home of RADARCharts by REM.",
-    description:
-      "The editorial and discovery platform connecting emerging artists, releases, stories, campaigns and the wider RADARCharts ecosystem.",
-    status: "LIVE",
-    version: "Live web experience",
-    platforms: ["Web"],
-    features: [
-      "Artist and release discovery",
-      "Editorial, press and spotlight publishing",
-      "RADARCharts brand and project ecosystem",
-    ],
-    releaseNote:
-      "The public website is live at remradar.com. Native app packages are listed only when a release is published and verified.",
-    destination: "https://remradar.com",
-    destinationLabel: "Open RADARSite",
+    slug: "remradar", name: "remRADAR", subtitle: "The RADARCharts mobile experience",
+    category: "Music discovery & artist infrastructure",
+    description: "The mobile-facing home of RADARCharts by REM: an artist and release discovery experience connecting emerging music, editorial stories and the wider REM ecosystem.",
+    status: "LIVE", platforms: ["Web", "PWA"], repository: "stayAKTiV/RADARSite",
+    iconImage: raw("stayAKTiV", "RADARSite", "public/android-chrome-512x512.png"),
+    galleryImages: [],
+    features: ["Artist, music and release discovery", "Editorial stories, features and artist visibility", "A connected entry point to RADARCharts by REM"],
+    releaseNote: "The RADARSite web experience is live. A separate native Android package is not currently published in GitHub Releases.",
+    destination: "https://remradar.com", destinationLabel: "Open remRADAR",
   },
   {
-    slug: "radarmatrix",
-    name: "RADARMatrix",
-    category: "The neural command centre",
-    tagline: "Founder-led intelligence and operations.",
-    description:
-      "The private operational brain for RADARCharts by REM, coordinating projects, connected tools, agent workflows and approved execution.",
-    status: "PRIVATE PREVIEW",
-    version: "Private workspace",
-    platforms: ["Web", "Founder-authorised access"],
-    features: [
-      "Neural command-centre interface",
-      "Project and agent orchestration",
-      "Approval-gated operational actions",
-    ],
-    releaseNote:
-      "RADARMatrix is a controlled workspace. Public registration and anonymous access are not part of this release.",
+    slug: "radarme", name: "RADARMe", subtitle: "An Artist Success Operating System",
+    category: "Artist tools & career development",
+    description: "A mobile-first artist workspace bringing career tools, services, media, community and artist intelligence into one connected experience. The current repository describes a navigable, mock-data-driven prototype with backend enablement still outstanding.",
+    status: "IN DEVELOPMENT", platforms: ["Android phone", "PWA"], repository: "stayAKTiV/RADARMe",
+    heroImage: raw("stayAKTiV", "RADARMe", "public/backgrounds/main-bg.webp"),
+    iconImage: raw("stayAKTiV", "RADARMe", "public/icons/icon-512.png"),
+    galleryImages: [raw("stayAKTiV", "RADARMe", "public/backgrounds/main-bg.webp")],
+    features: ["RADARHub for artist services and business workflows", "MOTHERLand community and creative development", "RADARNetwork editorial, discovery and media", "RADAR Intelligence workspace and career insights"],
+    releaseNote: "The repository documents a prototype. Real authentication, backend services and production release validation remain in the project roadmap.",
   },
   {
-    slug: "cineman",
-    name: "Cineman",
-    category: "The screen experience",
-    tagline: "A focused cinema and live-TV environment.",
-    description:
-      "A television-first entertainment interface built around a clear Cinema experience, live-TV discovery and remote-friendly navigation.",
-    status: "IN DEVELOPMENT",
-    version: "Release package pending",
-    platforms: ["Android TV", "Web preview"],
-    features: [
-      "Cinema and live-TV navigation",
-      "Remote-control and D-pad interaction",
-      "Responsive layouts for television screens",
-    ],
-    releaseNote:
-      "The public release package and verified compatibility list will appear here after build and device validation.",
+    slug: "recode", name: "reCODE", subtitle: "A mobile-IDE Compiler",
+    category: "Developer tools",
+    description: "A mobile development companion with a device-native JavaScript runtime, local project workspace and in-app preview. The wider reCODE workstation brings a code editor, RADARMatrix, project and file management, a confined terminal, browser preview, GitHub and integrations into one shared project context.",
+    status: "IN DEVELOPMENT", platforms: ["Android phone"], repository: "remRADAR/reCODE",
+    heroImage: raw("remRADAR", "reCODE", "assets/branding/recode-splash.png"),
+    iconImage: raw("remRADAR", "reCODE", "assets/branding/recode-app-icon.png"),
+    galleryImages: [raw("remRADAR", "reCODE", "assets/branding/recode-splash-ios-portrait.png"), raw("remRADAR", "reCODE", "assets/branding/recode-splash-ios-landscape.png")],
+    features: ["Run JavaScript through a device-native runtime", "Keep project files in an application-private workspace", "Preview projects in a separate local WebView", "Desktop workstation with editor, terminal and integrations"],
+    releaseNote: "The repository reports passing TypeScript, tests, lint and web builds. Native Android compilation and physical-device validation are explicitly not yet verified.",
   },
   {
-    slug: "radarme",
-    name: "RADARMe",
-    category: "The artist operating system",
-    tagline: "A working space for the artist journey.",
-    description:
-      "A mobile-first artist success workspace bringing career tools, services, media, community and artist intelligence into one product.",
-    status: "IN DEVELOPMENT",
-    version: "Release package pending",
-    platforms: ["Mobile web", "Installable PWA"],
-    features: [
-      "Artist workspace and career tools",
-      "Services, media and creative network",
-      "A connected artist-success experience",
-    ],
-    releaseNote:
-      "The next public release record will include the verified app address, build version and supported-device details.",
-  },
-  {
-    slug: "dumb",
-    name: "dUMb",
-    category: "The podcast production room",
-    tagline: "A production workspace for spoken-word media.",
-    description:
-      "A podcast production operating system for recording, editing, mastering and preparing shows for distribution.",
-    status: "IN DEVELOPMENT",
-    version: "Release package pending",
-    platforms: ["Production workspace"],
-    features: [
-      "Podcast recording and production workflow",
-      "Voice-first mixing and mastering",
-      "Show preparation and publishing workflow",
-    ],
-    releaseNote:
-      "Public access and downloadable builds will be listed when the production release is ready.",
+    slug: "ipman", name: "iPMan", subtitle: "Live Global Television",
+    category: "Television & streaming",
+    description: "A television and streaming application with global channel discovery, stream-health status, scheduled channel-feed synchronisation and a cinema-style playback interface.",
+    status: "IN DEVELOPMENT", platforms: ["Android TV", "Web"], repository: "remRADAR/iPMan",
+    heroImage: raw("remRADAR", "iPMan", "public/og-image.png"),
+    iconImage: raw("remRADAR", "iPMan", "public/icon-512.png"), galleryImages: [],
+    features: ["Global channel categories and discovery", "Live, offline and checking stream-status indicators", "Cinema-style player with HLS playback controls", "Search and filters for category, country, language and resolution", "M3U and M3U8 playlist import"],
+    releaseNote: "The repository describes a web IPTV application. A verified Android TV APK has not yet been published as a GitHub Release.",
   },
 ];
-
-export function getFoundryProduct(slug: string) {
-  return foundryProducts.find((product) => product.slug === slug);
-}
+export function getFoundryProduct(slug: string) { return foundryProducts.find((product) => product.slug === slug); }
