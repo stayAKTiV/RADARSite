@@ -19,14 +19,13 @@
  * reports a delivery that did not happen.
  */
 import { databaseConfigured, databaseSql } from "@/lib/database";
-import { isD1DatabaseConfigured } from "@/lib/d1-database";
-import { d1All, d1First, d1Run } from "@/lib/d1-database";
 import { articlePath } from "@/lib/editorial-normalization";
-import { absoluteUrl, canonicalPath } from "@/lib/seo";
 import { deriveEditorialTaxonomy } from "@/lib/cms-taxonomy";
 import { articleCategories, categorySlug, pageCount } from "@/lib/article-taxonomy";
 import { EDITORIAL_ARCHIVE_PAGE_SIZE, recordsForEditorialType } from "@/lib/editorial-archives";
 import type { CmsRecord, ContentCollections } from "@/lib/content-server";
+import { dispatchWindsorSocial } from "@/lib/windsor-social";
+import { publicSiteUrl } from "@/lib/public-site";
 
 export const ROUTING_CHANNEL_IDS = [
   "site",
@@ -43,12 +42,11 @@ export type CoreChannelId = (typeof ROUTING_CHANNEL_IDS)[number];
  * absent the stop is `deferred`, never `delivered`.
  */
 export const EXTERNAL_CHANNELS = [
-  { id: "newsletter", label: "Newsletter", envKey: "ROUTING_NEWSLETTER_WEBHOOK_URL", secretKey: "ROUTING_NEWSLETTER_WEBHOOK_SECRET" },
-  { id: "x", label: "X / Twitter", envKey: "ROUTING_X_WEBHOOK_URL", secretKey: "ROUTING_X_WEBHOOK_SECRET" },
-  { id: "instagram", label: "Instagram", envKey: "ROUTING_INSTAGRAM_WEBHOOK_URL", secretKey: "ROUTING_INSTAGRAM_WEBHOOK_SECRET" },
-  { id: "facebook", label: "Facebook", envKey: "ROUTING_FACEBOOK_WEBHOOK_URL", secretKey: "ROUTING_FACEBOOK_WEBHOOK_SECRET" },
-  { id: "linkedin", label: "LinkedIn", envKey: "ROUTING_LINKEDIN_WEBHOOK_URL", secretKey: "ROUTING_LINKEDIN_WEBHOOK_SECRET" },
-  { id: "whatsapp", label: "WhatsApp Broadcast", envKey: "ROUTING_WHATSAPP_WEBHOOK_URL", secretKey: "ROUTING_WHATSAPP_WEBHOOK_SECRET" },
+  { id: "instagram", label: "Instagram Story", target: "instagram:create_story" },
+  { id: "facebook-story", label: "Facebook Story", target: "facebook_organic:create_photo_story" },
+  { id: "facebook-page", label: "Facebook Page post", target: "facebook_organic:create_photo_post" },
+  { id: "linkedin", label: "LinkedIn Page post", target: "linkedin_organic:create_image_post" },
+  { id: "tiktok", label: "TikTok video", target: "tiktok_organic:create_video_post" },
 ] as const;
 
 export type ExternalChannelId = (typeof EXTERNAL_CHANNELS)[number]["id"];
@@ -162,17 +160,21 @@ export function resolveArticleItinerary(record: CmsRecord): RoutingItinerary {
   }
 
   for (const external of EXTERNAL_CHANNELS) {
-    const endpoint = text(process.env[external.envKey as keyof typeof process.env] as unknown as string, 2000);
+    const missing: string[] = [];
+    if (process.env.RADAR_SOCIAL_PUBLISHING_ENABLED !== "true") missing.push("RADAR_SOCIAL_PUBLISHING_ENABLED=true");
+    if (!text(process.env.WINDSOR_API_KEY, 4000)) missing.push("WINDSOR_API_KEY (Worker secret)");
+    if (external.id === "tiktok" && (!text(process.env.RADAR_TIKTOK_RENDERER_URL, 2000) || !text(process.env.RADAR_TIKTOK_RENDERER_SECRET, 4000))) {
+      missing.push("RADAR_TIKTOK_RENDERER_URL and RADAR_TIKTOK_RENDERER_SECRET");
+    }
     stops.push({
       channel: external.id,
       label: external.label,
-      // Keep exterior stops after every owned surface: an article should be
-      // complete on our own site before it is announced anywhere else.
+      // Owned surfaces are completed before any external announcement.
       order: 10 + stops.length,
       automatic: false,
-      ...(endpoint ? {} : { requiresConfig: external.envKey }),
-      target: endpoint || "unconfigured",
-      rationale: `${external.label} needs ${external.envKey} before a delivery can be recorded.`,
+      ...(missing.length ? { requiresConfig: missing.join("; ") } : {}),
+      target: external.target,
+      rationale: missing.length ? `Waiting for ${missing.join("; ")}.` : `Publish through the connected Windsor.ai ${external.label} account.`,
     });
   }
 
@@ -181,7 +183,7 @@ export function resolveArticleItinerary(record: CmsRecord): RoutingItinerary {
     slug,
     title: text(record.title || record.name, 300),
     canonicalPath: path,
-    canonicalUrl: absoluteUrl(canonicalPath(text(record.canonicalUrl, 500), path)),
+    canonicalUrl: text(record.canonicalUrl, 500) || `${publicSiteUrl()}${path}`,
     editorialType: taxonomy.editorialType,
     magazineSubtype: taxonomy.magazineSubtype,
     projectSection: taxonomy.projectSection,
@@ -221,12 +223,6 @@ function ledgerKey(articleKey: string, channel: string) {
 export async function ensureRoutingTables() {
   if (!databaseConfigured()) return;
   if (tablesEnsured) return;
-  if (isD1DatabaseConfigured()) {
-    await d1Run("CREATE TABLE IF NOT EXISTS article_route_ledger (article_key TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT NOT NULL DEFAULT '', target TEXT NOT NULL DEFAULT '', receipt TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, next_attempt_at TEXT NULL, PRIMARY KEY (article_key, channel))");
-    await d1Run("CREATE TABLE IF NOT EXISTS article_route_event (id TEXT PRIMARY KEY, article_key TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
-    tablesEnsured = true;
-    return;
-  }
   const sql = databaseSql();
   await sql`CREATE TABLE IF NOT EXISTS article_route_ledger (article_key text NOT NULL, channel text NOT NULL, status text NOT NULL, attempts integer NOT NULL DEFAULT 0, last_error text NOT NULL DEFAULT '', target text NOT NULL DEFAULT '', receipt text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now(), next_attempt_at timestamptz NULL, PRIMARY KEY (article_key, channel))`;
   await sql`CREATE TABLE IF NOT EXISTS article_route_event (id text PRIMARY KEY, article_key text NOT NULL, channel text NOT NULL, status text NOT NULL, detail text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now())`;
@@ -268,10 +264,6 @@ function rowToEntry(row: LedgerRow): LedgerEntry {
 export async function readLedgerEntry(articleKey: string, channel: ChannelId): Promise<LedgerEntry | null> {
   if (!databaseConfigured()) return memoryLedger.get(ledgerKey(articleKey, channel)) || null;
   await ensureRoutingTables();
-  if (isD1DatabaseConfigured()) {
-    const row = await d1First<LedgerRow>("SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ? AND channel = ? LIMIT 1", articleKey, channel);
-    return row ? rowToEntry(row) : null;
-  }
   const sql = databaseSql();
   const rows = await sql`SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ${articleKey} AND channel = ${channel} LIMIT 1` as LedgerRow[];
   return rows[0] ? rowToEntry(rows[0]) : null;
@@ -282,10 +274,6 @@ export async function readArticleLedger(articleKey: string): Promise<LedgerEntry
     return [...memoryLedger.values()].filter((entry) => entry.articleKey === articleKey);
   }
   await ensureRoutingTables();
-  if (isD1DatabaseConfigured()) {
-    const rows = await d1All<LedgerRow>("SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ?", articleKey);
-    return rows.map(rowToEntry);
-  }
   const sql = databaseSql();
   const rows = await sql`SELECT article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at FROM article_route_ledger WHERE article_key = ${articleKey}` as LedgerRow[];
   return rows.map(rowToEntry);
@@ -320,10 +308,6 @@ export async function writeLedgerEntry(write: LedgerWrite): Promise<LedgerEntry>
     return entry;
   }
   await ensureRoutingTables();
-  if (isD1DatabaseConfigured()) {
-    await d1Run("INSERT INTO article_route_ledger (article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at) VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), ?) ON CONFLICT (article_key, channel) DO UPDATE SET status = excluded.status, attempts = excluded.attempts, last_error = excluded.last_error, target = excluded.target, receipt = excluded.receipt, updated_at = excluded.updated_at, next_attempt_at = excluded.next_attempt_at", entry.articleKey, entry.channel, entry.status, entry.attempts, entry.lastError, entry.target, entry.receipt, entry.nextAttemptAt || null);
-    return entry;
-  }
   const sql = databaseSql();
   await sql`INSERT INTO article_route_ledger (article_key, channel, status, attempts, last_error, target, receipt, updated_at, next_attempt_at)
     VALUES (${entry.articleKey}, ${entry.channel}, ${entry.status}, ${entry.attempts}, ${entry.lastError}, ${entry.target}, ${entry.receipt}, now(), ${entry.nextAttemptAt ? new Date(entry.nextAttemptAt) : null})
@@ -335,12 +319,8 @@ export async function recordRouteEvent(input: { articleKey: string; channel: str
   if (!databaseConfigured()) return;
   try {
     await ensureRoutingTables();
-    const id = `${input.articleKey}:${input.channel}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-    if (isD1DatabaseConfigured()) {
-      await d1Run("INSERT INTO article_route_event (id, article_key, channel, status, detail) VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING", id, input.articleKey, input.channel, input.status, text(input.detail, 1000));
-      return;
-    }
     const sql = databaseSql();
+    const id = `${input.articleKey}:${input.channel}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
     await sql`INSERT INTO article_route_event (id, article_key, channel, status, detail) VALUES (${id}, ${input.articleKey}, ${input.channel}, ${input.status}, ${text(input.detail, 1000)}) ON CONFLICT (id) DO NOTHING`;
   } catch {
     // Audit trail must never be the reason a delivery is reported as failed.
@@ -380,43 +360,27 @@ export type RouteReport = {
 
 type Fetcher = typeof fetch;
 
-async function deliverExternal(stop: RouteStop, itinerary: RoutingItinerary, fetcher: Fetcher, dryRun: boolean): Promise<ChannelOutcome> {
+async function deliverExternal(stop: RouteStop, itinerary: RoutingItinerary, record: CmsRecord, fetcher: Fetcher, dryRun: boolean): Promise<ChannelOutcome> {
   if (stop.requiresConfig) {
-    return { channel: stop.channel, status: "deferred", target: stop.target, detail: `Waiting on ${stop.requiresConfig}` };
+    return { channel: stop.channel, status: "deferred", target: stop.target, detail: stop.requiresConfig };
   }
   if (dryRun) {
     return { channel: stop.channel, status: "deferred", target: stop.target, detail: "dry run: not dispatched" };
   }
-  const secret = (() => {
-    const definition = EXTERNAL_CHANNELS.find((item) => item.id === stop.channel);
-    return definition ? text(process.env[definition.secretKey as keyof typeof process.env] as unknown as string, 4000) : "";
-  })();
-  try {
-    const response = await fetcher(stop.target, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...(secret ? { authorization: `Bearer ${secret}` } : {}),
-      },
-      body: JSON.stringify({
-        slug: itinerary.slug,
-        title: itinerary.title,
-        url: itinerary.canonicalUrl,
-        excerpt: "",
-        editorialType: itinerary.editorialType,
-        magazineSubtype: itinerary.magazineSubtype,
-        projectSection: itinerary.projectSection,
-        categories: itinerary.categories,
-        socialCardUrl: `https://remradar.com/api/social-card/${encodeURIComponent(itinerary.slug)}`,
-        idempotencyKey: `${itinerary.articleKey}::${stop.channel}`,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response.ok) return { channel: stop.channel, status: "failed", target: stop.target, detail: `Adapter responded HTTP ${response.status}` };
-    return { channel: stop.channel, status: "delivered", target: stop.target, detail: `Adapter accepted the article (HTTP ${response.status})` };
-  } catch (error) {
-    return { channel: stop.channel, status: "failed", target: stop.target, detail: error instanceof Error ? error.message.slice(0, 300) : "adapter unreachable" };
+  const base = publicSiteUrl();
+  const slug = encodeURIComponent(itinerary.slug);
+  const result = await dispatchWindsorSocial({
+    channel: stop.channel as ExternalChannelId,
+    article: record,
+    canonicalUrl: itinerary.canonicalUrl,
+    socialCardUrl: `${base}/api/social-card/${slug}`,
+    storyImageUrl: `${base}/api/social-story/${slug}`,
+    fetcher,
+  });
+  if (result.ok) {
+    return { channel: stop.channel, status: "delivered", target: stop.target, detail: `Windsor accepted the ${stop.label} publication: ${result.receipt}` };
   }
+  return { channel: stop.channel, status: result.uncertain ? "in_flight" : "failed", target: stop.target, detail: result.detail };
 }
 
 export type RouteOptions = {
@@ -460,7 +424,16 @@ export async function routeArticle(record: CmsRecord, options: RouteOptions = {}
 
     let outcome: ChannelOutcome;
     if (isExternal) {
-      outcome = await deliverExternal(stop, itinerary, fetcher, options.dryRun === true);
+      if (existing?.status === "in_flight" && !options.force) {
+        outcomes.push({ channel: stop.channel, status: "in_flight", target: stop.target, detail: "A previous Windsor request has an uncertain outcome. Check the destination before forcing a retry to avoid duplicate publication." });
+        blocked.push(stop.channel);
+        continue;
+      }
+      if (!options.dryRun) {
+        await writeLedgerEntry({ articleKey: itinerary.articleKey, channel: stop.channel, status: "in_flight", target: stop.target, attempts: existing?.attempts || 0 });
+        await recordRouteEvent({ articleKey: itinerary.articleKey, channel: stop.channel, status: "in_flight", detail: "Windsor dispatch started." });
+      }
+      outcome = await deliverExternal(stop, itinerary, record, fetcher, options.dryRun === true);
     } else if (stop.requiresConfig) {
       outcome = { channel: stop.channel, status: "deferred", target: stop.target, detail: `Waiting on ${stop.requiresConfig}` };
     } else {
@@ -541,7 +514,7 @@ async function reachable(fetcher: Fetcher, url: string): Promise<{ ok: boolean; 
  */
 export async function verifyArticleRouting(itinerary: RoutingItinerary, options: VerifyOptions = {}): Promise<VerificationReport> {
   const fetcher = options.fetcher || fetch;
-  const base = (options.baseUrl || "https://remradar.com").replace(/\/+$/, "");
+  const base = (options.baseUrl || publicSiteUrl()).replace(/\/+$/, "");
   const checks: ChannelCheck[] = [];
 
   for (const stop of itinerary.stops) {

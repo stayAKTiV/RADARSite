@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { classifySpotifyDestination, releaseDayStart, resolveReleaseLinkState } from "@/lib/release-link-state";
 import type { ReleaseLink } from "@/lib/release-links";
 
+const originalFetch = globalThis.fetch;
+
 const PRESAVE_HREF = "https://paradoxrecords.ampsuite.com/releases/link-redirect?release_id=400&store_id=6";
 const UNFLIPPED_HREF = "https://example.com/distributor/pending-omolops";
 
@@ -52,7 +54,7 @@ assert.equal(finalHours.linkState, "presave");
 assert.equal(finalHours.platformLinks.length, 1);
 
 // --- rule 4: on release day the Spotify source decides --------------------------
-u// The distributor has not flipped the link yet -> stay presave, never claim a stream.
+// The distributor has not flipped the link yet -> stay presave, never claim a stream.
 const notYetFlipped = await resolveReleaseLinkState(release({ platformLinks: [{ name: "Spotify", tone: "spotify", href: UNFLIPPED_HREF, verification: "source", kind: "presave" }] }), new Date("2026-11-27T09:00:00Z"));
 assert.equal(notYetFlipped.linkState, "presave");
 assert.equal(notYetFlipped.platformLinks[0].kind, "presave");
