@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import type { ArtistProfile, ReleaseLink, ReleasePlatform } from "@/lib/release-links";
 import { ReleaseArtworkColorControls } from "@/components/admin/ReleaseArtworkColorControls";
@@ -14,14 +14,25 @@ export function ReleaseLinksStudio() {
  const [sourceUrl,setSourceUrl]=useState(""); const [release,setRelease]=useState<ReleaseLink|null>(null); const [editingId,setEditingId]=useState(""); const [originalSlug,setOriginalSlug]=useState(""); const [items,setItems]=useState<ReleaseLink[]>([]); const [profiles,setProfiles]=useState<ArtistProfile[]>([]); const [profile,setProfile]=useState(blankProfile); const [search,setSearch]=useState(""); const [state,setState]=useState<ApiState>({loading:false,error:"",message:""});
  const visible=useMemo(()=>items.filter(x=>(x.artist+" "+x.title+" "+x.slug).toLowerCase().includes(search.toLowerCase())),[items,search]);
  const patch=(p:Partial<ReleaseLink>)=>setRelease(x=>x?{...x,...p}:x);
- async function load(){const [a,b]=await Promise.all([request<{releases:ReleaseLink[]}>("/api/release-links",{cache:"no-store"}),request<{profiles:ArtistProfile[]}>("/api/release-detector",{cache:"no-store"})]);if(a.data)setItems(a.data.releases||[]);if(b.data)setProfiles(b.data.profiles||[]);}
- useEffect(()=>{void load();},[]);
+ const load = useCallback(async () => {
+  const [a,b]=await Promise.all([request<{releases:ReleaseLink[]}>("/api/release-links",{cache:"no-store"}),request<{profiles:ArtistProfile[]}>("/api/release-detector",{cache:"no-store"})]);
+  return { releases: a.data?.releases || undefined, profiles: b.data?.profiles || undefined };
+ },[]);
+ useEffect(()=>{
+  let active=true;
+  void load().then(({releases,profiles})=>{
+   if(!active)return;
+   if(releases)setItems(releases);
+   if(profiles)setProfiles(profiles);
+  });
+  return ()=>{active=false;};
+ },[load]);
  async function scrape(){setState({loading:true,error:"",message:""});const r=await request<{release:ReleaseLink}>("/api/release-links",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"scrape",sourceUrl})});if(!r.data){setState({loading:false,error:r.error||"Scrape failed",message:""});return;}setRelease({...blankRelease(),...r.data.release});setEditingId("");setOriginalSlug("");setState({loading:false,error:"",message:"Source scraped. Review and edit the panel before saving."});}
  function edit(item:ReleaseLink){setRelease({...blankRelease(),...item});setEditingId(item.id);setOriginalSlug(item.slug);setState({loading:false,error:"",message:"Editing saved release."});}
  async function save(){if(!release)return;setState({loading:true,error:"",message:""});const r=await request<{release:ReleaseLink}>("/api/release-links",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"save",release,previousSlug:originalSlug})});if(!r.data){setState({loading:false,error:r.error||"Save failed",message:""});return;}setRelease(r.data.release);setEditingId(r.data.release.id);setOriginalSlug(r.data.release.slug);setItems(xs=>[r.data!.release,...xs.filter(x=>x.id!==r.data!.release.id&&x.slug!==r.data!.release.slug)]);setState({loading:false,error:"",message:"Saved: /"+r.data.release.slug});}
  async function refresh(){if(!release?.sourceUrl)return;setState({loading:true,error:"",message:""});const r=await request<{release:ReleaseLink}>("/api/release-links",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"scrape",sourceUrl:release.sourceUrl})});if(!r.data){setState({loading:false,error:r.error||"Refresh failed",message:""});return;}setRelease(x=>x?{...r.data!.release,id:x.id,slug:x.slug,status:x.status,description:x.description,featuredArtists:x.featuredArtists,panelBackground:x.panelBackground,accentColor:x.accentColor,platformLinks:x.platformLinks}:r.data!.release);setState({loading:false,error:"",message:"Source refreshed; your editorial fields and platform edits were retained."});}
  async function saveProfile(){setState({loading:true,error:"",message:""});const r=await request<{profile:ArtistProfile}>("/api/release-detector",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"profile",profile})});if(!r.data){setState({loading:false,error:r.error||"Profile save failed",message:""});return;}setProfiles(xs=>[r.data!.profile,...xs.filter(x=>x.id!==r.data!.profile.id)]);setProfile(blankProfile);setState({loading:false,error:"",message:"Verified profile saved."});}
- async function runDetector(){setState({loading:true,error:"",message:""});const r=await request<{result:{profilesChecked:number;releasesUpdated:unknown[]}}>("/api/release-detector",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"run"})});if(!r.data){setState({loading:false,error:r.error||"Detector failed",message:""});return;}await load();setState({loading:false,error:"",message:"Checked "+r.data.result.profilesChecked+" profiles."});}
+ async function runDetector(){setState({loading:true,error:"",message:""});const r=await request<{result:{profilesChecked:number;releasesUpdated:unknown[]}}>("/api/release-detector",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"run"})});if(!r.data){setState({loading:false,error:r.error||"Detector failed",message:""});return;}const loaded=await load();if(loaded.releases)setItems(loaded.releases);if(loaded.profiles)setProfiles(loaded.profiles);setState({loading:false,error:"",message:"Checked "+r.data.result.profilesChecked+" profiles."});}
  function platformChange(i:number,p:Partial<ReleasePlatform>){if(release)patch({platformLinks:release.platformLinks.map((x,n)=>n===i?{...x,...p}:x)});}
  return <section className="border-t border-neutral-200 bg-white px-5 py-8 text-neutral-950 sm:px-8"><div className="mx-auto max-w-6xl">
  <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[.22em] text-neutral-500">RADARMusic / Release links</p><h2 className="mt-2 text-3xl font-black tracking-tight">Release Management Studio</h2><p className="mt-2 max-w-2xl text-sm text-neutral-600">Scrape a source, then take control of the release panel. Existing releases remain editable.</p></div><button onClick={()=>void runDetector()} disabled={state.loading} className={button}>Run detector now</button></div>
