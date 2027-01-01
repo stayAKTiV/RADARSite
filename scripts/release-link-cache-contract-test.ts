@@ -6,7 +6,7 @@ const studio = await readFile("src/components/admin/ReleaseLinksStudio.tsx", "ut
 const page = await readFile("src/app/[...cmsPath]/page.tsx", "utf8");
 
 assert.match(page, /export const revalidate = 3600/);
-assert.match(route, /revalidatePath\(\`\/\$\{saved\.slug\}\`\)/);
+assert.ok(route.includes("revalidatePath(`/${saved.slug}`)"));
 assert.match(route, /revalidatePath\(\`\/\$\{previousSlug\}\`\)/);
 assert.match(route, /revalidatePath\("\/sitemap\.xml"\)/);
 assert.match(studio, /previousSlug:originalSlug/);
