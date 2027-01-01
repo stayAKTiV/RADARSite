@@ -33,7 +33,7 @@ Neon Postgres (`src/lib/database.ts`) is kept only as a legacy fallback
 for non-Cloudflare environments; `databaseSql()` throws when D1 is
 configured so the two paths can never silently diverge.
 
-New `migrations/0006_scale_hardening.sql` adds:
+New `migrations/0007_scale_hardening.sql` adds:
 - List/sweep indexes: `release_links(status, release_date, updated_at)`,
   `content_media(migration_status, created_at)`, ledger retry index
   `(status, next_attempt_at)`, invoice `(status, created_at)`.
@@ -74,7 +74,7 @@ Cache + `next.config.ts` headers). Do not split writes across both.
   typescript-eslint when it supports TS7 — not a regression from this change.
 
 ## Remaining manual steps for the owner
-1. Apply migration 0006 to the remote D1 database (command above).
+1. Apply migration 0007 to the remote D1 database (command above).
 2. Set Worker secrets if enabling Windsor: `WINDSOR_API_KEY`,
    `RADAR_SOCIAL_PUBLISHING_ENABLED=true` (keep `false` until ready).
 3. Delete the 132 stale remote branches after confirming nothing is

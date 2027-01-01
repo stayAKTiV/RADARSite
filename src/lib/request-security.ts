@@ -44,7 +44,7 @@ export function rateLimit(request: NextRequest, scope: string, limit = 100) {
 }
 
 /**
- * Durable rate limit backed by D1 (`edge_rate_limits`, migration 0006).
+ * Durable rate limit backed by D1 (`edge_rate_limits`, migration 0007).
  * The in-memory `rateLimit` above is per-isolate: on Cloudflare each
  * isolate has its own Map, so an attacker (or a retry storm) can get
  * `limit x isolates` requests. This async variant is the one to use on
