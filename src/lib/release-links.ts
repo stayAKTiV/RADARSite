@@ -101,7 +101,7 @@ export async function getReleaseLink(slug: string): Promise<ReleaseLink | null> 
   }
   try {
     await ensureReleaseLinksTable();
-    const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy", description, featured_artists AS "featuredArtists", panel_background AS "panelBackground" FROM release_links WHERE slug = ${normalized} AND status = 'published' LIMIT 1` as unknown as ReleaseLink[];
+    const rows = await sql()`SELECT id, slug, title, artist, release_date AS "releaseDate", cover_image AS "coverImage", source_url AS "sourceUrl", source_title AS "sourceTitle", platform_links AS "platformLinks", status, updated_at AS "updatedAt", artist_key AS "artistKey", detected_by AS "detectedBy", description, featured_artists AS "featuredArtists", panel_background AS "panelBackground", accent_color AS "accentColor" FROM release_links WHERE slug = ${normalized} AND status = 'published' LIMIT 1` as unknown as ReleaseLink[];
     const row = rows[0];
     const release = row ? { ...row, platformLinks: uniquePlatforms(Array.isArray(row.platformLinks) ? row.platformLinks : []) } : fallbackItems().find((item) => item.slug === normalized) || null;
     return release ? refreshReleaseLink(release) : null;
