@@ -18,6 +18,7 @@ assert.equal(getClientAddress(unknownRequest), "unknown");
 
 const counts = new Map<string, number>();
 let capturedBucketKey = "";
+let counterQueries = 0;
 const fakeDatabase = {
   prepare(sql: string) {
     return {
@@ -26,10 +27,14 @@ const fakeDatabase = {
         capturedBucketKey = bucketKey;
         return {
           async run() {
-            if (sql.startsWith("INSERT")) counts.set(key, (counts.get(key) || 0) + 1);
+            if (sql.startsWith("DELETE")) return { meta: { changes: 0 } };
             return {};
           },
           async first() {
+            if (sql.startsWith("INSERT")) {
+              counterQueries += 1;
+              counts.set(key, (counts.get(key) || 0) + 1);
+            }
             return { count: counts.get(key) || 0 };
           },
         };
@@ -43,6 +48,7 @@ const first = await rateLimitDurable(request, "contract", 1, { failClosed: true 
 const second = await rateLimitDurable(request, "contract", 1, { failClosed: true });
 assert.equal(first.allowed, true);
 assert.equal(second.allowed, false);
+assert.equal(counterQueries, 2);
 assert.ok(capturedBucketKey.startsWith("contract:"));
 assert.ok(!capturedBucketKey.includes("203.0.113.17"));
 const expectedDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("203.0.113.17"));
@@ -58,7 +64,7 @@ const failingDatabase = {
       bind() {
         return {
           async run() { throw new Error("simulated D1 outage"); },
-          async first() { return null; },
+          async first() { throw new Error("simulated D1 outage"); },
         };
       },
     };
