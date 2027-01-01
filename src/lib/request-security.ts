@@ -73,15 +73,13 @@ export async function rateLimitDurable(
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(client));
     const clientHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
     const bucketKey = `${scope}:${clientHash}`;
-    await db
+    // One atomic D1 round-trip: INSERT/UPSERT returns the updated counter.
+    const row = await db
       .prepare(
         "INSERT INTO edge_rate_limits (bucket_key, window_start, count) VALUES (?, ?, 1) " +
-          "ON CONFLICT(bucket_key, window_start) DO UPDATE SET count = count + 1, updated_at = CURRENT_TIMESTAMP",
+          "ON CONFLICT(bucket_key, window_start) DO UPDATE SET count = count + 1, updated_at = CURRENT_TIMESTAMP " +
+          "RETURNING count",
       )
-      .bind(bucketKey, windowStart)
-      .run();
-    const row = await db
-      .prepare("SELECT count FROM edge_rate_limits WHERE bucket_key = ? AND window_start = ? LIMIT 1")
       .bind(bucketKey, windowStart)
       .first<{ count: number }>();
     const count = row?.count ?? 1;
