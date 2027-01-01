@@ -17,11 +17,13 @@ const unknownRequest = new NextRequest("https://remradar.com/api/test", {
 assert.equal(getClientAddress(unknownRequest), "unknown");
 
 const counts = new Map<string, number>();
+let capturedBucketKey = "";
 const fakeDatabase = {
   prepare(sql: string) {
     return {
       bind(bucketKey: string, windowStart: number) {
         const key = `${bucketKey}:${windowStart}`;
+        capturedBucketKey = bucketKey;
         return {
           async run() {
             if (sql.startsWith("INSERT")) counts.set(key, (counts.get(key) || 0) + 1);
@@ -41,6 +43,11 @@ const first = await rateLimitDurable(request, "contract", 1, { failClosed: true 
 const second = await rateLimitDurable(request, "contract", 1, { failClosed: true });
 assert.equal(first.allowed, true);
 assert.equal(second.allowed, false);
+assert.ok(capturedBucketKey.startsWith("contract:"));
+assert.ok(!capturedBucketKey.includes("203.0.113.17"));
+const expectedDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("203.0.113.17"));
+const expectedHash = Array.from(new Uint8Array(expectedDigest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+assert.equal(capturedBucketKey, `contract:${expectedHash}`);
 
 const unknown = await rateLimitDurable(unknownRequest, "unknown-client", 1, { failClosed: true });
 assert.equal(unknown.allowed, false);
