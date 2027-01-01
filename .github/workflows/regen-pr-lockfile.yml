@@ -1,0 +1,33 @@
+name: Regenerate branch lockfile
+
+on:
+  push:
+    branches: [fix/radar-playlist-seed-contract-4]
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fix/radar-playlist-seed-contract-4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.15.1
+      - name: Regenerate lockfile for the pinned TypeScript version
+        run: npm install --package-lock-only --no-audit --no-fund
+      - name: Commit regenerated lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already current."
+            exit 0
+          fi
+          git config user.name "lockfile-sync-bot"
+          git config user.email "lockfile-sync-bot@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore(deps): sync lockfile for TypeScript 6"
+          git push origin HEAD:fix/radar-playlist-seed-contract-4
