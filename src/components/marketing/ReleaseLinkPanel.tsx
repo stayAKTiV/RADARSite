@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./ReleaseLinkPanel.module.css";
 import { BrandTicker } from "./BrandTicker";
+import { ReleaseRadarSection } from "./ReleaseRadarSection";
 import type { ReleaseLink } from "@/lib/release-links";
 import { extractArtworkPalette } from "@/lib/artwork-palette";
 
@@ -83,5 +84,6 @@ export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: 
       <div className={styles.platformPanel}><p className={styles.platformHeading}>STREAM / SAVE</p><div className={styles.platformList}>{visiblePlatforms.map((platform) => <div className={`${styles.platformRow} ${styles[platform.tone] || ""}`} key={`${platform.name}-${platform.href}`}><span className={styles.platformName}><span className={`${styles.platformMark} ${styles[platform.tone] || ""}`} aria-hidden="true"><PlatformGlyph name={platform.name} /></span><span className={styles.platformLabel}>{platform.name}</span></span><a className={styles.listen} href={platform.href} target="_blank" rel="noreferrer">{platform.kind === "presave" ? "Pre-save" : "Listen"}</a></div>)}</div>{visiblePlatforms.length === 0 && <p className={styles.emptyLinks}>Verified listening links will appear here when the source confirms the live release.</p>}<p className={styles.footerLabel}>Distributed by The RADARMusic</p></div>
     </section>
     <BrandTicker className={styles.brandTicker} />
+    <ReleaseRadarSection />
   </main>;
 }

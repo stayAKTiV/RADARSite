@@ -1,0 +1,95 @@
+.section {
+  background: #050505;
+  color: #f7f7f2;
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 4vw, 2rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .18;
+  background-image: radial-gradient(circle at 80% 20%, rgba(255,255,255,.22), transparent 34%), linear-gradient(115deg, transparent 45%, rgba(255,255,255,.06) 100%);
+}
+.header, .footer {
+  align-items: center;
+  border-bottom: 1px solid rgba(247,247,242,.65);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+}
+.eyebrow, .profileLink, .kicker, .curator, .openLink {
+  font-family: var(--font-mono), monospace;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.eyebrow, .curator { color: #a4a4a0; margin: 0; }
+.profileLink, .openLink { color: #f7f7f2; text-decoration: none; }
+.profileLink:hover, .openLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.intro {
+  align-items: end;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(14rem, .6fr);
+  padding: clamp(2rem, 5vw, 4.5rem) 0;
+}
+.kicker { color: #a4a4a0; margin: 0 0 1rem; }
+.headingGroup h2 {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  line-height: .78;
+  margin: 0;
+  text-transform: uppercase;
+}
+.headingGroup h2 span { color: #a4a4a0; }
+.description {
+  color: #c5c5bf;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: clamp(.95rem, 1.4vw, 1.15rem);
+  line-height: 1.65;
+  margin: 0 0 .3rem;
+  max-width: 27rem;
+}
+.playerFrame {
+  background: #121212;
+  border: 1px solid rgba(247,247,242,.28);
+  line-height: 0;
+  margin: 0 auto;
+  max-width: 72rem;
+  overflow: hidden;
+  width: 100%;
+}
+.playerFrame iframe {
+  border: 0;
+  display: block;
+  height: 352px;
+  max-width: 100%;
+  width: 100%;
+}
+.footer {
+  border-bottom: 0;
+  border-top: 1px solid rgba(247,247,242,.65);
+  margin-top: 1rem;
+  padding: 1rem 0 0;
+}
+@media (max-width: 680px) {
+  .intro { align-items: start; grid-template-columns: 1fr; }
+  .headingGroup h2 { font-size: clamp(3.6rem, 19vw, 6.5rem); }
+  .description { max-width: 34rem; }
+  .header { align-items: flex-start; flex-direction: column; }
+  .playerFrame iframe { height: 352px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profileLink, .openLink { transition: none; }
+}
