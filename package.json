@@ -73,7 +73,8 @@
     "tv-nav:test": "node tv-nav/test/dpad.test.mjs",
     "tv-nav:runtime-test": "node tv-nav/test/tv-runtime.test.mjs",
     "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts",
-    "request-security:contract-test": "tsx scripts/request-security-contract-test.ts"
+    "request-security:contract-test": "tsx scripts/request-security-contract-test.ts",
+    "release-link-cache:contract-test": "tsx scripts/release-link-cache-contract-test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
