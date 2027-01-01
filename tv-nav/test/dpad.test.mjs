@@ -8,7 +8,6 @@
  * Run: node tv-nav/test/dpad.test.mjs
  * Exit code 0 = all assertions passed.
  */
-import { chromium } from '/app/node_modules/playwright/index.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -17,6 +16,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.resolve(ROOT, '..', 'evidence', 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
+
+// Playwright is a devDependency of the repo; import it from the repo so the
+// suite runs with a plain `node tv-nav/test/dpad.test.mjs` after `npm ci`.
+const { chromium } = await import('playwright');
 
 const results = [];
 let failures = 0;

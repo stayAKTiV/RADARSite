@@ -27,6 +27,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.widget.Toast
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
@@ -37,16 +38,26 @@ class MainActivity : BridgeActivity() {
         /** Mirrors android.minWebViewVersion in capacitor.config.json (single source: the config). */
         private const val FALLBACK_MIN_CHROMIUM_MAJOR = 87
 
+        /** Directional keys the spatial nav engine understands. */
         private val DPAD_KEYS = setOf(
             KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_DPAD_LEFT,
             KeyEvent.KEYCODE_DPAD_RIGHT,
         )
+
+        /** Remotes differ: some send DPAD_CENTER, some send ENTER. Both mean OK. */
+        private val OK_KEYS = setOf(
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_BUTTON_A,
+        )
     }
 
     private var webView: WebView? = null
     private var unsupportedShown = false
+    /** Timestamp of the first BACK at the root page, for the two-press exit. */
+    private var lastBackAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -162,24 +173,62 @@ class MainActivity : BridgeActivity() {
      * structure. Gated on BuildConfig.TV_FLAVOUR so the mobile flavour is unaffected.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (BuildConfig.TV_FLAVOUR && event.keyCode in DPAD_KEYS) {
-            val dir = when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_UP -> "up"
-                KeyEvent.KEYCODE_DPAD_DOWN -> "down"
-                KeyEvent.KEYCODE_DPAD_LEFT -> "left"
-                KeyEvent.KEYCODE_DPAD_RIGHT -> "right"
-                else -> null
-            }
-            if (dir != null && event.action == KeyEvent.ACTION_DOWN) {
-                val wv = webView
-                if (wv != null && !unsupportedShown) {
-                    // window.__radarDpad is installed by the TV nav engine; absent on
-                    // the phone product, where this branch never runs.
+        if (!BuildConfig.TV_FLAVOUR) return super.dispatchKeyEvent(event)
+
+        val wv = webView ?: return super.dispatchKeyEvent(event)
+        if (unsupportedShown) return super.dispatchKeyEvent(event)
+
+        // Directional: forward ACTION_DOWN (including hold repeats — the JS engine
+        // throttles them, see repeatThrottleMs) and swallow ACTION_UP so the page
+        // never scrolls itself while the remote is held.
+        if (event.keyCode in DPAD_KEYS) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                val dir = when (event.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_UP -> "up"
+                    KeyEvent.KEYCODE_DPAD_DOWN -> "down"
+                    KeyEvent.KEYCODE_DPAD_LEFT -> "left"
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> "right"
+                    else -> null
+                }
+                if (dir != null) {
+                    // window.__radarDpad is installed by TVNavigation on the TV
+                    // runtime; if it is missing (page not hydrated), nothing moves
+                    // but the app stays usable — the WebView's own focus remains.
                     wv.evaluateJavascript("window.__radarDpad && window.__radarDpad('$dir');", null)
-                    return true
                 }
             }
+            if (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP) {
+                return true
+            }
+            return super.dispatchKeyEvent(event)
         }
+
+        // OK / Enter: activate on ACTION_UP so a press fires exactly once.
+        if (event.keyCode in OK_KEYS) {
+            if (event.action == KeyEvent.ACTION_UP && event.repeatCount == 0) {
+                wv.evaluateJavascript(
+                    "window.__radarActivate ? window.__radarActivate() : " +
+                        "(document.activeElement && document.activeElement.click());",
+                    null,
+                )
+            }
+            return true
+        }
+
+        // BACK: history first, then a two-press exit so a stray BACK does not
+        // terminate the app from the home screen.
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+            if (wv.canGoBack()) {
+                wv.goBack()
+            } else if (System.currentTimeMillis() - lastBackAt < 2000L) {
+                finish()
+            } else {
+                lastBackAt = System.currentTimeMillis()
+                Toast.makeText(this, "Press back again to exit", Toast.LENGTH_SHORT).show()
+            }
+            return true
+        }
+
         return super.dispatchKeyEvent(event)
     }
 
