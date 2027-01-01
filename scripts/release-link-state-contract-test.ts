@@ -74,4 +74,12 @@ assert.match(panel, /const released = linkState === "live"/);
 assert.match(panel, /released \? "STREAM NOW" : "PRE-SAVE"/);
 assert.doesNotMatch(panel, /filter\(\(platform\) => platform\.kind === "stream"/);
 
+
+// --- every generated release page includes the shared Release Radar section -----
+assert.match(panel, /import \{ ReleaseRadarSection \} from "\.\/ReleaseRadarSection"/);
+const brandTickerRender = panel.indexOf("<BrandTicker className={styles.brandTicker} />");
+const releaseRadarRender = panel.indexOf("<ReleaseRadarSection />");
+assert.ok(brandTickerRender >= 0, "the release page brand ticker remains present");
+assert.ok(releaseRadarRender > brandTickerRender, "Release Radar follows the release content and ticker as the final page section");
+
 console.log("release-link-state contract test: all assertions passed");
