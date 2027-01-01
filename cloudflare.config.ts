@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, exports as cfExports } from "cf/config";
 import { createWorkersCacheConfig } from "@vinext/cloudflare/cache/config";
 
 // Response caching is served by Cloudflare's Workers Cache on the
@@ -16,6 +16,13 @@ const cache = await createWorkersCacheConfig();
 export default defineConfig({
   worker: defineWorker({
     ...cache,
+    // The pinned cf/config API expresses the legacy deleted_classes migration
+    // as a Durable Object lifecycle tombstone. This retires the previously
+    // deployed CacheMetadata namespace without reintroducing the class.
+    exports: {
+      ...cache.exports,
+      CacheMetadata: cfExports.durableObject({ state: "deleted" }),
+    },
     name: "radarsite-staging",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-10-28",
