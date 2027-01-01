@@ -12,7 +12,7 @@ import {
 import { getSessionCookieName, hasDatabase, isSessionValid } from "@/lib/studio-server";
 import { temporaryNotionImageBlocker } from "@/lib/notion-image-hygiene";
 import { temporaryImageUrlBlocker } from "@/lib/article-image-slots";
-import { isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import type { BulkAction, BulkActionResult } from "@/components/admin/studio-types";
 
 export const dynamic = "force-dynamic";
@@ -104,7 +104,7 @@ export function applyBulkAction(records: CmsRecord[], ids: string[], action: Bul
 export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) return json({ error: "Cross-origin mutation rejected" }, { status: 403 });
 
-  const limit = rateLimit(request, "studio-bulk", 30);
+  const limit = await rateLimitDurable(request, "studio-bulk", 30, { failClosed: true });
   if (!limit.allowed) {
     return json({ error: "Too many bulk actions. Wait a moment and try again." }, { status: 429, headers: { "Retry-After": String(limit.retryAfter) } });
   }
