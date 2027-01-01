@@ -49,11 +49,10 @@ export function rateLimit(request: NextRequest, scope: string, limit = 100) {
  * The in-memory `rateLimit` above is per-isolate: on Cloudflare each
  * isolate has its own Map, so an attacker (or a retry storm) can get
  * `limit x isolates` requests. This async variant is the one to use on
- * write/auth/payment routes at scale. It fails OPEN to the in-memory
- * limiter if D1 is unbound (local dev) so dev never hard-fails, and
- * fails CLOSED only when D1 says the bucket is exhausted.
- * Client keys are IPs from `getClientAddress` (proxy-aware); never pass
- * emails or tokens as the key.
+ * write/auth/payment routes at scale. Local/non-D1 environments use the
+ * in-memory limiter; production routes choose fail-open or fail-closed
+ * behavior explicitly when D1 or its migration is unavailable.
+ * Client keys are IPs from `getClientAddress`; never pass emails or tokens.
  */
 export async function rateLimitDurable(
   request: NextRequest,
