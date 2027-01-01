@@ -1,0 +1,33 @@
+/* The DuMb page is one continuous black field.
+
+   The NeuralBrain opener paints pure #000000 (canvas fill and wrapper), while
+   the page used to sit on --paper (#050505 in the dark theme, #f7f7f2 in the
+   light one), so the brain's square stage read as a visibly different black
+   panel. The page now paints the brain's exact #000000, and the dark token
+   values are pinned on this wrapper so the whole route stays one seamless
+   black field in both theme modes - the convention the opener and the podcast
+   sections already assume (light ink on a dark field, per their
+   #f7f7f2 / #a4a4a0 fallbacks). */
+
+.page {
+  --paper: #000000;
+  --ink: #f7f7f2;
+  --flare: #ffffff;
+  --flare-foreground: #000000;
+  --background: #000000;
+  --foreground: var(--ink);
+  --card: #000000;
+  --card-foreground: var(--ink);
+  --popover: #000000;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #000000;
+  --muted: #171717;
+  --muted-foreground: #a4a4a0;
+  --border: var(--ink);
+  --input: var(--ink);
+
+  background: #000000;
+  color: var(--foreground);
+  min-height: 100svh;
+}
