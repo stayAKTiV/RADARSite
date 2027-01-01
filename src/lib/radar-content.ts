@@ -105,8 +105,8 @@ export const heroConfig: HeroConfig = {
         active: true,
         fit: "cover" as const,
       })),
-  // Five-second dwell per scene with the incoming panel set decoded before the fade starts.
-  durationMs: 5000,
+  // 2.5-second dwell per scene; the incoming panel set is decoded before each fade starts.
+  durationMs: 2500,
   // Fixed cinematic crossfade duration (brief: 900-1300ms).
   fadeTransitionMs: 1100,
   transition: "fade",
