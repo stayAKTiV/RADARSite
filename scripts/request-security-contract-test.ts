@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { resetD1DatabaseForTests, setD1DatabaseForTests } from "@/lib/d1-database";
-import { getClientAddress, rateLimitDurable } from "@/lib/request-security";
+import { getClientAddress, pruneExpiredRateLimits, rateLimitDurable } from "@/lib/request-security";
 
 const originalProvider = process.env.DATABASE_PROVIDER;
 process.env.DATABASE_PROVIDER = "d1";
@@ -62,6 +62,24 @@ const closed = await rateLimitDurable(request, "db-failure-closed", 1, { failClo
 const open = await rateLimitDurable(request, "db-failure-open", 1);
 assert.equal(closed.allowed, false);
 assert.equal(open.allowed, true);
+
+let cleanupSql = "";
+let cleanupCutoff = 0;
+setD1DatabaseForTests({
+  prepare(sql: string) {
+    cleanupSql = sql;
+    return {
+      bind(cutoff: number) {
+        cleanupCutoff = cutoff;
+        return { async run() { return { meta: { changes: 7 } }; } };
+      },
+    };
+  },
+} as never);
+const pruned = await pruneExpiredRateLimits(3600);
+assert.equal(pruned, 7);
+assert.match(cleanupSql, /DELETE FROM edge_rate_limits WHERE window_start < \\?/);
+assert.ok(cleanupCutoff > 0);
 
 resetD1DatabaseForTests();
 if (originalProvider === undefined) delete process.env.DATABASE_PROVIDER;
