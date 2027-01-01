@@ -6,7 +6,6 @@ export type FoundryProduct = {
   status: FoundryStatus; platforms: FoundryPlatform[]; repository: string;
   heroImage?: string; iconImage?: string; galleryImages: string[]; features: string[];
   releaseNote: string; destination?: string; destinationLabel?: string;
-  packageUrl?: string; packageLabel?: string; version?: string;
 };
 const raw = (owner: string, repo: string, path: string) =>
   `https://raw.githubusercontent.com/${owner}/${repo}/main/${path}`;
@@ -21,10 +20,8 @@ export const foundryProducts: FoundryProduct[] = [
     iconImage: raw("stayAKTiV", "RADARSite", "public/radar-moon-logo.png"),
     galleryImages: [],
     features: ["Artist, music and release discovery", "Editorial stories, features and artist visibility", "A connected entry point to RADARCharts by REM"],
-    releaseNote: "The RADARSite web experience is live. A successful Android TV debug APK build is available from GitHub Actions on the main branch (31 Dec 2026). This is a temporary CI artifact, not a signed production release; GitHub sign-in may be required and the artifact expires.",
+    releaseNote: "The RADARSite web experience is live. No signed Android release package is currently published; temporary CI artifacts are not distribution releases.",
     destination: "https://remradar.com", destinationLabel: "Open remRADAR",
-    packageUrl: "https://github.com/stayAKTiV/RADARSite/actions/runs/52974003962/artifacts/18333677378",
-    packageLabel: "Download Android TV debug build", version: "CI build · 31 Dec 2026",
   },
   {
     slug: "radarme", name: "RADARMe", subtitle: "An Artist Success Operating System",

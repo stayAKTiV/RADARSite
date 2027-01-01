@@ -3,15 +3,16 @@ import { bootstrapRadarPlaylistConfig, type SpotifySyncOutcome } from "@/lib/spo
 import { mapSpotifyPlaylistItems, mapSpotifyPlaylistSnapshot, mapSpotifyTrack, spotifySyncFailureMessage, SpotifySyncError } from "@/lib/spotify/spotify-sync";
 import { toPublicRadarPlaylistConfig } from "@/lib/spotify/playlist-validation";
 
-// The three official RADARCharts playlists seed the dashboard selectors.
+// The four official RADARCharts playlists seed the dashboard selectors.
 const bootstrapped = bootstrapRadarPlaylistConfig("2026-11-25T00:00:00.000Z");
-assert.equal(bootstrapped.playlists.length, 3);
+assert.equal(bootstrapped.playlists.length, 4);
 assert.deepEqual(
   bootstrapped.playlists.map((playlist) => [playlist.title, playlist.spotifyPlaylistId]),
   [
     ["TOP 10 RADAR", "2JQ5ULxBNkpEvGZLyxC9OC"],
     ["TOP 100 ABUJA", "3QLLaIStWTq6I5ulyvc0FW"],
     ["THE GREAT WALL ABUJA", "6glXNqgtoTT73dKQuE7YbU"],
+    ["RELEASE RADAR", "0fwGx2HRPQNN1klreGX0d9"],
   ],
 );
 assert.equal(bootstrapped.playlists.every((playlist) => playlist.tracks.length === 0), true);

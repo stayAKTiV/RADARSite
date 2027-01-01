@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Download, LockKeyhole, Package, Share2 } from "lucide-react";
 import { foundryProducts, getFoundryProduct } from "@/lib/foundry-catalog";
+import { getFoundryRelease, getVerifiedFoundryRelease } from "@/lib/foundry-release-registry";
 import { buildPageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -21,7 +22,9 @@ export default async function FoundryProductPage({ params }: Props) {
   const product = getFoundryProduct(slug);
   if (!product) notFound();
   const canOpen = Boolean(product.destination);
-  const canDownload = Boolean(product.packageUrl);
+  const release = getFoundryRelease(product.slug);
+  const verifiedRelease = getVerifiedFoundryRelease(product.slug);
+  const primaryArtifact = verifiedRelease?.artifacts[0];
   const ageRating = "Not yet rated";
   const category = product.platforms.includes("Android TV") ? "TV & Entertainment" : product.category;
 
@@ -55,8 +58,8 @@ export default async function FoundryProductPage({ params }: Props) {
             <p className="mt-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">{product.status}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {canOpen ? <a href={product.destination} target="_blank" rel="noreferrer" className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-flare px-6 py-3 text-sm font-semibold text-white hover:opacity-90">Open <ArrowUpRight size={15} /></a> :
-              canDownload ? <a href={product.packageUrl} className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-flare px-6 py-3 text-sm font-semibold text-white">Get <Download size={15} /></a> :
+            {canOpen ? <a href={product.destination} target="_blank" rel="noreferrer" className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-flare px-6 py-3 text-sm font-semibold text-white hover:opacity-90">{product.destinationLabel || "Open"} <ArrowUpRight size={15} /></a> :
+              primaryArtifact ? <a href={primaryArtifact.url} className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-flare px-6 py-3 text-sm font-semibold text-white">Get <Download size={15} /></a> :
               <span className="inline-flex min-w-28 items-center justify-center gap-2 rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-muted-foreground"><Package size={15} /> Coming soon</span>}
             <button type="button" aria-label="Share product" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 hover:bg-secondary"><Share2 size={17} /></button>
           </div>
@@ -88,9 +91,13 @@ export default async function FoundryProductPage({ params }: Props) {
         <section className="grid gap-8 border-b border-ink/20 py-8 md:grid-cols-[.65fr_1.35fr]">
           <h2 className="display text-2xl sm:text-3xl">Release & downloads</h2>
           <div className="rounded-xl bg-secondary p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3"><span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Current release</span><span className="rounded-full border border-ink/15 px-3 py-1 text-[10px] font-mono uppercase">{product.status}</span></div>
-            <p className="mt-4 text-sm leading-7 text-muted-foreground">{product.releaseNote}</p>
-            {canDownload ? <a href={product.packageUrl} className="mt-5 inline-flex items-center gap-2 rounded-full bg-flare px-5 py-3 text-sm font-semibold text-white"><Download size={16} />{product.packageLabel || "Download app"}</a> : <div className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole size={15} /> No verified release package published yet</div>}
+            <div className="flex items-center justify-between gap-3"><span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Current release</span><span className="rounded-full border border-ink/15 px-3 py-1 text-[10px] font-mono uppercase">{release?.verificationStatus.replaceAll("_", " ") || product.status}</span></div>
+            <p className="mt-4 text-sm leading-7 text-muted-foreground">{release?.releaseNotes || product.releaseNote}</p>
+            {verifiedRelease ? <div className="mt-5 space-y-3">
+              {verifiedRelease.artifacts.map((artifact) => <a key={artifact.url} href={artifact.url} className="flex items-center justify-between gap-3 rounded-full bg-flare px-5 py-3 text-sm font-semibold text-white"><span className="inline-flex items-center gap-2"><Download size={16} />{artifact.platform}</span><span className="text-xs font-normal">{artifact.deviceMatrix.join(" · ")} · SHA-256 verified</span></a>)}
+              {verifiedRelease.releaseUrl ? <a href={verifiedRelease.releaseUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm underline underline-offset-4">Open release record <ArrowUpRight size={14} /></a> : null}
+              <p className="text-[11px] leading-5 text-muted-foreground">Version {verifiedRelease.version} · Source {verifiedRelease.sourceCommit?.slice(0, 12) || "unknown"}</p>
+            </div> : <div className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole size={15} /> No verified release package published yet</div>}
             <p className="mt-4 text-[11px] text-muted-foreground">Repository: <a className="underline underline-offset-4" href={`https://github.com/${product.repository}`} target="_blank" rel="noreferrer">{product.repository}</a></p>
           </div>
         </section>

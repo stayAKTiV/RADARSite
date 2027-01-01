@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { absoluteUrl, buildPageMetadata, SITE_URL } from "@/lib/seo";
 import { StructuredData } from "@/components/StructuredData";
 import { FounderFrame } from "@/components/marketing/FounderFrame";
@@ -178,12 +179,12 @@ export default function PortfolioPage() {
                 Open the CZA OF REM portfolio
                 <span aria-hidden="true">↗</span>
               </a>
-              <a
+              <Link
                 href="/rem"
                 className="inline-flex items-center gap-2 border-2 border-ink px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest transition-colors hover:bg-ink hover:text-paper"
               >
                 The REM origin
-              </a>
+              </Link>
             </div>
           </div>
         </div>
