@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { contentCacheTag } from "@/lib/content-server";
 import { PUBLIC_SITE_OVERRIDES_CACHE_TAG } from "@/lib/public-site";
+import { pruneExpiredRateLimits } from "@/lib/request-security";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,8 @@ export async function POST(request: NextRequest) {
   revalidateTag(contentCacheTag(), { expire: 0 });
   revalidateTag(PUBLIC_SITE_OVERRIDES_CACHE_TAG, { expire: 0 });
   revalidatePath("/", "layout");
-  return json({ ok: true, maintainedAt: now, invalidated: { tags: [contentCacheTag(), PUBLIC_SITE_OVERRIDES_CACHE_TAG], layout: true }, destructiveCleanup: false });
+  const rateLimitCountersPruned = await pruneExpiredRateLimits();
+  return json({ ok: true, maintainedAt: now, invalidated: { tags: [contentCacheTag(), PUBLIC_SITE_OVERRIDES_CACHE_TAG], layout: true }, rateLimitCountersPruned, destructiveCleanup: false });
 }
 
 export async function GET() {
