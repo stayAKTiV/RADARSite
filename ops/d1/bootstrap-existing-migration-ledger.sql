@@ -1,12 +1,15 @@
 -- ONE-TIME D1 migration-ledger bootstrap for the existing radarsite-studio database.
 --
--- Run ONLY after verifying the live schema matches these already-present
--- migrations. The current remote D1 database has the tables/columns created
--- by 0001, 0003, 0004 and 0005, but no d1_migrations bookkeeping table.
+-- Run ONLY after verifying the live schema still has the three columns added
+-- by 0005_release_links_editor.sql: description, featured_artists and
+-- panel_background. The remote D1 database has those columns but no
+-- d1_migrations bookkeeping table.
 --
--- Do NOT add 0002_invoices.sql or 0006_release_artwork_accent_color.sql here:
--- those objects are absent remotely and must be applied by Wrangler.
--- Do NOT add 0007_scale_hardening.sql here; it is the new migration.
+-- 0001, 0003 and 0004 use CREATE TABLE/INDEX IF NOT EXISTS and are deliberately
+-- left unmarked so Wrangler can safely replay them and ensure their indexes.
+-- 0002_invoices.sql and 0006_release_artwork_accent_color.sql are also left
+-- pending because their target objects are absent remotely.
+-- 0007_scale_hardening.sql is the new scale migration and must remain pending.
 --
 -- After this file is applied once, run:
 --   npx wrangler d1 migrations list radarsite-studio --remote
@@ -19,8 +22,7 @@ CREATE TABLE IF NOT EXISTS d1_migrations (
   applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
-INSERT OR IGNORE INTO d1_migrations (name) VALUES
-  ('0001_studio_settings.sql'),
-  ('0003_release_links.sql'),
-  ('0004_content_routing_d1.sql'),
-  ('0005_release_links_editor.sql');
+-- 0005 contains non-idempotent ALTER TABLE ADD COLUMN statements. Its three
+-- columns already exist, so record only this migration as applied.
+INSERT OR IGNORE INTO d1_migrations (name)
+VALUES ('0005_release_links_editor.sql');
