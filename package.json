@@ -11,7 +11,7 @@
     "android:release": "cap sync android && cd android && ./gradlew assembleMobileRelease assembleTvRelease",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "npm run lint && npm run typecheck && npm run artwork-palette:contract-test && npm run podcast:neural-brain:contract-test && npm run domain:contract-test",
+    "test": "npm run lint && npm run typecheck && npm run artwork-palette:contract-test && npm run release-artwork-color:contract-test && npm run podcast:neural-brain:contract-test && npm run domain:contract-test",
     "domain:contract-test": "tsx scripts/domain-migration-contract-test.ts",
     "homepage:config-contract-test": "tsx scripts/homepage-config-contract-test.ts",
     "homepage:featured-pipeline-contract-test": "tsx scripts/homepage-featured-pipeline-contract-test.ts",
@@ -72,7 +72,8 @@
     "tv-nav:bundle": "esbuild tv-nav/src/tv-nav.ts --bundle --format=iife --global-name=TvNav --target=es2019 --outfile=tv-nav/tv-nav.bundle.js",
     "tv-nav:test": "node tv-nav/test/dpad.test.mjs",
     "tv-nav:runtime-test": "node tv-nav/test/tv-runtime.test.mjs",
-    "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts"
+    "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts",
+    "release-artwork-color:contract-test": "tsx scripts/release-artwork-color-sync-contract-test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
