@@ -73,6 +73,8 @@
     "tv-nav:test": "node tv-nav/test/dpad.test.mjs",
     "tv-nav:runtime-test": "node tv-nav/test/tv-runtime.test.mjs",
     "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts",
+    "foundry:release-registry:contract-test": "tsx scripts/foundry-release-registry-contract-test.ts",
+    "foundry:android-release:verify": "tsx scripts/verify-foundry-android-release.ts",
     "release-artwork-color:contract-test": "tsx scripts/release-artwork-color-sync-contract-test.ts"
   },
   "dependencies": {
@@ -124,7 +126,7 @@
     "shadcn": "^4.24.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "~7.1.2",
+    "typescript": "~6.0.3",
     "vinext": "1.4.9",
     "vite": "8.4.6",
     "vite-css-modules": "^1.16.1"

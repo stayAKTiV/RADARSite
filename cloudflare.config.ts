@@ -23,7 +23,7 @@ export default defineConfig({
       ...cache.exports,
       CacheMetadata: cfExports.durableObject({ state: "deleted" }),
     },
-    name: "radarsite-staging",
+    name: process.env.REM_FOUNDRY_DEPLOY === "1" ? "rem-foundry" : "radarsite-staging",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-10-28",
     compatibilityFlags: ["nodejs_compat"],

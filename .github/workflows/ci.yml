@@ -63,6 +63,12 @@ jobs:
       - name: RADARCharts Spotify sync contract test
         run: npm run radar-playlists:sync-contract-test
 
+      - name: REM Foundry catalogue contract test
+        run: npm run foundry:contract-test
+
+      - name: REM Foundry release registry contract test
+        run: npm run foundry:release-registry:contract-test
+
       - name: RADARMusic Spotify release-link contract test
         run: npm run release-links:spotify-scrape-contract-test
 

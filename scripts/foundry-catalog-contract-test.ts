@@ -8,6 +8,7 @@ assert.equal(getFoundryProduct("radarme")?.status, "IN DEVELOPMENT");
 assert.equal(getFoundryProduct("unknown-product"), undefined);
 assert.ok(foundryProducts.every((product) => product.features.length >= 3 && product.platforms.length >= 1));
 assert.ok(foundryProducts.every((product) => product.repository && product.galleryImages));
-assert.ok(foundryProducts.filter((product) => product.status !== "LIVE").every((product) => !product.packageUrl));
+assert.ok(foundryProducts.every((product) => !("packageUrl" in product)));
+assert.ok(foundryProducts.every((product) => !product.releaseNote.includes("actions/runs/")));
 assert.equal(getFoundryProduct("remradar")?.destination, "https://remradar.com");
 console.log("REM Foundry application catalogue contract passed.");

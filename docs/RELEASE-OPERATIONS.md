@@ -12,3 +12,9 @@ The reusable process for RADARSite repository releases is captured in the `radar
 8. Add or update the skill in RADARMatrix, regenerate its manifest, run its tests, commit, and push.
 
 Never use a wiki page or release note as proof of deployment, live credentials, or provider-side state.
+
+## Foundry application releases
+
+The four-application release registry is `src/lib/foundry-release-registry.ts`. Before adding a download to REM Foundry, record the version, build date, full source commit, device matrix, GitHub release-download URL, SHA-256 checksum, release notes, and verification timestamp. Run `npm run foundry:release-registry:contract-test` and verify the actual artifact bytes with `verifyFoundryArtifactChecksum` or an equivalent SHA-256 check.
+
+The signed Android pipeline in `docs/ANDROID_RELEASE.md` remains the only approved RADARSite native release path. Creating or publishing a GitHub Release, attaching a Foundry custom domain, and deploying the Foundry Worker are separate founder-authorized actions; contract tests and draft releases are not publication approval.

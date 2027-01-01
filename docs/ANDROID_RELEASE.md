@@ -37,6 +37,16 @@ required status checks are not broken by scope changes.
 - `SHA256SUMS` — normalized, sorted checksums; verify with `sha256sum -c SHA256SUMS`
 - `build-manifest.json` — source commit, SDK levels and per-artifact size/SHA-256
 
+## Foundry registry verification
+
+After a signed build, verify the actual files in `evidence/build-output` against `build-manifest.json` and generate a draft Foundry registry record:
+
+```bash
+npm run foundry:android-release:verify -- evidence/build-output/build-manifest.json evidence/build-output <version> <release-tag>
+```
+
+The command verifies source provenance and every APK/AAB SHA-256 checksum, then prints a `DRAFT_NOT_PUBLISHED` record. It does not create or publish a GitHub Release. Review the record and complete the separate founder approval steps before marking it verified in `src/lib/foundry-release-registry.ts`.
+
 ## Security invariants
 
 - `android/keystore.properties` and `*.jks` are git-ignored; CI materializes them
