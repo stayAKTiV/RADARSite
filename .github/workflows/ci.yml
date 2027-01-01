@@ -86,6 +86,7 @@ jobs:
           npm run media:contract-test
           npm run media:webp-contract-test
           npm run security:cookie-contract-test
+          npm run request-security:contract-test
           npm run media-health:contract-test
           npm run media-relationships:contract-test
           npm run notion:media-webp-contract-test
