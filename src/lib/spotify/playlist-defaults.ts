@@ -27,6 +27,17 @@ export const RADAR_DEFAULT_PLAYLISTS: ReadonlyArray<Pick<RadarSpotifyPlaylist, "
     ownerName: "remRADAR with grillhype",
   },
   {
+    id: "release-radar",
+    sortOrder: 3,
+    spotifyPlaylistId: "0fwGx2HRPQNN1klreGX0d9",
+    spotifyUrl: "https://open.spotify.com/playlist/0fwGx2HRPQNN1klreGX0d9",
+    title: "RELEASE RADAR",
+    description: "The RADARCharts Release Radar — new music and emerging voices curated by remRADAR.",
+    visible: true,
+    featured: false,
+    ownerName: "remRADAR",
+  },
+  {
     id: "the-great-wall-abuja",
     sortOrder: 2,
     spotifyPlaylistId: "6glXNqgtoTT73dKQuE7YbU",
@@ -46,4 +57,5 @@ export const RADAR_DEFAULT_ATMOSPHERES: Record<string, { hue: number; accent: st
   "top-10-radar": { hue: 96, accent: "#b7ff00" },
   "top-100-abuja": { hue: 32, accent: "#ffb700" },
   "the-great-wall-abuja": { hue: 300, accent: "#c77dff" },
+  "release-radar": { hue: 0, accent: "#f7f7f2" },
 };
