@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 import { getReleaseLink, listReleaseLinks, scrapeReleaseSource, upsertReleaseLink, slugify, type ReleaseLink, type ReleasePlatform } from "@/lib/release-links";
@@ -13,12 +14,17 @@ export async function POST(request: NextRequest) {
  if(!isSameOriginMutation(request))return json({error:"Cross-origin mutation rejected"},{status:403});
  const limited=await rateLimitDurable(request,"release-links-write",30,{failClosed:true});if(!limited.allowed)return json({error:"Too many requests"},{status:429});
  const denied=auth(request);if(denied)return denied;
- const body=await request.json().catch(()=>null) as {action?:unknown;sourceUrl?:unknown;release?:Record<string,unknown>}|null;if(!body)return json({error:"JSON body required"},{status:400});
+ const body=await request.json().catch(()=>null) as {action?:unknown;sourceUrl?:unknown;previousSlug?:unknown;release?:Record<string,unknown>}|null;if(!body)return json({error:"JSON body required"},{status:400});
  try {
   if(body.action==="scrape")return json({release:await scrapeReleaseSource(url(body.sourceUrl,"Source URL",true))});
   if(body.action==="save"&&body.release){const x=body.release;const title=text(x.title,240),artist=text(x.artist,240),releaseDate=text(x.releaseDate,10);if(!title||!artist)return json({error:"Release title and artist are required."},{status:400});if(!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)||Number.isNaN(Date.parse(releaseDate)))return json({error:"Release date must use YYYY-MM-DD."},{status:400});
    const release:ReleaseLink={id:text(x.id,160)||"release-"+slugify(title),slug:slugify(text(x.slug,160)||title),title,artist,releaseDate,coverImage:url(x.coverImage,"Cover artwork URL"),sourceUrl:url(x.sourceUrl,"Source URL"),sourceTitle:text(x.sourceTitle,300)||artist+" — "+title,platformLinks:platforms(x.platformLinks||[]),status:x.status==="draft"?"draft":"published",updatedAt:new Date().toISOString(),description:text(x.description,5000),featuredArtists:Array.isArray(x.featuredArtists)?x.featuredArtists.slice(0,20).map(v=>text(v,160)).filter(Boolean):[],panelBackground:url(x.panelBackground,"Panel background URL"),...(text(x.artistKey,160)?{artistKey:text(x.artistKey,160)}:{}),...(text(x.detectedBy,500)?{detectedBy:text(x.detectedBy,500)}:{})};
-   return json({saved:true,release:await upsertReleaseLink(release)});
+   const saved = await upsertReleaseLink(release);
+   const previousSlug = slugify(text(body.previousSlug, 160));
+   if (previousSlug && previousSlug !== saved.slug) revalidatePath(`/${previousSlug}`);
+   revalidatePath(`/${saved.slug}`);
+   revalidatePath("/sitemap.xml");
+   return json({saved:true,release:saved});
   }
   return json({error:"Use action scrape or save"},{status:400});
  }catch(error){return json({error:error instanceof Error?error.message:"Release-link operation failed"},{status:400});}
