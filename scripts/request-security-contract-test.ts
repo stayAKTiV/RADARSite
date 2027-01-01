@@ -91,7 +91,7 @@ setD1DatabaseForTests({
 } as never);
 const pruned = await pruneExpiredRateLimits(3600);
 assert.equal(pruned, 7);
-assert.match(cleanupSql, /DELETE FROM edge_rate_limits WHERE window_start < \\?/);
+assert.ok(cleanupSql.includes("DELETE FROM edge_rate_limits WHERE window_start < ?"));
 assert.ok(cleanupCutoff > 0);
 
 resetD1DatabaseForTests();
