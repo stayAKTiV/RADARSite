@@ -90,6 +90,21 @@ export async function rateLimitDurable(
   }
 }
 
+/** Remove rate-limit buckets older than the retention window. Called by the
+ * authenticated daily cache-maintenance endpoint after migration 0006 exists.
+ */
+export async function pruneExpiredRateLimits(retentionSeconds = 24 * 60 * 60): Promise<number> {
+  const { isD1DatabaseConfigured, getD1Database } = await import("@/lib/d1-database");
+  if (!isD1DatabaseConfigured()) return 0;
+  const cutoff = Math.floor(Date.now() / 1000) - retentionSeconds;
+  const db = await getD1Database();
+  const result = await db
+    .prepare("DELETE FROM edge_rate_limits WHERE window_start < ?")
+    .bind(cutoff)
+    .run() as { meta?: { changes?: number } };
+  return result.meta?.changes ?? 0;
+}
+
 export function isSameOriginMutation(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin) {
