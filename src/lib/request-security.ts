@@ -70,7 +70,9 @@ export async function rateLimitDurable(
   try {
     const db = await getD1Database();
     const windowStart = Math.floor(Date.now() / WINDOW_MS) * Math.floor(WINDOW_MS / 1000);
-    const bucketKey = `${scope}:${client}`;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(client));
+    const clientHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const bucketKey = `${scope}:${clientHash}`;
     await db
       .prepare(
         "INSERT INTO edge_rate_limits (bucket_key, window_start, count) VALUES (?, ?, 1) " +
