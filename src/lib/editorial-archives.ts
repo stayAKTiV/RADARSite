@@ -62,9 +62,22 @@ export function isOriginalEditorialRecord(record: CmsRecord) {
   return provider === "notion" || provider === "radarsite" || provider === "studio";
 }
 
+/**
+ * Slugs that must never appear in a project archive even when their CMS
+ * taxonomy carries the project category/tag. The LAGOS IN PARIS article is a
+ * RADARArticles record whose live CMS entry still carries Motherland
+ * taxonomy; the editorial normalization override handles section placement
+ * but the archive filter reads raw records, so the exclusion lives here.
+ */
+const PROJECT_ARCHIVE_EXCLUSIONS: Record<string, ReadonlySet<string>> = {
+  Motherland: new Set(["lagos-in-paris-return-with-don-t-a-celebration-of-freedom-on-the-dancefloor"]),
+};
+
 export function recordsForProject<T extends PublishedRecord>(records: T[], project = "Motherland") {
+  const excluded = PROJECT_ARCHIVE_EXCLUSIONS[project];
   return sortEditorialRecords(records.filter((record) => {
     if (record.status === "draft" || record.status === "archived") return false;
+    if (excluded?.has(record.slug)) return false;
     const taxonomy = deriveEditorialTaxonomy(record);
     return taxonomy.projectSection === project || record.categories?.some((category) => new RegExp(`^${project}$`, "i").test(category)) || record.tags?.some((tag) => new RegExp(`^${project}$`, "i").test(tag));
   }));

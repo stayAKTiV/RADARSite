@@ -59,4 +59,16 @@ assert.deepEqual(recordsForProject(fixture).map((item) => item.slug), ["artist-s
 assert.equal(paginateRecords(press, 1, 1).pageCount, 2);
 assert.deepEqual(paginateRecords(press, 2, 1).items.map((item) => item.slug), ["legacy-press"]);
 assert.deepEqual(sortEditorialRecords([...press]).map((item) => item.slug), ["current-press", "legacy-press"]);
-console.log(JSON.stringify({ filtering: "PASS", motherlandOverlap: "PASS", noStressMotherland: "PASS", magazineSubtypes: "PASS", pagination: "PASS", notionFirstPress: "PASS", notionFirstSpotlight: "PASS", motherlandTaggedSpotlight: "PASS", currentBeforeLegacy: "PASS", draftsExcluded: "PASS" }, null, 2));
+const lagosInParisRecord: CmsRecord = {
+  slug: "lagos-in-paris-return-with-don-t-a-celebration-of-freedom-on-the-dancefloor",
+  title: "LAGOS IN PARIS: Return With Don't — A Celebration of Freedom on the Dancefloor",
+  editorialType: "article",
+  sourceProvider: "radarsite",
+  status: "published",
+  projectSection: "Motherland",
+  categories: ["MOTHERLand", "RADARArticles"],
+};
+assert.ok(!recordsForProject([lagosInParisRecord]).some((item) => item.slug === lagosInParisRecord.slug), "LAGOS IN PARIS is excluded from the Motherland archive despite Motherland taxonomy");
+assert.ok(!recordsForProject([lagosInParisRecord], "Motherland").some((item) => item.slug === lagosInParisRecord.slug), "LAGOS IN PARIS exclusion applies when project is passed explicitly");
+assert.ok(recordsForProject([lagosInParisRecord, noStressRecord]).some((item) => item.slug === noStressRecord.slug), "exclusion does not affect other Motherland records");
+console.log(JSON.stringify({ filtering: "PASS", motherlandOverlap: "PASS", noStressMotherland: "PASS", magazineSubtypes: "PASS", pagination: "PASS", notionFirstPress: "PASS", notionFirstSpotlight: "PASS", motherlandTaggedSpotlight: "PASS", currentBeforeLegacy: "PASS", draftsExcluded: "PASS", lagosInParisExcluded: "PASS" }, null, 2));
