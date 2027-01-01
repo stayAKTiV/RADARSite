@@ -29,7 +29,7 @@ export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: 
   const target = useMemo(() => releaseDate(release.releaseDate), [release.releaseDate]);
   const [remaining, setRemaining] = useState(() => getRemaining(target));
   const [paletteResult, setPaletteResult] = useState<{ artworkUrl: string; vars: PaletteVars } | null>(null);
-  const paletteVars = paletteResult?.artworkUrl === release.coverImage ? paletteResult.vars : DEFAULT_PALETTE_VARS;
+  const paletteVars = release.accentColor ? { ...DEFAULT_PALETTE_VARS, "--accent": release.accentColor, "--accent-bright": release.accentColor } : paletteResult?.artworkUrl === release.coverImage ? paletteResult.vars : DEFAULT_PALETTE_VARS;
   const dateLabel = useMemo(() => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Africa/Lagos" }).format(target).toUpperCase(), [target]);
   useEffect(() => { const timer = window.setInterval(() => setRemaining(getRemaining(target)), 1000); return () => window.clearInterval(timer); }, [target]);
   useEffect(() => {
