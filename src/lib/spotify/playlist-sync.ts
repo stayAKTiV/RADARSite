@@ -5,7 +5,7 @@ import { fetchSpotifyPlaylistSnapshot, spotifyCredentialsConfigured, spotifySync
 import type { RadarPlaylistConfig, RadarPlaylistConfigPublic, RadarSpotifyPlaylist } from "@/types/radar-playlists";
 import { RADAR_PLAYLIST_SCHEMA_VERSION } from "@/types/radar-playlists";
 
-// Bootstrap configuration: the three official RADARCharts playlists with no
+// Bootstrap configuration: the four official RADARCharts playlists with no
 // tracks. Tracks never come from here — only the first Spotify synchronisation
 // or an administrator's own configuration provisions the store.
 export function bootstrapRadarPlaylistConfig(now = new Date(0).toISOString()): RadarPlaylistConfig {
