@@ -5,7 +5,7 @@ import { ArchiveStructuredData } from "@/components/marketing/ArchiveStructuredD
 import { BrandTicker } from "@/components/marketing/BrandTicker";
 import { EventArchiveHero } from "@/components/marketing/EventArchiveHero";
 import { buildPageMetadata } from "@/lib/seo";
-import { EventGallery } from "./EventGallery";
+import { EventVideoCarousel } from "./EventGallery";
 import styles from "./StayAktivArchive.module.css";
 
 const omajiVerse = {
@@ -67,7 +67,7 @@ export default function StayAktivArchivePage() {
           </div>
           <Link href="/omolops" className={styles.releaseLink}>Open OMOLOPS <span aria-hidden="true">↗</span></Link>
         </section>
-        <EventGallery />
+        <EventVideoCarousel />
       </main>
     </>
   );
