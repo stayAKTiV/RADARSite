@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 import { toPublicRadarPlaylistConfig } from "@/lib/spotify/playlist-validation";
 import {
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ success: false, error: "Cross-origin mutation rejected" }, { status: 403, headers: NO_STORE });
   if (!isSessionValid(request.cookies.get(getSessionCookieName())?.value)) return NextResponse.json({ success: false, error: "Admin authentication required" }, { status: 401, headers: NO_STORE });
-  const limit = rateLimit(request, "radar-playlist-write", 30);
+  const limit = await rateLimitDurable(request, "radar-playlist-write", 30, { failClosed: true });
   if (!limit.allowed) return NextResponse.json({ success: false, error: "Too many playlist updates", retryAfter: limit.retryAfter }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(limit.retryAfter) } });
   if (!radarPlaylistStoreConfigured()) return NextResponse.json({ success: false, error: "Cloudflare playlist storage is not configured" }, { status: 503, headers: NO_STORE });
   const contentLength = Number(request.headers.get("content-length") || 0);
