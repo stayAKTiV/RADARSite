@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { rateLimit } from "@/lib/request-security";
+import { rateLimitDurable } from "@/lib/request-security";
 import { stageNotionMediaPages } from "../../../../../../scripts/stage-notion-media";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ async function readBody(request: NextRequest): Promise<Record<string, unknown>> 
 
 export async function POST(request: NextRequest) {
   if (process.env.RADAR_NOTION_PUBLISHING_ENABLED !== "true") return json({ error: "Notion publishing is disabled in this environment.", code: "integration_disabled" }, { status: 503 });
-  if (!rateLimit(request, "notion-media-stage", MAX_REQUESTS_PER_MINUTE).allowed) return json({ error: "Too many staging requests. Try again later." }, { status: 429, headers: { "Retry-After": "60" } });
+  if (!(await rateLimitDurable(request, "notion-media-stage", MAX_REQUESTS_PER_MINUTE, { failClosed: true })).allowed) return json({ error: "Too many staging requests. Try again later." }, { status: 429, headers: { "Retry-After": "60" } });
   if (!bearerMatches(request)) return json({ error: "Integration authorization required.", code: "unauthorized" }, { status: 401 });
   try {
     const payload = await readBody(request);
