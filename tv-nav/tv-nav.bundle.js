@@ -52,13 +52,14 @@ var TvNav = (() => {
       this.heldKey = null;
       this.rowMemory = /* @__PURE__ */ new Map();
       this.bound = false;
-      var _a, _b, _c, _d, _e;
+      var _a, _b, _c, _d, _e, _f;
       this.opts = {
         focusableAttr: (_a = opts.focusableAttr) != null ? _a : "data-tv-focusable",
-        containerAttr: (_b = opts.containerAttr) != null ? _b : "data-tv-container",
-        railAttr: (_c = opts.railAttr) != null ? _c : "data-tv-rail",
-        trapAttr: (_d = opts.trapAttr) != null ? _d : "data-tv-trap",
-        repeatThrottleMs: (_e = opts.repeatThrottleMs) != null ? _e : 90,
+        focusableSelector: (_b = opts.focusableSelector) != null ? _b : 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"]',
+        containerAttr: (_c = opts.containerAttr) != null ? _c : "data-tv-container",
+        railAttr: (_d = opts.railAttr) != null ? _d : "data-tv-rail",
+        trapAttr: (_e = opts.trapAttr) != null ? _e : "data-tv-trap",
+        repeatThrottleMs: (_f = opts.repeatThrottleMs) != null ? _f : 90,
         onFocusChange: opts.onFocusChange,
         onEdge: opts.onEdge
       };
@@ -85,10 +86,11 @@ var TvNav = (() => {
     }
     /** All currently visible focusables, in DOM order. */
     focusables(root = document) {
-      const nodes = Array.from(
-        root.querySelectorAll(`[${this.opts.focusableAttr}]`)
+      const selector = `[${this.opts.focusableAttr}], ${this.opts.focusableSelector}`;
+      const nodes = Array.from(root.querySelectorAll(selector));
+      return nodes.filter(
+        (el) => this.isVisible(el) && !this.isDisabled(el) && !el.closest('[inert], [aria-hidden="true"]') && !el.classList.contains("sr-only")
       );
-      return nodes.filter((el) => this.isVisible(el) && !this.isDisabled(el));
     }
     get focused() {
       return this.current;
@@ -106,6 +108,9 @@ var TvNav = (() => {
     /** Move focus one step in `dir`. Returns true if focus actually moved. */
     move(dir) {
       var _a, _b, _c, _d, _e;
+      if (this.current && (!this.current.isConnected || !this.isVisible(this.current))) {
+        this.current = null;
+      }
       const from = (_a = this.current) != null ? _a : this.focusables()[0];
       if (!from) return false;
       const candidates = this.candidatesFor(from, dir);
