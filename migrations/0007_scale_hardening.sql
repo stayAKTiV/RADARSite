@@ -1,4 +1,4 @@
--- 0006_scale_hardening.sql
+-- 0007_scale_hardening.sql
 -- Scale + abuse-resistance indexes for the D1 (SQLite) primary store.
 -- D1 is the production database (DATABASE_PROVIDER=d1, binding RADAR_DB).
 -- Neon Postgres in src/lib/database.ts is now a legacy fallback only and

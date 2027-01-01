@@ -18,7 +18,7 @@ import {
   notionPageCoverUrl, notionFeaturedImageSource, notionEditorialPlacement, isSafePublicHttpsUrl,
   NOTION_API_VERSION, type NotionBlock, type NotionDataSource, type NotionPage,
 } from "@/lib/notion-editorial-sync";
-import { rateLimit } from "@/lib/request-security";
+import { rateLimitDurable } from "@/lib/request-security";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,8 +39,8 @@ function apiError(message: string, status: number, code: string): ApiError {
   error.code = code;
   return error;
 }
-function rateLimited(request: NextRequest): boolean {
-  return !rateLimit(request, "notion-publish", MAX_REQUESTS_PER_MINUTE).allowed;
+async function rateLimited(request: NextRequest): Promise<boolean> {
+  return !(await rateLimitDurable(request, "notion-publish", MAX_REQUESTS_PER_MINUTE, { failClosed: true })).allowed;
 }
 async function readBoundedRequestBody(request: NextRequest): Promise<string> {
   const reader = request.body?.getReader();
@@ -214,7 +214,7 @@ function findLinkedRecord(articles: CmsRecord[], pageId: string): CmsRecord | un
 }
 export async function POST(request: NextRequest) {
   if (process.env.RADAR_NOTION_PUBLISHING_ENABLED !== "true") return json({ error: "Notion publishing is disabled in this environment.", code: "integration_disabled" }, { status: 503 });
-  if (rateLimited(request)) return json({ error: "Too many publish requests. Try again later." }, { status: 429, headers: { "Retry-After": "60" } });
+  if (await rateLimited(request)) return json({ error: "Too many publish requests. Try again later." }, { status: 429, headers: { "Retry-After": "60" } });
   if (!bearerMatches(request)) return json({ error: "Integration authorization required.", code: "unauthorized" }, { status: 401 });
   const notionToken = process.env.NOTION_API_KEY || "";
   const dataSourceId = normalizeNotionPageId(process.env.RADAR_NOTION_DATA_SOURCE_ID);

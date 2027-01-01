@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getCatalogItem } from "@/lib/rate-card-catalog";
 import {
   createInvoice,
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     return json({ error: "Cross-origin mutation rejected" }, { status: 403 });
   }
 
-  const limited = rateLimit(request, "flutterwave-checkout", 10);
+  const limited = await rateLimitDurable(request, "flutterwave-checkout", 10, { failClosed: true });
   if (!limited.allowed) {
     return json({ error: "Too many checkout requests. Try again shortly." }, {
       status: 429,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     return json({ error: "Cross-origin mutation rejected" }, { status: 403 });
   }
 
-  const limit = rateLimit(request, "contact-email", 5);
+  const limit = await rateLimitDurable(request, "contact-email", 5);
   if (!limit.allowed) {
     return json({ error: "Too many submissions. Try again later." }, {
       status: 429,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getClientAddress, isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 import { listArtistProfiles, upsertArtistProfile } from "@/lib/release-links";
 import { runReleaseDetector } from "@/lib/release-detector";
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) { if (!admin(request)) return js
 export async function POST(request: NextRequest) {
   const isInternal = internal(request);
   if (!isInternal && (!isSameOriginMutation(request) || !admin(request))) return json({ error: "Admin authentication required" }, { status: 401 });
-  const limited = rateLimit(request, isInternal ? "release-detector-cron" : `release-detector-admin:${getClientAddress(request)}`, 10); if (!limited.allowed) return json({ error: "Too many detector runs" }, { status: 429 });
+  const limited = await rateLimitDurable(request, isInternal ? "release-detector-cron" : "release-detector-admin", 10, { failClosed: true }); if (!limited.allowed) return json({ error: "Too many detector runs" }, { status: 429 });
   const body = await request.json().catch(() => null) as { action?: unknown; profile?: Record<string, unknown> } | null;
   try {
     if (body?.action === "run") return json({ result: await runReleaseDetector() });

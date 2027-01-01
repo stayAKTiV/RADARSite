@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import { getClientAddress, isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 import { readPublishedContent } from "@/lib/content-server";
 import { putStorageObject, readStorageObject } from "@/lib/media-storage";
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: "Admin authentication required" }, { status: 401, headers: NO_STORE });
   }
 
-  const limit = rateLimit(request, cronAuthorized ? "cutout-feed-cron" : `cutout-feed-admin:${getClientAddress(request)}`, 10);
+  const limit = await rateLimitDurable(request, cronAuthorized ? "cutout-feed-cron" : "cutout-feed-admin", 10, { failClosed: true });
   if (!limit.allowed) {
     return NextResponse.json({ success: false, error: "Too many refresh requests", retryAfter: limit.retryAfter }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(limit.retryAfter) } });
   }

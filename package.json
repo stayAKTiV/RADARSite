@@ -72,7 +72,8 @@
     "tv-nav:bundle": "esbuild tv-nav/src/tv-nav.ts --bundle --format=iife --global-name=TvNav --target=es2019 --outfile=tv-nav/tv-nav.bundle.js",
     "tv-nav:test": "node tv-nav/test/dpad.test.mjs",
     "tv-nav:runtime-test": "node tv-nav/test/tv-runtime.test.mjs",
-    "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts"
+    "foundry:contract-test": "tsx scripts/foundry-catalog-contract-test.ts",
+    "request-security:contract-test": "tsx scripts/request-security-contract-test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",

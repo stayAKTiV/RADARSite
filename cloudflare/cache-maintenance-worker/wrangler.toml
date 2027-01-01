@@ -11,5 +11,6 @@ crons = ["0 3 * * *"]
 [vars]
 RADARSITE_CACHE_REVALIDATION_URL = "https://remradar.com/api/cache/maintenance"
 
-# Set the secret before deployment:
+# Set this secret before deployment:
 # wrangler secret put RADARSITE_CACHE_MAINTENANCE_TOKEN
+# Configure the SAME value as CACHE_MAINTENANCE_TOKEN on the RADARSite Worker

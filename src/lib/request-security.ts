@@ -12,9 +12,9 @@ function validAddress(value: string | null) {
 }
 
 export function getClientAddress(request: NextRequest) {
-  // Forwarded headers are attacker-controlled unless the deployment explicitly
-  // declares how many reverse proxies it owns. Walk from the proxy edge toward
-  // the client instead of trusting the first X-Forwarded-For value.
+  // When explicitly configured, honour only the declared trusted proxy chain.
+  // Otherwise use Cloudflare's edge-provided client address; Cloudflare sets
+  // CF-Connecting-IP for requests entering this Worker.
   if (TRUSTED_PROXY_HOPS > 0) {
     const chain = (request.headers.get("x-forwarded-for") || "")
       .split(",")
@@ -24,7 +24,8 @@ export function getClientAddress(request: NextRequest) {
     const realIp = validAddress(request.headers.get("x-real-ip"));
     if (realIp) return realIp;
   }
-  return "unknown";
+  const cloudflareIp = validAddress(request.headers.get("cf-connecting-ip"));
+  return cloudflareIp || "unknown";
 }
 
 export function rateLimit(request: NextRequest, scope: string, limit = 100) {
@@ -48,22 +49,25 @@ export function rateLimit(request: NextRequest, scope: string, limit = 100) {
  * The in-memory `rateLimit` above is per-isolate: on Cloudflare each
  * isolate has its own Map, so an attacker (or a retry storm) can get
  * `limit x isolates` requests. This async variant is the one to use on
- * write/auth/payment routes at scale. It fails OPEN to the in-memory
- * limiter if D1 is unbound (local dev) so dev never hard-fails, and
- * fails CLOSED only when D1 says the bucket is exhausted.
- * Client keys are IPs from `getClientAddress` (proxy-aware); never pass
- * emails or tokens as the key.
+ * write/auth/payment routes at scale. Local/non-D1 environments use the
+ * in-memory limiter; production routes choose fail-open or fail-closed
+ * behavior explicitly when D1 or its migration is unavailable.
+ * Client keys are IPs from `getClientAddress`; never pass emails or tokens.
  */
 export async function rateLimitDurable(
   request: NextRequest,
   scope: string,
   limit = 100,
+  options: { failClosed?: boolean } = {},
 ): Promise<{ allowed: boolean; remaining: number; retryAfter: number }> {
+  const { isD1DatabaseConfigured, getD1Database } = await import("@/lib/d1-database");
+  // Local/non-D1 environments retain the in-memory limiter. In production,
+  // critical routes can fail closed if D1 or its migration is unavailable.
+  if (!isD1DatabaseConfigured()) return rateLimit(request, scope, limit);
+  const deny = () => ({ allowed: false, remaining: 0, retryAfter: 60 });
   const client = getClientAddress(request);
-  if (client === "unknown") return rateLimit(request, scope, limit);
+  if (client === "unknown") return options.failClosed ? deny() : rateLimit(request, scope, limit);
   try {
-    const { isD1DatabaseConfigured, getD1Database } = await import("@/lib/d1-database");
-    if (!isD1DatabaseConfigured()) return rateLimit(request, scope, limit);
     const db = await getD1Database();
     const windowStart = Math.floor(Date.now() / WINDOW_MS) * Math.floor(WINDOW_MS / 1000);
     const bucketKey = `${scope}:${client}`;
@@ -82,8 +86,23 @@ export async function rateLimitDurable(
     const retryAfter = Math.max(0, Math.ceil((windowStart * 1000 + WINDOW_MS - Date.now()) / 1000));
     return { allowed: count <= limit, remaining: Math.max(0, limit - count), retryAfter };
   } catch {
-    return rateLimit(request, scope, limit);
+    return options.failClosed ? deny() : rateLimit(request, scope, limit);
   }
+}
+
+/** Remove rate-limit buckets older than the retention window. Called by the
+ * authenticated daily cache-maintenance endpoint after migration 0006 exists.
+ */
+export async function pruneExpiredRateLimits(retentionSeconds = 24 * 60 * 60): Promise<number> {
+  const { isD1DatabaseConfigured, getD1Database } = await import("@/lib/d1-database");
+  if (!isD1DatabaseConfigured()) return 0;
+  const cutoff = Math.floor(Date.now() / 1000) - retentionSeconds;
+  const db = await getD1Database();
+  const result = await db
+    .prepare("DELETE FROM edge_rate_limits WHERE window_start < ?")
+    .bind(cutoff)
+    .run() as { meta?: { changes?: number } };
+  return result.meta?.changes ?? 0;
 }
 
 export function isSameOriginMutation(request: NextRequest) {

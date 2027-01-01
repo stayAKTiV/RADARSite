@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { backfillNotionImages, inventoryTemporaryNotionImages } from "@/lib/notion-image-backfill";
-import { rateLimit } from "@/lib/request-security";
+import { rateLimitDurable } from "@/lib/request-security";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   if (process.env.RADAR_NOTION_PUBLISHING_ENABLED !== "true") {
     return json({ error: "Notion publishing is disabled in this environment.", code: "integration_disabled" }, { status: 503 });
   }
-  if (!rateLimit(request, "notion-image-repair", MAX_REQUESTS_PER_MINUTE).allowed) {
+  if (!(await rateLimitDurable(request, "notion-image-repair", MAX_REQUESTS_PER_MINUTE, { failClosed: true })).allowed) {
     return json({ error: "Too many repair requests. Try again later." }, { status: 429, headers: { "Retry-After": "60" } });
   }
   if (!bearerMatches(request)) return json({ error: "Integration authorization required.", code: "unauthorized" }, { status: 401 });

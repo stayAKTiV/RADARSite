@@ -9,7 +9,7 @@ import { deriveEditorialTaxonomy, EDITORIAL_TYPES, MAGAZINE_SUBTYPES, suggestArt
 import { sanitizeEditorialHtml } from "@/lib/editorial-migration";
 import { temporaryNotionImageBlocker } from "@/lib/notion-image-hygiene";
 import { temporaryImageUrlBlocker } from "@/lib/article-image-slots";
-import { getClientAddress, isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { getClientAddress, isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { PUBLIC_SITE_OVERRIDES_CACHE_TAG } from "@/lib/public-site";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ const MAX_LIBRARY_PAGE_SIZE = 25;
 type ArticleListItem = { id: string; sourceId?: string; slug: string; title: string; excerpt: string; status: string; editorialType: string; magazineSubtype: string; projectSection: string; needsTaxonomyReview: boolean; featuredImage: string; date: string; tags: string[]; categories: string[]; sourceProvider: string };
 
 function json(data: unknown, init?: ResponseInit) { const response = NextResponse.json(data, init); response.headers.set("Cache-Control", "no-store, max-age=0"); response.headers.set("X-Content-Type-Options", "nosniff"); return response; }
-function limited(request: NextRequest, scope: string, limit = 100) { const result = rateLimit(request, scope, limit); return result.allowed ? null : json({ error: "Too many requests. Try again later." }, { status: 429, headers: { "Retry-After": String(result.retryAfter) } }); }
+async function limited(request: NextRequest, scope: string, limit = 100) { const result = await rateLimitDurable(request, scope, limit, { failClosed: true }); return result.allowed ? null : json({ error: "Too many requests. Try again later." }, { status: 429, headers: { "Retry-After": String(result.retryAfter) } }); }
 function mutationGuard(request: NextRequest) { return isSameOriginMutation(request) ? null : json({ error: "Cross-origin mutation rejected" }, { status: 403 }); }
 function clientKey(request: NextRequest) { return getClientAddress(request); }
 function hasSession(request: NextRequest) { return isSessionValid(request.cookies.get(getSessionCookieName())?.value); }
@@ -115,7 +115,7 @@ export function normalizeArticleInput(input: Record<string, unknown>, existing?:
   return normalizeContent({ articles: [draft] }).articles[0] as CmsRecord;
 }
 export async function GET(request: NextRequest) {
-  const blocked = limited(request, "studio-read"); if (blocked) return blocked;
+  const blocked = await limited(request, "studio-read"); if (blocked) return blocked;
   const view = request.nextUrl.searchParams.get("view");
   if (view === "library" || view === "article") {
     const auth = requireSession(request); if (auth) return auth;
@@ -146,7 +146,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const guard = mutationGuard(request); if (guard) return guard;
-  const blocked = limited(request, "studio-login", LOGIN_LIMIT); if (blocked) return blocked;
+  const blocked = await limited(request, "studio-login", LOGIN_LIMIT); if (blocked) return blocked;
   const key = clientKey(request); const now = Date.now(); const attempt = failedLogins.get(key);
   if (attempt && attempt.resetAt > now && attempt.count >= LOGIN_LIMIT) return json({ error: "Too many login attempts. Try again later." }, { status: 429, headers: { "Retry-After": String(Math.ceil((attempt.resetAt - now) / 1000)) } });
   const body = await readJson(request) as { password?: unknown } | null; const password = typeof body?.password === "string" ? body.password : "";
@@ -154,11 +154,11 @@ export async function POST(request: NextRequest) {
   failedLogins.delete(key); const response = json({ authenticated: true }); response.cookies.set(getSessionCookieName(), createSessionToken(), getSessionCookieOptions(request.nextUrl.hostname)); return response;
 }
 
-export async function DELETE(request: NextRequest) { const guard = mutationGuard(request); if (guard) return guard; const blocked = limited(request, "studio-logout"); if (blocked) return blocked; const response = json({ authenticated: false }); if (isSessionValid(request.cookies.get(getSessionCookieName())?.value)) response.cookies.set(getSessionCookieName(), "", getSessionCookieOptions(request.nextUrl.hostname, 0)); return response; }
+export async function DELETE(request: NextRequest) { const guard = mutationGuard(request); if (guard) return guard; const blocked = await limited(request, "studio-logout"); if (blocked) return blocked; const response = json({ authenticated: false }); if (isSessionValid(request.cookies.get(getSessionCookieName())?.value)) response.cookies.set(getSessionCookieName(), "", getSessionCookieOptions(request.nextUrl.hostname, 0)); return response; }
 
 export async function PUT(request: NextRequest) {
   const guard = mutationGuard(request); if (guard) return guard;
-  const blocked = limited(request, "studio-write"); if (blocked) return blocked;
+  const blocked = await limited(request, "studio-write"); if (blocked) return blocked;
   const session = requireSession(request); if (session) return session;
   if (!hasDatabase()) return json({ error: "DATABASE_URL is not configured" }, { status: 503 });
   const body = await readJson(request) as { settings?: unknown; content?: unknown; article?: Record<string, unknown> } | null;

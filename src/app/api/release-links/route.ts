@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getClientAddress, isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 import { getReleaseLink, listReleaseLinks, scrapeReleaseSource, upsertReleaseLink, slugify, type ReleaseLink, type ReleasePlatform } from "@/lib/release-links";
 export const dynamic = "force-dynamic";
@@ -8,10 +8,10 @@ function auth(request: NextRequest) { return isSessionValid(request.cookies.get(
 function text(value: unknown, max=500) { return typeof value === "string" ? value.trim().slice(0,max) : ""; }
 function url(value: unknown, field: string, required=false) { const raw=text(value,2000); if(!raw&&!required)return ""; try { const parsed=new URL(raw); if(!["http:","https:"].includes(parsed.protocol)||["localhost","127.0.0.1","0.0.0.0"].includes(parsed.hostname))throw Error(); return parsed.toString(); } catch { throw Error(field+" must be a public HTTP(S) URL."); } }
 function platforms(value: unknown): ReleasePlatform[] { if(!Array.isArray(value))throw Error("Platform links must be a list."); const seen=new Set<string>(); return value.slice(0,40).map(entry=>{const item=entry as Record<string,unknown>;const name=text(item.name,80);if(!name)throw Error("Every platform link needs a name.");if(seen.has(name.toLowerCase()))throw Error("Platform names must be unique.");seen.add(name.toLowerCase());return {name,href:url(item.href,"Platform URL",true),tone:text(item.tone,60)||"custom",...(item.verification==="source"||item.verification==="metadata"?{verification:item.verification}:{}),...(item.kind==="presave"||item.kind==="stream"?{kind:item.kind}:{})};});}
-export async function GET(request: NextRequest) { const limited=rateLimit(request,"release-links-read",60);if(!limited.allowed)return json({error:"Too many requests"},{status:429});const denied=auth(request);if(denied)return denied;try{return json({releases:await listReleaseLinks()});}catch(error){return json({error:error instanceof Error?error.message:"Unable to load release links"},{status:503});}}
+export async function GET(request: NextRequest) { const limited=await rateLimitDurable(request,"release-links-read",60,{failClosed:true});if(!limited.allowed)return json({error:"Too many requests"},{status:429});const denied=auth(request);if(denied)return denied;try{return json({releases:await listReleaseLinks()});}catch(error){return json({error:error instanceof Error?error.message:"Unable to load release links"},{status:503});}}
 export async function POST(request: NextRequest) {
  if(!isSameOriginMutation(request))return json({error:"Cross-origin mutation rejected"},{status:403});
- const limited=rateLimit(request,"release-links-write:"+getClientAddress(request),30);if(!limited.allowed)return json({error:"Too many requests"},{status:429});
+ const limited=await rateLimitDurable(request,"release-links-write",30,{failClosed:true});if(!limited.allowed)return json({error:"Too many requests"},{status:429});
  const denied=auth(request);if(denied)return denied;
  const body=await request.json().catch(()=>null) as {action?:unknown;sourceUrl?:unknown;release?:Record<string,unknown>}|null;if(!body)return json({error:"JSON body required"},{status:400});
  try {
