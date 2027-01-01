@@ -12,6 +12,26 @@ function releaseDate(value: string) { const parsed = new Date(`${value}T00:00:00
 
 const DEFAULT_PALETTE_VARS = { "--accent": "#b45cff", "--accent-bright": "#c985ff", "--release-h": "276", "--release-sat": "88%" };
 type PaletteVars = typeof DEFAULT_PALETTE_VARS;
+function savedAccentVars(color: string): PaletteVars {
+  const match = /^#?([0-9a-f]{6})$/i.exec(color);
+  if (!match) return DEFAULT_PALETTE_VARS;
+  const value = match[1];
+  const red = parseInt(value.slice(0, 2), 16) / 255;
+  const green = parseInt(value.slice(2, 4), 16) / 255;
+  const blue = parseInt(value.slice(4, 6), 16) / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const delta = max - min;
+  let hue = 0;
+  if (delta) {
+    if (max === red) hue = 60 * (((green - blue) / delta) % 6);
+    else if (max === green) hue = 60 * ((blue - red) / delta + 2);
+    else hue = 60 * ((red - green) / delta + 4);
+  }
+  const saturation = max === 0 ? 0 : delta / max;
+  const normalizedHue = (Math.round(hue) + 360) % 360;
+  return { "--accent": `#${value}`, "--accent-bright": `#${value}`, "--release-h": String(normalizedHue), "--release-sat": `${Math.round(saturation * 88)}%` };
+}
 function PlatformGlyph({ name }: { name: string }) {
   const key = name.toLowerCase();
   if (key === "spotify") return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5.2 15.8c4.2-1.5 9-1.1 12.6 1.2" /><path d="M6.3 12.2c3.5-1.2 7.6-.8 10.6 1.1" /><path d="M7.4 8.7c2.8-.9 6-.6 8.4.9" /></svg>;
@@ -30,7 +50,7 @@ export function ReleaseLinkPanel({ release, linkState = "presave" }: { release: 
   const target = useMemo(() => releaseDate(release.releaseDate), [release.releaseDate]);
   const [remaining, setRemaining] = useState(() => getRemaining(target));
   const [paletteResult, setPaletteResult] = useState<{ artworkUrl: string; vars: PaletteVars } | null>(null);
-  const paletteVars = paletteResult?.artworkUrl === release.coverImage ? paletteResult.vars : DEFAULT_PALETTE_VARS;
+  const paletteVars = release.accentColor ? savedAccentVars(release.accentColor) : paletteResult?.artworkUrl === release.coverImage ? paletteResult.vars : DEFAULT_PALETTE_VARS;
   const dateLabel = useMemo(() => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Africa/Lagos" }).format(target).toUpperCase(), [target]);
   useEffect(() => { const timer = window.setInterval(() => setRemaining(getRemaining(target)), 1000); return () => window.clearInterval(timer); }, [target]);
   useEffect(() => {
