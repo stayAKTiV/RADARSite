@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build the signed Android APKs (mobile + tv flavours) for RADARSite.
+# Release builds also produce the matching AABs; debug builds produce APKs only.
 #
 # This is the ONLY supported way to produce a release artifact (invariant I8:
 # artifacts are derived, not hand-edited).
@@ -71,8 +72,8 @@ if [ "$DEBUG_ONLY" = "--debug-only" ]; then
   ./gradlew --no-daemon assembleMobileDebug assembleTvDebug
   TASKS_DONE=1
 else
-  log "Building RELEASE APKs for both flavours"
-  ./gradlew --no-daemon assembleMobileRelease assembleTvRelease
+  log "Building RELEASE APKs and AABs for both flavours"
+  ./gradlew --no-daemon assembleMobileRelease assembleTvRelease bundleMobileRelease bundleTvRelease
   TASKS_DONE=1
 fi
 
@@ -80,12 +81,25 @@ fi
 log "Collecting artifacts"
 shopt -s nullglob
 found=0
-for f in "$ROOT"/android/app/build/outputs/apk/*/*/*.apk; do
+for f in "$ROOT"/android/app/build/outputs/apk/*/*/*.apk "$ROOT"/android/app/build/outputs/bundle/*/*/*.aab; do
   base="$(basename "$f")"
   cp "$f" "$OUT/$base"
   found=$((found + 1))
 done
-[ "$found" -gt 0 ] || die "no APK produced — check the Gradle output above."
+[ "$found" -gt 0 ] || die "no APK/AAB produced — check the Gradle output above."
+
+# Contract: one module, two flavours (ADR-004 / I6). Debug produces exactly the
+# two APKs; release produces the two APKs plus the two AABs. Anything else is a
+# broken flavour configuration, not a shippable artifact set.
+APK_COUNT="$(find "$OUT" -maxdepth 1 -type f -name '*.apk' | wc -l)"
+AAB_COUNT="$(find "$OUT" -maxdepth 1 -type f -name '*.aab' | wc -l)"
+if [ "$DEBUG_ONLY" = "--debug-only" ]; then
+  [ "$APK_COUNT" -eq 2 ] && [ "$AAB_COUNT" -eq 0 ] || die \
+    "debug expects exactly 2 APKs (mobile+tv) and no AABs, found $APK_COUNT APKs and $AAB_COUNT AABs"
+else
+  [ "$APK_COUNT" -eq 2 ] && [ "$AAB_COUNT" -eq 2 ] || die \
+    "release expects exactly 2 APKs + 2 AABs (mobile+tv), found $APK_COUNT APKs and $AAB_COUNT AABs"
+fi
 
 log "SHA-256 checksums"
 # Emit a NORMALIZED checksum list: bare filenames, no "./" prefix, sorted by
@@ -93,7 +107,8 @@ log "SHA-256 checksums"
 # can be verified from any directory with `sha256sum -c SHA256SUMS`.
 # `sha256sum ./*.apk` would otherwise write "./radarsite-mobile.apk", which
 # breaks consumers that compare the recorded path to a bare filename.
-( cd "$OUT" && sha256sum ./*.apk | sed 's| \./| |' | LC_ALL=C sort -k2 > SHA256SUMS && cat SHA256SUMS )
+# nullglob drops ./*.aab for debug builds, which produce APKs only.
+( cd "$OUT" && sha256sum ./*.apk ./*.aab | sed 's| \./| |' | LC_ALL=C sort -k2 > SHA256SUMS && cat SHA256SUMS )
 
 # Machine-readable manifest, with the git state the artifact came from.
 GIT_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
@@ -117,7 +132,18 @@ $(cd "$OUT" && for f in ./*.apk; do
   [ "$f" != "$(ls ./*.apk | tail -1)" ] && printf ','
   printf '\n'
 done)
-  ]
+  ]$(if [ "$DEBUG_ONLY" != "--debug-only" ]; then
+  printf ',\n  "bundles": [\n'
+  (cd "$OUT" && for f in ./*.aab; do
+    printf '    {"file":"%s","bytes":%s,"sha256":"%s"}' \
+      "$(basename "$f")" "$(stat -c%s "$f")" "$(sha256sum "$f" | cut -d' ' -f1)"
+    [ "$f" != "$(ls ./*.aab | tail -1)" ] && printf ','
+    printf '\n'
+  done)
+  printf '  ]\n'
+else
+  printf '\n'
+fi)
 }
 EOF
 

@@ -77,23 +77,45 @@ jobs:
       - name: Build debug APKs
         run: ./scripts/build-apk.sh --debug-only
 
-      - name: Confirm Android TV APK exists
+      - name: Confirm Android phone and TV APKs exist
         shell: bash
         run: |
-          tv_apk_count=$(find evidence/build-output -maxdepth 1 -type f -name '*-tv-debug.apk' | wc -l)
-          if [ "$tv_apk_count" -ne 1 ]; then
-            echo "::error::Expected exactly one TV debug APK, found $tv_apk_count"
-            find evidence/build-output -maxdepth 1 -type f -print
-            exit 1
-          fi
+          for flavour in mobile tv; do
+            apk_count=$(find evidence/build-output -maxdepth 1 -type f -name "*-${flavour}-debug.apk" | wc -l)
+            if [ "$apk_count" -ne 1 ]; then
+              echo "::error::Expected exactly one ${flavour} debug APK, found $apk_count"
+              find evidence/build-output -maxdepth 1 -type f -print
+              exit 1
+            fi
+          done
 
-      - name: Upload Android TV APK and build evidence
+      - name: Validate debug APK badging with aapt
+        shell: bash
+        run: |
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          VERSION_CODE=$(grep -m1 -oE 'versionCode [0-9]+' android/app/build.gradle | grep -oE '[0-9]+')
+          for apk in evidence/build-output/*-debug.apk; do
+            echo "== $apk"
+            badging="$($AAPT dump badging "$apk")"
+            echo "$badging" | grep -q "package: name='net.radarcharts.app.debug'" || {
+              echo "::error::Unexpected package identity in $apk"; exit 1; }
+            echo "$badging" | grep -q "versionCode='$VERSION_CODE'" || {
+              echo "::error::Unexpected versionCode in $apk (expected $VERSION_CODE from android/app/build.gradle)"; exit 1; }
+            echo "$badging" | grep -q "sdkVersion:'24'" || {
+              echo "::error::Unexpected minSdk in $apk"; exit 1; }
+            echo "$badging" | grep -q "targetSdkVersion:'36'" || {
+              echo "::error::Unexpected targetSdk in $apk"; exit 1; }
+            echo "$badging" | grep -q "launchable-activity:" || {
+              echo "::error::No launchable activity in $apk"; exit 1; }
+          done
+
+      - name: Upload Android phone and TV APKs and build evidence
         uses: actions/upload-artifact@v7
         with:
-          name: radarcharts-android-tv-debug-${{ github.sha }}
+          name: radarcharts-android-debug-${{ github.sha }}
           if-no-files-found: error
           retention-days: 14
           path: |
-            evidence/build-output/*-tv-debug.apk
+            evidence/build-output/*-debug.apk
             evidence/build-output/SHA256SUMS
             evidence/build-output/build-manifest.json
