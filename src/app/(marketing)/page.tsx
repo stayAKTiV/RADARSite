@@ -6,6 +6,7 @@ import { EditorialTree } from "@/components/marketing/EditorialTree";
 import { CapabilitiesStrip } from "@/components/marketing/CapabilitiesStrip";
 import { ClientProof } from "@/components/marketing/ClientProof";
 import { CTASection } from "@/components/marketing/CTASection";
+import { ReleaseRadarSection } from "@/components/marketing/ReleaseRadarSection";
 import { getRecentEditorialPosts } from "@/lib/editorial-tree";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -42,6 +43,7 @@ export default async function LandingPage() {
       <CapabilitiesStrip />
       <ClientProof />
       <CTASection />
+      <ReleaseRadarSection />
     </>
   );
 }
