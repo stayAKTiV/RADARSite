@@ -13,7 +13,7 @@ import {
   type MediaLibraryAsset,
 } from "@/lib/media-library";
 import { maxMediaUploadBytes, processStudioImageUpload, MediaUploadValidationError, type MediaUploadErrorCode } from "@/lib/media-upload";
-import { isSameOriginMutation, rateLimit } from "@/lib/request-security";
+import { isSameOriginMutation, rateLimitDurable } from "@/lib/request-security";
 import { getSessionCookieName, isSessionValid } from "@/lib/studio-server";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ const AUTH_REQUIRED = "Admin authentication required";
 function json(data: unknown, init?: ResponseInit) { const response = NextResponse.json(data, init); response.headers.set("Cache-Control", "no-store, max-age=0"); response.headers.set("X-Content-Type-Options", "nosniff"); return response; }
 function mutationGuard(request: NextRequest) { return isSameOriginMutation(request) ? null : json({ error: MUTATION_GUARD }, { status: 403 }); }
 function requireSession(request: NextRequest) { return isSessionValid(request.cookies.get(getSessionCookieName())?.value) ? null : json({ error: AUTH_REQUIRED }, { status: 401 }); }
-function limited(request: NextRequest, scope: string, limit: number) { const result = rateLimit(request, scope, limit); return result.allowed ? null : json({ error: "Too many requests. Try again later." }, { status: 429, headers: { "Retry-After": String(result.retryAfter) } }); }
+async function limited(request: NextRequest, scope: string, limit: number) { const result = await rateLimitDurable(request, scope, limit, { failClosed: true }); return result.allowed ? null : json({ error: "Too many requests. Try again later." }, { status: 429, headers: { "Retry-After": String(result.retryAfter) } }); }
 function text(value: FormDataEntryValue | null, max: number) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 function isMissingStorageObject(error: unknown) {
   if (!error || typeof error !== "object") return false;
@@ -43,7 +43,7 @@ function validationStatus(code: MediaUploadErrorCode) {
 }
 
 export async function GET(request: NextRequest) {
-  const blocked = limited(request, "studio-media-read", READ_RATE_LIMIT); if (blocked) return blocked;
+  const blocked = await limited(request, "studio-media-read", READ_RATE_LIMIT); if (blocked) return blocked;
   const session = requireSession(request); if (session) return session;
   const params = request.nextUrl.searchParams;
   try {
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const guard = mutationGuard(request); if (guard) return guard;
-  const blocked = limited(request, "studio-media-upload", UPLOAD_RATE_LIMIT); if (blocked) return blocked;
+  const blocked = await limited(request, "studio-media-upload", UPLOAD_RATE_LIMIT); if (blocked) return blocked;
   const session = requireSession(request); if (session) return session;
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("multipart/form-data")) return json({ error: "A multipart form upload is required" }, { status: 400 });
   const declaredLength = Number(request.headers.get("content-length") || 0);
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   const guard = mutationGuard(request); if (guard) return guard;
-  const blocked = limited(request, "studio-media-delete", UPLOAD_RATE_LIMIT); if (blocked) return blocked;
+  const blocked = await limited(request, "studio-media-delete", UPLOAD_RATE_LIMIT); if (blocked) return blocked;
   const session = requireSession(request); if (session) return session;
   const params = request.nextUrl.searchParams;
   const id = (params.get("id") || "").trim();
